@@ -38,12 +38,16 @@ export function getWeek(db: DatabaseSync, weekStart: string): StoredWeek | null 
 	return row ? toWeek(row) : null;
 }
 
-/** Inserts or replaces the draft plan. Mealie refs and confirmation of an existing week are kept. */
+/**
+ * Inserts or replaces the draft plan. Editing marks the week unconfirmed again; its Mealie refs are
+ * kept so the next confirmation can replace them.
+ */
 export function saveDraft(db: DatabaseSync, w: Omit<StoredWeek, 'mealie' | 'confirmedAt'>): void {
 	db.prepare(
 		`INSERT INTO weeks (week_start, plan_json, cook_double_json) VALUES (?, ?, ?)
 		 ON CONFLICT (week_start) DO UPDATE SET
-		   plan_json = excluded.plan_json, cook_double_json = excluded.cook_double_json`
+		   plan_json = excluded.plan_json, cook_double_json = excluded.cook_double_json,
+		   confirmed_at = NULL`
 	).run(w.weekStart, JSON.stringify(w.plan), JSON.stringify(w.cookDouble));
 }
 

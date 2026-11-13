@@ -85,13 +85,24 @@ export function removeFreezerItem(db: DatabaseSync, id: number): void {
 	db.prepare('DELETE FROM freezer_items WHERE id = ?').run(id);
 }
 
-/** Undoes a week's previous confirmation: drops the items it created and frees its reservations. */
-export function releaseWeek(db: DatabaseSync, weekStart: string): void {
-	db.prepare('DELETE FROM freezer_items WHERE created_by_week = ?').run(weekStart);
+/**
+ * Undoes a week's previous confirmation: drops the items it created that no other week reserves,
+ * then frees its reservations. Returns the recipe ids of the created items kept because another
+ * week reserves them.
+ */
+export function releaseWeek(db: DatabaseSync, weekStart: string): Set<string> {
+	db.prepare(
+		`DELETE FROM freezer_items
+		 WHERE created_by_week = ? AND (reserved_week IS NULL OR reserved_week = ?)`
+	).run(weekStart, weekStart);
 	db.prepare(
 		`UPDATE freezer_items SET reserved_week = NULL, reserved_day = NULL, reserved_meal = NULL
 		 WHERE reserved_week = ?`
 	).run(weekStart);
+	const kept = db
+		.prepare('SELECT DISTINCT recipe_id FROM freezer_items WHERE created_by_week = ?')
+		.all(weekStart) as { recipe_id: string }[];
+	return new Set(kept.map((r) => r.recipe_id));
 }
 
 /** Reserves an existing item for a slot. Returns false if the item no longer exists. */

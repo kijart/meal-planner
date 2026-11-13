@@ -40,7 +40,7 @@ function applyFreezer(
 	config: HouseholdConfig
 ): void {
 	const { weekStart } = week;
-	releaseWeek(db, weekStart);
+	const keptExtras = releaseWeek(db, weekStart);
 	for (const p of week.plan.slots) {
 		if (p.kind === 'recipe' && p.freezerItemId !== null) {
 			reserveItem(db, p.freezerItemId, { weekStart, slot: p.slot });
@@ -65,7 +65,8 @@ function applyFreezer(
 					weekStart
 				);
 			}
-			if (item.extraFrozenPortions > 0) {
+			// An extra already reserved by a later week survived the release: don't freeze it twice.
+			if (item.extraFrozenPortions > 0 && !keptExtras.has(item.recipeId)) {
 				addFreezerItem(
 					db,
 					{ ...base, portions: item.extraFrozenPortions, reservedFor: null },

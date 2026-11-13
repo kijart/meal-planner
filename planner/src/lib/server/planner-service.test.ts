@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Day, Meal, PlannedSlot, Recipe, WeekPlan } from '../core/types';
 import { openDb } from './db/db';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
-import { getWeek, saveDraft } from './db/weeks-repo';
+import { getWeek, recentRecipeIds, saveDraft } from './db/weeks-repo';
 import { MealieError, type MealieClient, type PlanEntryInput } from './mealie/client';
 import { confirmWeek } from './planner-service';
 
@@ -206,6 +206,44 @@ describe('confirmWeek', () => {
 		expect(second.log.slice(0, deletes.length)).toEqual(deletes);
 		expect(second.log.slice(deletes.length).every((l) => l.startsWith('create-'))).toBe(true);
 		expect(freezerSnapshot(db)).toEqual(before);
+	});
+
+	it('re-confirm keeps an extra item another week reserved, with no duplicate', async () => {
+		const { db } = setup();
+		const deps = { db, client: fakeClient().client, today: TODAY };
+		await confirmWeek(deps, WEEK);
+		const extra = listFreezer(db, TODAY).find((i) => i.recipeId === 'r2')!;
+		expect(extra.reservedFor).toBeNull();
+
+		const weekB = '2026-11-22';
+		saveDraft(db, {
+			weekStart: weekB,
+			plan: { weekStart: weekB, slots: [rs(1, 'dinner', 'r2', extra.id)], unmet: [] },
+			cookDouble: []
+		});
+		await confirmWeek(deps, weekB);
+		await confirmWeek(deps, WEEK);
+
+		const r2Items = listFreezer(db, TODAY).filter((i) => i.recipeId === 'r2');
+		expect(r2Items).toEqual([
+			{ ...extra, reservedFor: { weekStart: weekB, slot: { day: 1, meal: 'dinner' } } }
+		]);
+	});
+
+	it('editing a confirmed week unconfirms it and keeps refs for the next confirm', async () => {
+		const { db } = setup();
+		const old = await confirmWeek({ db, client: fakeClient().client, today: TODAY }, WEEK);
+		saveDraft(db, { weekStart: WEEK, plan: old.plan, cookDouble: [] });
+		const edited = getWeek(db, WEEK)!;
+		expect(edited.confirmedAt).toBeNull();
+		expect(edited.mealie).toEqual(old.mealie);
+		expect(recentRecipeIds(db, '2026-11-22', 3)).toEqual(new Set());
+
+		const fake = fakeClient();
+		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
+		for (const id of old.mealie!.planEntryIds) expect(fake.log).toContain(`delete-entry ${id}`);
+		for (const id of old.mealie!.shoppingListIds) expect(fake.log).toContain(`delete-list ${id}`);
+		expect(getWeek(db, WEEK)!.confirmedAt).not.toBeNull();
 	});
 
 	it('ignores 404s when deleting old refs', async () => {
