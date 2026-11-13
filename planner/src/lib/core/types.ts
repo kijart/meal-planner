@@ -1,0 +1,113 @@
+export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday (main session day)
+export type Meal = 'lunch' | 'dinner';
+export interface Slot {
+	day: Day;
+	meal: Meal;
+}
+export type ProteinTag =
+	'legumbre' | 'pescado' | 'pescado-azul' | 'huevo' | 'carne' | 'carne-blanca';
+export interface Ingredient {
+	quantity: number | null;
+	unit: string | null;
+	food: string | null;
+	display: string;
+}
+// Only eligible main dishes (plato-principal + apto-bebe) become a Recipe.
+export interface Recipe {
+	id: string;
+	slug: string;
+	name: string;
+	servings: number; // standard adult portions, > 0
+	tags: ProteinTag[];
+	fridgeDays: number;
+	freezable: boolean;
+	freezerMonths: number | null;
+	toddlerNotes: string | null;
+	favorite: boolean;
+	ingredients: Ingredient[];
+	baseRecipeIds: string[];
+}
+export interface RecipeIssue {
+	slug: string;
+	name: string;
+	problems: string[]; // Spanish messages
+}
+export interface Member {
+	name: string;
+	factor: number;
+}
+export interface Quota {
+	tag: ProteinTag;
+	count: number;
+}
+export interface HouseholdConfig {
+	members: Member[];
+	quotas: Quota[];
+	freeSlots: Slot[];
+	varietyWeeks: number;
+	favoriteWeight: number;
+	repeatWeight: number;
+	midweekSessionDay: Day;
+}
+export interface FreezerItem {
+	id: number;
+	recipeId: string;
+	recipeName: string;
+	portions: number;
+	frozenOn: string;
+	bestBefore: string;
+	reservedFor: { weekStart: string; slot: Slot } | null;
+}
+export type PlannedSlot =
+	| { slot: Slot; kind: 'free'; pinned: boolean }
+	| {
+			slot: Slot;
+			kind: 'recipe';
+			recipeId: string;
+			quotaTag: ProteinTag;
+			pinned: boolean;
+			freezerItemId: number | null;
+	  };
+export interface UnmetQuota {
+	tag: ProteinTag;
+	missing: number;
+}
+export interface WeekPlan {
+	weekStart: string;
+	slots: PlannedSlot[];
+	unmet: UnmetQuota[];
+}
+
+// 9 slots ordered by day, lunch before dinner: 7 dinners plus Sunday and Saturday lunch.
+export const ALL_SLOTS: Slot[] = [
+	{ day: 0, meal: 'lunch' },
+	{ day: 0, meal: 'dinner' },
+	{ day: 1, meal: 'dinner' },
+	{ day: 2, meal: 'dinner' },
+	{ day: 3, meal: 'dinner' },
+	{ day: 4, meal: 'dinner' },
+	{ day: 5, meal: 'dinner' },
+	{ day: 6, meal: 'lunch' },
+	{ day: 6, meal: 'dinner' }
+];
+
+export const DEFAULT_CONFIG: HouseholdConfig = {
+	members: [
+		{ name: 'Adulto 1', factor: 1.0 },
+		{ name: 'Adulto 2', factor: 1.3 },
+		{ name: 'Niño (4)', factor: 0.5 },
+		{ name: 'Bebé (1)', factor: 0.3 }
+	],
+	quotas: [
+		{ tag: 'legumbre', count: 3 },
+		{ tag: 'pescado-azul', count: 1 },
+		{ tag: 'pescado', count: 1 },
+		{ tag: 'huevo', count: 2 },
+		{ tag: 'carne-blanca', count: 1 }
+	],
+	freeSlots: [{ day: 6, meal: 'dinner' }],
+	varietyWeeks: 3,
+	favoriteWeight: 2,
+	repeatWeight: 2,
+	midweekSessionDay: 3
+};
