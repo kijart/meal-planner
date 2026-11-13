@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DEFAULT_CONFIG } from '../../core/types';
+import type { PlannedSlot, WeekPlan } from '../../core/types';
+import { openDb } from './db';
+import { getConfig, saveConfig } from './config-repo';
+import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './weeks-repo';
+import { addFreezerItem, listFreezer, removeFreezerItem, updatePortions } from './freezer-repo';
+
+const recipeSlot = (day: 0 | 1 | 2, recipeId: string): PlannedSlot => ({
+	slot: { day, meal: 'dinner' },
+	kind: 'recipe',
+	recipeId,
+	quotaTag: 'legumbre',
+	pinned: false,
+	freezerItemId: null
+});
+const plan = (weekStart: string, ...ids: string[]): WeekPlan => ({
+	weekStart,
+	slots: ids.map((id, i) => recipeSlot(i as 0 | 1 | 2, id)),
+	unmet: []
+});
+const item = {
+	recipeId: 'r1',
+	recipeName: 'Lentejas',
+	portions: 3.1,
+	frozenOn: '2026-11-01',
+	bestBefore: '2027-02-01',
+	reservedFor: null
+};
+
+describe('openDb', () => {
+	it('creates the parent directory and migrates a file database once', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'planner-db-'));
+		try {
+			const path = join(dir, 'nested', 'planner.db');
+			const db = openDb(path);
+			expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+			expect(db.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
+			saveConfig(db, DEFAULT_CONFIG);
+			db.close();
+			const again = openDb(path);
+			expect(getConfig(again)).toEqual(DEFAULT_CONFIG);
+			again.close();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('config-repo', () => {
+	it('returns DEFAULT_CONFIG on an empty database', () => {
+		expect(getConfig(openDb(':memory:'))).toEqual(DEFAULT_CONFIG);
+	});
+
+	it('saves and reads back a valid config', () => {
+		const db = openDb(':memory:');
+		const c = { ...DEFAULT_CONFIG, varietyWeeks: 2, midweekSessionDay: 4 as const };
+		saveConfig(db, c);
+		expect(getConfig(db)).toEqual(c);
+	});
+
+	it('rejects quotas plus free slots that do not total 9', () => {
+		const db = openDb(':memory:');
+		const quotas = DEFAULT_CONFIG.quotas.map((q) =>
+			q.tag === 'legumbre' ? { ...q, count: 1 } : q
+		);
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas })).toThrow();
+		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
+	});
+
+	it('rejects a member with a non-positive factor', () => {
+		const db = openDb(':memory:');
+		const members = [{ name: 'Adulto', factor: 0 }];
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, members })).toThrow();
+	});
+});
+
+describe('weeks-repo', () => {
+	it('upserts drafts and keeps them unconfirmed', () => {
+		const db = openDb(':memory:');
+		expect(getWeek(db, '2026-11-15')).toBeNull();
+		saveDraft(db, { weekStart: '2026-11-15', plan: plan('2026-11-15', 'a'), cookDouble: [] });
+		saveDraft(db, { weekStart: '2026-11-15', plan: plan('2026-11-15', 'b'), cookDouble: ['b'] });
+		expect(getWeek(db, '2026-11-15')).toEqual({
+			weekStart: '2026-11-15',
+			plan: plan('2026-11-15', 'b'),
+			cookDouble: ['b'],
+			mealie: null,
+			confirmedAt: null
+		});
+	});
+
+	it('recentRecipeIds ignores unconfirmed weeks and weeks older than the window', () => {
+		const db = openDb(':memory:');
+		const refs = { planEntryIds: [], shoppingListIds: [] };
+		const weeks: [string, string, boolean][] = [
+			['2026-10-25', 'too-old', true],
+			['2026-11-01', 'old-ok', true],
+			['2026-11-08', 'draft', false],
+			['2026-11-15', 'same-week', true]
+		];
+		for (const [ws, id, confirmed] of weeks) {
+			saveDraft(db, { weekStart: ws, plan: plan(ws, id), cookDouble: [] });
+			if (confirmed) markConfirmed(db, ws, refs, '2026-11-01T10:00:00.000Z');
+		}
+		// 3 weeks before 2026-11-22 = 2026-11-01 inclusive.
+		expect(recentRecipeIds(db, '2026-11-22', 3)).toEqual(new Set(['old-ok', 'same-week']));
+		expect(recentRecipeIds(db, '2026-11-15', 3)).toEqual(new Set(['too-old', 'old-ok']));
+	});
+});
+
+describe('freezer-repo', () => {
+	it('consumes items reserved for a past slot and sorts by best-before', () => {
+		const db = openDb(':memory:');
+		const past = addFreezerItem(db, {
+			...item,
+			reservedFor: { weekStart: '2026-11-15', slot: { day: 2, meal: 'dinner' } } // 2026-11-17
+		});
+		const future = addFreezerItem(db, {
+			...item,
+			bestBefore: '2027-03-01',
+			reservedFor: { weekStart: '2026-11-15', slot: { day: 6, meal: 'lunch' } } // 2026-11-21
+		});
+		const free = addFreezerItem(db, { ...item, bestBefore: '2027-01-01' });
+		const list = listFreezer(db, '2026-11-20');
+		expect(list.map((i) => i.id)).toEqual([free, future]);
+		expect(list[1].reservedFor).toEqual({
+			weekStart: '2026-11-15',
+			slot: { day: 6, meal: 'lunch' }
+		});
+		expect(listFreezer(db, '2026-11-20').map((i) => i.id)).not.toContain(past);
+	});
+
+	it('keeps an item reserved for today', () => {
+		const db = openDb(':memory:');
+		addFreezerItem(db, {
+			...item,
+			reservedFor: { weekStart: '2026-11-15', slot: { day: 5, meal: 'dinner' } } // 2026-11-20
+		});
+		expect(listFreezer(db, '2026-11-20')).toHaveLength(1);
+	});
+
+	it('updates portions, deleting at zero, and removes items', () => {
+		const db = openDb(':memory:');
+		const a = addFreezerItem(db, item);
+		const b = addFreezerItem(db, item);
+		const c = addFreezerItem(db, item);
+		updatePortions(db, a, 1.5);
+		updatePortions(db, b, 0);
+		removeFreezerItem(db, c);
+		expect(listFreezer(db, '2026-11-20')).toEqual([{ ...item, id: a, portions: 1.5 }]);
+	});
+});
