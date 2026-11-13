@@ -1,0 +1,8 @@
+node_modules/
+.env
+recipes/
+planner/build/
+planner/.svelte-kit/
+data/
+test-results/
+playwright-report/
