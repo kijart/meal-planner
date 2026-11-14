@@ -36,7 +36,8 @@ Produce a JSON array of recipes, in exactly this shape:
   - The main protein decides the tag.
   - Oily fish (salmon, sardine, mackerel, anchovy, fresh tuna (bonito), trout) gets **both** `pescado` and `pescado-azul`.
   - Chicken, turkey and rabbit get **both** `carne` and `carne-blanca`.
-  - Every recipe must carry `apto-bebe`. Only include recipes that can be adapted for a 1-year-old.
+  - `apto-bebe` marks recipes that can be adapted for a 1-year-old and follow the safety rules below. Only those are planned automatically by the planner.
+  - Recipes that are not toddler-safe are allowed (to grow the general library): omit `apto-bebe`; `toddler_notes` may be empty. Red meat uses `carne` without `carne-blanca`.
 - **Ingredients:**
   - `food` is the canonical Spanish name: **singular, lowercase, no "de"** ("cebolla", "zanahoria", "lenteja pardina", "aceite de oliva virgen extra", "tomate triturado").
   - Use the same name for the same food across recipes, so the shopping list adds them up.
@@ -50,7 +51,7 @@ Produce a JSON array of recipes, in exactly this shape:
   - `freezer_months`: usually 3, and 0 if not freezable.
   - `toddler_notes`: one practical sentence for the 1-year-old, e.g. "Apartar antes de salar", texture (chafar/desmenuzar), bones, whole legumes to squash.
 
-## Safety for the children (Spanish AESAN guidance)
+## Safety for the children (Spanish AESAN guidance) — required for `apto-bebe`
 Exclude these:
 - swordfish, bluefin tuna, shark and pike (mercury, under 10 years);
 - raw or undercooked egg;
@@ -64,7 +65,7 @@ Keep salt to "al gusto, after setting the toddler's portion aside".
 
 ## Sources
 - Prefer reputable Spanish sites with complete recipes: consumer.es, directoalpaladar.com, elcorteingles.es/aptc, vitonica.com, publico.es/culturas/recetas, recetasderechupete.com, hogarmania.com.
-- Also the local PDF guide `_wip/ebooks/batchcooking-guia-definitiva-para-organizar-tus-comidas-semanales.pdf`, read with python pypdf, `python3 -I`.
+- Local books in `_wip/ebooks/` (batch cooking guide, Futurlife21 books, Taurus MyCook ebooks), read with python pypdf (`python3 -I`). Only free or purchased official copies; never download pirated books.
 - Always record `source`.
 
 ## Image (required)
@@ -82,6 +83,6 @@ The family owns a **Crock-Pot slow cooker (4.7 L)** and a **Taurus MyCook Easy**
 - Mention the appliance in the name, e.g. "Lentejas a la Crock-Pot".
 
 ## Appliance sources
-- MyCook: https://mycook.es/ (official Taurus MyCook recipes). Prefer native MyCook recipes over adaptations, and keep the machine settings exactly as published.
+- MyCook (family model: **MyCook Easy**): https://mycook.es/ (official Taurus recipes). Pages are JavaScript-rendered: read them with `node tools/recipes/fetch-page.mjs <url> "Mycook estándar"`, which renders the page headlessly, selects the variant and prints the text and `og:image`. Use the "Mycook estándar" variant (non-connected models such as the Easy) when offered, otherwise the published one and say which in `source`. Keep machine settings exactly as published. Official Taurus ebooks are in `_wip/ebooks/`.
 - Crock-Pot: https://www.crockpot.com.es/recetas/, https://www.crockpotting.es/p/indice and https://www.directoalpaladar.com/recetario/14-recetas-crock-pot-para-comer-bien-esclavizarse-cocina. Others are fine if they are reputable.
 - Mark a recipe that is your own adaptation by adding "(adaptado)" to `source`.
