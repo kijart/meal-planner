@@ -1,0 +1,87 @@
+# Recipe normalisation rules (meal-planner → Mealie)
+
+Family: 2 adults, a 4-year-old and a 1-year-old. Everyone eats the same dish; the toddler's portion is adapted at the end. All recipe content is in **Spanish**.
+
+## Output format
+Produce a JSON array of recipes, in exactly this shape:
+
+```json
+{
+  "name": "Merluza al horno con patatas",
+  "description": "1–2 frases en español.",
+  "servings": 4,
+  "categories": ["plato-principal"],
+  "tags": ["pescado", "apto-bebe"],
+  "extras": {
+    "fridge_days": 2,
+    "freezable": false,
+    "freezer_months": 0,
+    "toddler_notes": "Apartar su ración antes de salar; desmenuzar y revisar espinas."
+  },
+  "ingredients": [
+    {"quantity": 600, "unit": "g", "food": "merluza", "note": "en lomos", "text": "600 g de lomos de merluza"},
+    {"quantity": 2, "unit": null, "food": "patata", "note": "medianas", "text": "2 patatas medianas"},
+    {"quantity": null, "unit": null, "food": "sal", "note": "al gusto", "text": "Sal"}
+  ],
+  "steps": ["Paso 1 …", "Paso 2 …"],
+  "source": "https://… (the page the recipe was taken from, or 'Guía Batch Cooking (PDF), p. N')",
+  "image": "https://…/photo.jpg (direct image URL, jpg/png/webp, of this dish)"
+}
+```
+
+## Field rules
+- **servings:** the number of standard adult portions the quantities produce. Keep the source's number.
+- **categories:** always `["plato-principal"]`.
+- **tags:** pick from exactly `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne`, `carne-blanca`, `apto-bebe`, plus the optional appliance tags `crock-pot` and `mycook`.
+  - The main protein decides the tag.
+  - Oily fish (salmon, sardine, mackerel, anchovy, fresh tuna (bonito), trout) gets **both** `pescado` and `pescado-azul`.
+  - Chicken, turkey and rabbit get **both** `carne` and `carne-blanca`.
+  - Every recipe must carry `apto-bebe`. Only include recipes that can be adapted for a 1-year-old.
+- **Ingredients:**
+  - `food` is the canonical Spanish name: **singular, lowercase, no "de"** ("cebolla", "zanahoria", "lenteja pardina", "aceite de oliva virgen extra", "tomate triturado").
+  - Use the same name for the same food across recipes, so the shopping list adds them up.
+  - `unit` is one of `g`, `kg`, `ml`, `L`, `cucharada`, `cucharadita`, `diente`, `pizca`, `lata`, `manojo`, `rama`, `hoja`, or `null` for countable items ("2 zanahorias" → quantity 2, unit null, food "zanahoria").
+  - `quantity` is a number, or `null` for "al gusto".
+  - `text` is the original line.
+- **steps:** clear, numbered-free sentences. Rewrite in your own words and keep them concise. Never copy long passages verbatim.
+- **extras:**
+  - `fridge_days`: realistic days the cooked dish keeps in the fridge. Stews and legumes 3–4, cooked fish 1–2, tortilla 1–2, chicken 3.
+  - `freezable`: true only if it freezes well once cooked. Stews, legumes, meatballs and sauces are true. Dishes with potato chunks, tortillas and battered fish are false.
+  - `freezer_months`: usually 3, and 0 if not freezable.
+  - `toddler_notes`: one practical sentence for the 1-year-old, e.g. "Apartar antes de salar", texture (chafar/desmenuzar), bones, whole legumes to squash.
+
+## Safety for the children (Spanish AESAN guidance)
+Exclude these:
+- swordfish, bluefin tuna, shark and pike (mercury, under 10 years);
+- raw or undercooked egg;
+- honey;
+- whole nuts;
+- added sugar as a main element;
+- very spicy dishes;
+- raw sprouts.
+
+Keep salt to "al gusto, after setting the toddler's portion aside".
+
+## Sources
+- Prefer reputable Spanish sites with complete recipes: consumer.es, directoalpaladar.com, elcorteingles.es/aptc, vitonica.com, publico.es/culturas/recetas, recetasderechupete.com, hogarmania.com.
+- Also the local PDF guide `_wip/ebooks/batchcooking-guia-definitiva-para-organizar-tus-comidas-semanales.pdf`, read with python pypdf, `python3 -I`.
+- Always record `source`.
+
+## Image (required)
+- `image` must be a **direct image URL** (it ends in, or serves, jpg, png or webp) that shows the dish.
+- Prefer the source page's main photo (`og:image`).
+- For PDF recipes, use the photo of an equivalent dish on a reputable recipe site.
+- Check that it responds with HTTP 200 and an image content type: `curl -sI URL`.
+
+## Appliance recipes (tags `crock-pot`, `mycook`)
+The family owns a **Crock-Pot slow cooker (4.7 L)** and a **Taurus MyCook Easy** (a food processor that cooks, similar to a Thermomix).
+- An appliance recipe adds the tag `crock-pot` or `mycook`, on top of its protein tags.
+- Its steps are written for that appliance:
+  - Crock-Pot: LOW/HIGH and hours; total contents at most about 3.5 L.
+  - MyCook: temperature, time, speed, reverse (giro inverso) and the butterfly accessory (mariposa) when needed.
+- Mention the appliance in the name, e.g. "Lentejas a la Crock-Pot".
+
+## Appliance sources
+- MyCook: https://mycook.es/ (official Taurus MyCook recipes). Prefer native MyCook recipes over adaptations, and keep the machine settings exactly as published.
+- Crock-Pot: https://www.crockpot.com.es/recetas/, https://www.crockpotting.es/p/indice and https://www.directoalpaladar.com/recetario/14-recetas-crock-pot-para-comer-bien-esclavizarse-cocina. Others are fine if they are reputable.
+- Mark a recipe that is your own adaptation by adding "(adaptado)" to `source`.
