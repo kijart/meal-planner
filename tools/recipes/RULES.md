@@ -31,7 +31,7 @@ Produce a JSON array of recipes, in exactly this shape:
 
 ## Field rules
 - **servings:** the number of standard adult portions the quantities produce. Keep the source's number.
-- **categories:** always `["plato-principal"]`.
+- **categories:** `["plato-principal"]` for main dishes (the only ones the planner plans). Other recipes use one of `desayuno`, `postre`, `snack`, `guarnicion`, `base`, `salsa`.
 - **tags:** pick from exactly `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne`, `carne-blanca`, `apto-bebe`, plus the optional appliance tags `crock-pot` and `mycook`.
   - The main protein decides the tag.
   - Oily fish (salmon, sardine, mackerel, anchovy, fresh tuna (bonito), trout) gets **both** `pescado` and `pescado-azul`.
@@ -69,6 +69,7 @@ Keep salt to "al gusto, after setting the toddler's portion aside".
 - Always record `source`.
 
 ## Image (required)
+- `image` may also be a path relative to the batch file (e.g. `img/receta.jpg`) for photos extracted from a local book; the loader uploads the file.
 - `image` must be a **direct image URL** (it ends in, or serves, jpg, png or webp) that shows the dish.
 - Prefer the source page's main photo (`og:image`).
 - For PDF recipes, use the photo of an equivalent dish on a reputable recipe site.

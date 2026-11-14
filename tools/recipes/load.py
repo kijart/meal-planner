@@ -1,5 +1,5 @@
 """Load a batch of normalised recipes into Mealie. See README.md."""
-import json, os, sys, urllib.request, urllib.error, re, unicodedata
+import json, os, sys, urllib.request, urllib.error, re, unicodedata, uuid
 
 BASE = os.environ["MEALIE_URL"].rstrip("/")
 TOKEN = os.environ["MEALIE_TOKEN"]
@@ -17,6 +17,22 @@ def call(method, path, body=None):
             return json.loads(raw) if raw else None
     except urllib.error.HTTPError as e:
         raise SystemExit(f"{method} {path} -> {e.code}: {e.read()[:400]!r}")
+
+
+def upload_image(slug, path):
+    boundary = uuid.uuid4().hex
+    ext = os.path.splitext(path)[1].lstrip(".").lower() or "jpg"
+    with open(path, "rb") as f:
+        data = f.read()
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"extension\"\r\n\r\n{ext}\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"image.{ext}\"\r\n"
+        f"Content-Type: application/octet-stream\r\n\r\n"
+    ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(f"{BASE}/api/recipes/{slug}/image", data=body, method="PUT")
+    req.add_header("Authorization", f"Bearer {TOKEN}")
+    req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+    urllib.request.urlopen(req, timeout=60).read()
 
 
 def slugify(s):
@@ -74,8 +90,11 @@ def main(file):
         call("PUT", f"/api/recipes/{slug}", full)
         if r.get("image") and (FORCE_IMAGES or not full.get("image")):
             try:
-                call("POST", f"/api/recipes/{slug}/image", {"url": r["image"]})
-            except SystemExit as e:
+                if r["image"].startswith("http"):
+                    call("POST", f"/api/recipes/{slug}/image", {"url": r["image"]})
+                else:
+                    upload_image(slug, os.path.join(os.path.dirname(os.path.abspath(file)), r["image"]))
+            except (SystemExit, OSError, urllib.error.URLError) as e:
                 print("  image failed:", e)
         print("ok", slug)
 
