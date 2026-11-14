@@ -105,7 +105,7 @@
 		<fieldset>
 			<legend>Ingredientes</legend>
 			<ul class="checklist">
-				{#each forecast.lines as line, i (line.food + '|' + (line.unit ?? ''))}
+				{#each forecast.lines as line, i (i)}
 					<li>
 						<label for="chk-{key}-{i}">
 							<input type="checkbox" id="chk-{key}-{i}" />
@@ -119,7 +119,7 @@
 		{#if forecast.unparsed.length > 0}
 			<h3>Revisar a mano</h3>
 			<ul>
-				{#each forecast.unparsed as u (u.recipeName + '|' + u.text)}
+				{#each forecast.unparsed as u, i (i)}
 					<li>{u.text} ({u.recipeName})</li>
 				{/each}
 			</ul>

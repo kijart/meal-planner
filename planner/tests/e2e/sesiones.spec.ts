@@ -13,7 +13,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const LENTEJAS = 'bcc6d2de-2d68-4bb7-a365-88636ad74bf4'; // freezable, has toddler notes
-const HUMMUS = '9d6311ac-cc25-4694-ab35-f2a27fa5fb66'; // has the "Sal y comino al gusto" free-text ingredient
+const HUMMUS = '9d6311ac-cc25-4694-ab35-f2a27fa5fb66'; // has the "Sal y comino al gusto" free-text ingredient twice
 const TOGGLE = 'Cocinar doble para congelar';
 
 const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
@@ -114,7 +114,9 @@ test('unparsed ingredients appear under "Revisar a mano"', async ({ page, reques
 	await page.goto('/sesiones', { waitUntil: 'networkidle' });
 	const heading = page.getByRole('heading', { name: 'Revisar a mano' });
 	await expect(heading).toHaveCount(1);
+	// Listed twice on purpose: identical lines must not break the page (duplicate keys).
 	await expect(heading.locator('xpath=following-sibling::ul[1]/li')).toHaveText([
+		'Sal y comino al gusto (Hummus con verduras asadas)',
 		'Sal y comino al gusto (Hummus con verduras asadas)'
 	]);
 });
