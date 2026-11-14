@@ -35,6 +35,15 @@
 				: ''
 	);
 
+	// Generating swaps the page content; move focus to the heading so it isn't lost.
+	let heading: HTMLHeadingElement | undefined = $state();
+	const generateSubmit: SubmitFunction = () => {
+		return async ({ result, update }) => {
+			await update();
+			if (result.type === 'success') heading?.focus();
+		};
+	};
+
 	let confirming = $state(false);
 	const confirmSubmit: SubmitFunction = ({ cancel }) => {
 		if (confirming) return cancel();
@@ -53,7 +62,7 @@
 	<title>Semana</title>
 </svelte:head>
 
-<h1>{weekHeading(data.weekStart)}</h1>
+<h1 tabindex="-1" bind:this={heading}>{weekHeading(data.weekStart)}</h1>
 <WeekNav path="/semana" weekStart={data.weekStart} />
 
 {#if data.mealieError}
@@ -70,7 +79,7 @@
 {#if data.plan}
 	<p>{data.confirmed ? 'Semana confirmada en Mealie.' : 'Borrador sin confirmar.'}</p>
 	<div class="actions">
-		<form method="POST" action={action('generate')} use:enhance>
+		<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
 			<button>Generar de nuevo</button>
 		</form>
 		<form method="POST" action={action('confirm')} use:enhance={confirmSubmit}>
@@ -98,7 +107,7 @@
 	{/each}
 {:else}
 	<p>{data.noWeek}</p>
-	<form method="POST" action={action('generate')} use:enhance>
+	<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
 		<button class="primary">Generar semana</button>
 	</form>
 {/if}

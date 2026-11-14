@@ -109,6 +109,8 @@ test.beforeEach(async ({ request }) => {
 
 test('shows the week heading and generates 9 slots with one free slot', async ({ page }) => {
 	await freshWeek(page);
+	// Generating replaces the buttons: focus moves to the heading instead of getting lost.
+	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 		/^Semana del \d+ (de \S+ )?al \d+ de \S+$/
 	);
@@ -273,6 +275,7 @@ test('actions on a non-default week act on that week', async ({ page, request })
 	await expect(page.getByText(/^Aún no hay plan para la semana del/)).toBeVisible();
 	await submit(page, page.getByRole('button', { name: 'Generar semana' }));
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(weekHeading(week));
 	await expect(page).toHaveURL(new RegExp(`semana=${week}$`));
 
