@@ -2,21 +2,22 @@
 	import { enhance } from '$app/forms';
 	import { dayName } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
-	import type { PlannedSlot } from '#lib/core/types.ts';
+	import type { PlannedSlot, Slot } from '#lib/core/types.ts';
 	import { MEAL_LABELS, TAG_LABELS } from './labels';
 
 	interface Props {
-		planned: PlannedSlot;
+		slot: Slot;
+		planned: PlannedSlot | undefined; // undefined: generation could not fill the slot
 		recipe: { name: string; slug: string } | undefined;
 		recipeBaseUrl: string | null;
 		weekStart: string;
 	}
-	let { planned, recipe, recipeBaseUrl, weekStart }: Props = $props();
+	let { slot, planned, recipe, recipeBaseUrl, weekStart }: Props = $props();
 
-	const key = $derived(slotKey(planned.slot));
-	const meal = $derived(MEAL_LABELS[planned.slot.meal]);
+	const key = $derived(slotKey(slot));
+	const meal = $derived(MEAL_LABELS[slot.meal]);
 	// Extra screen-reader context so the repeated "Cambiar"/"Fijar" buttons are distinguishable.
-	const where = $derived(`${meal.toLowerCase()} del ${dayName(planned.slot.day).toLowerCase()}`);
+	const where = $derived(`${meal.toLowerCase()} del ${dayName(slot.day).toLowerCase()}`);
 	const href = $derived(
 		recipe && recipeBaseUrl ? `${recipeBaseUrl}${encodeURIComponent(recipe.slug)}` : null
 	);
@@ -24,7 +25,10 @@
 
 <article class="slot" data-slot={key} aria-labelledby="slot-{key}">
 	<h3 id="slot-{key}">{meal}</h3>
-	{#if planned.kind === 'free'}
+	{#if !planned}
+		<p class="name">Sin plato</p>
+		<p class="visually-hidden">No hay receta para la {where}</p>
+	{:else if planned.kind === 'free'}
 		<p class="name">Libre</p>
 	{:else}
 		<p class="name">

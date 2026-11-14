@@ -217,6 +217,21 @@ describe('confirmWeek', () => {
 		);
 	});
 
+	it('pushes a "Sin plato" note for a slot missing from the plan', async () => {
+		const { db, frozenId } = setup();
+		const plan = weekPlan(frozenId);
+		plan.slots = plan.slots.filter((s) => !(s.slot.day === 1 && s.slot.meal === 'dinner'));
+		saveDraft(db, { weekStart: WEEK, plan, cookDouble: [] });
+		const fake = fakeClient();
+		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
+		expect(fake.entries.filter((e) => e.entryType !== 'side')).toHaveLength(9);
+		expect(fake.entries[2]).toEqual({
+			date: '2026-11-16',
+			entryType: 'dinner',
+			title: 'Sin plato'
+		});
+	});
+
 	it('returns the same promise for concurrent calls (double tap)', async () => {
 		const { db } = setup();
 		const fake = fakeClient();

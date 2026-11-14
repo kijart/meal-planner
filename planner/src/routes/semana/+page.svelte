@@ -2,6 +2,7 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { dayName } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
+	import { ALL_SLOTS } from '#lib/core/types.ts';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import SlotCard from '#lib/ui/SlotCard.svelte';
 	import WeekNav from '#lib/ui/WeekNav.svelte';
@@ -13,11 +14,17 @@
 	// Every action carries the week shown, so it never acts on another week.
 	const action = (name: string) => `?/${name}&semana=${data.weekStart}`;
 
-	// Slots come ordered by day, so each day's group keeps lunch before dinner.
+	// Every slot of the week, ordered by day with lunch before dinner; an unfilled one has no plan.
 	const days = $derived.by(() => {
-		const slots = data.plan?.slots ?? [];
-		const dayList = [...new Set(slots.map((s) => s.slot.day))];
-		return dayList.map((day) => ({ day, slots: slots.filter((s) => s.slot.day === day) }));
+		const planned = data.plan?.slots ?? [];
+		const dayList = [...new Set(ALL_SLOTS.map((s) => s.day))];
+		return dayList.map((day) => ({
+			day,
+			slots: ALL_SLOTS.filter((s) => s.day === day).map((slot) => ({
+				slot,
+				planned: planned.find((p) => p.slot.day === slot.day && p.slot.meal === slot.meal)
+			}))
+		}));
 	});
 
 	let confirming = $state(false);
@@ -67,11 +74,12 @@
 		<section aria-labelledby="day-{day}">
 			<h2 id="day-{day}">{dayName(day)}</h2>
 			<ul>
-				{#each slots as planned (slotKey(planned.slot))}
+				{#each slots as { slot, planned } (slotKey(slot))}
 					<li>
 						<SlotCard
+							{slot}
 							{planned}
-							recipe={planned.kind === 'recipe' ? data.recipesById[planned.recipeId] : undefined}
+							recipe={planned?.kind === 'recipe' ? data.recipesById[planned.recipeId] : undefined}
 							recipeBaseUrl={data.recipeBaseUrl}
 							weekStart={data.weekStart}
 						/>

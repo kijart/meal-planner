@@ -1,3 +1,5 @@
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
@@ -25,6 +27,40 @@ const slotEntries = (calls: Call[]) =>
 			c.path === '/api/households/mealplans' &&
 			(c.body?.entryType === 'lunch' || c.body?.entryType === 'dinner')
 	);
+
+const LENTEJAS = 'bcc6d2de-2d68-4bb7-a365-88636ad74bf4';
+
+/** Stores a draft for `weekStart` with every slot but `missing` (Lentejas, or free on Saturday). */
+async function seedWeekMissing(request: APIRequestContext, weekStart: string, missing: string) {
+	// The app opens (and migrates) its database lazily: touch a page first.
+	await request.get('/semana');
+	const all = ['0-lunch', '0-dinner', '1-dinner', '2-dinner', '3-dinner', '4-dinner', '5-dinner'];
+	const slots: unknown[] = all
+		.filter((k) => k !== missing)
+		.map((k) => {
+			const [day, meal] = k.split('-');
+			return {
+				slot: { day: Number(day), meal },
+				kind: 'recipe',
+				recipeId: LENTEJAS,
+				quotaTag: 'legumbre',
+				pinned: false,
+				freezerItemId: null
+			};
+		});
+	slots.push(
+		{ slot: { day: 6, meal: 'lunch' }, kind: 'free', pinned: false },
+		{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
+	);
+	const plan = { weekStart, slots, unmet: [{ tag: 'huevo', missing: 1 }] };
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	db.prepare('DELETE FROM weeks WHERE week_start = ?').run(weekStart);
+	db.prepare(
+		`INSERT INTO weeks (week_start, plan_json, cook_double_json, mealie_json, confirmed_at)
+		 VALUES (?, ?, '[]', NULL, NULL)`
+	).run(weekStart, JSON.stringify(plan));
+	db.close();
+}
 
 const card = (page: Page, key: string) => page.locator(`[data-slot="${key}"]`);
 const recipeName = (page: Page, key: string) => card(page, key).locator('.name');
@@ -208,4 +244,22 @@ test('actions on a non-default week act on that week', async ({ page, request })
 
 	await page.goto(`/semana?semana=${addDays(week, 7)}`);
 	await expect(page.locator('[data-slot]')).toHaveCount(0);
+});
+
+test('a slot missing from the plan shows "Sin plato" without buttons', async ({
+	page,
+	request
+}) => {
+	const week = addDays(CURRENT_WEEK, 56);
+	await seedWeekMissing(request, week, MONDAY_DINNER);
+	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
+	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(recipeName(page, MONDAY_DINNER)).toHaveText('Sin plato');
+	await expect(card(page, MONDAY_DINNER).getByRole('heading', { name: 'Cena' })).toBeVisible();
+	await expect(card(page, MONDAY_DINNER).getByRole('button')).toHaveCount(0);
+	await expect(page.getByRole('alert')).toContainText('huevo');
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+		.analyze();
+	expect(results.violations).toEqual([]);
 });
