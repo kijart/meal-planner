@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { slotDate } from '../../core/dates';
+import { round2 } from '../../core/portions';
 import type { Day, FreezerItem, Meal } from '../../core/types';
 
 interface FreezerRow {
@@ -32,15 +33,27 @@ function toItem(r: FreezerRow): FreezerItem {
 	};
 }
 
-/** Lists the inventory by best-before, first consuming items reserved for a slot before `today`. */
-export function listFreezer(db: DatabaseSync, today: string): FreezerItem[] {
+/**
+ * Lists the inventory by best-before. First, each item reserved for a slot before `today` is
+ * consumed: one household portion (`factor`) is taken and the reservation cleared; the item is
+ * deleted only when (almost) nothing is left.
+ */
+export function listFreezer(db: DatabaseSync, today: string, factor: number): FreezerItem[] {
 	const reserved = db
 		.prepare('SELECT * FROM freezer_items WHERE reserved_week IS NOT NULL')
 		.all() as unknown as FreezerRow[];
 	const del = db.prepare('DELETE FROM freezer_items WHERE id = ?');
+	const consume = db.prepare(
+		`UPDATE freezer_items
+		 SET portions = ?, reserved_week = NULL, reserved_day = NULL, reserved_meal = NULL
+		 WHERE id = ?`
+	);
 	for (const item of reserved.map(toItem)) {
 		const r = item.reservedFor!;
-		if (slotDate(r.weekStart, r.slot) < today) del.run(item.id);
+		if (slotDate(r.weekStart, r.slot) >= today) continue;
+		const left = round2(item.portions - factor);
+		if (left < 0.01) del.run(item.id);
+		else consume.run(left, item.id);
 	}
 	const rows = db
 		.prepare('SELECT * FROM freezer_items ORDER BY best_before, id')

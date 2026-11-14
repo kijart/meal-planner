@@ -125,13 +125,27 @@ describe('freezer-repo', () => {
 			reservedFor: { weekStart: '2026-11-15', slot: { day: 6, meal: 'lunch' } } // 2026-11-21
 		});
 		const free = addFreezerItem(db, { ...item, bestBefore: '2027-01-01' });
-		const list = listFreezer(db, '2026-11-20');
+		const list = listFreezer(db, '2026-11-20', 3.1);
 		expect(list.map((i) => i.id)).toEqual([free, future]);
 		expect(list[1].reservedFor).toEqual({
 			weekStart: '2026-11-15',
 			slot: { day: 6, meal: 'lunch' }
 		});
-		expect(listFreezer(db, '2026-11-20').map((i) => i.id)).not.toContain(past);
+		expect(listFreezer(db, '2026-11-20', 3.1).map((i) => i.id)).not.toContain(past);
+	});
+
+	it('consumes one household portion from a multi-portion item and unreserves it', () => {
+		const db = openDb(':memory:');
+		const id = addFreezerItem(db, {
+			...item,
+			portions: 6,
+			reservedFor: { weekStart: '2026-11-15', slot: { day: 2, meal: 'dinner' } } // 2026-11-17
+		});
+		expect(listFreezer(db, '2026-11-20', 3.1)).toEqual([
+			{ ...item, id, portions: 2.9, reservedFor: null }
+		]);
+		// Consumed once only: the next listing leaves it alone.
+		expect(listFreezer(db, '2026-11-21', 3.1)[0].portions).toBe(2.9);
 	});
 
 	it('keeps an item reserved for today', () => {
@@ -140,7 +154,7 @@ describe('freezer-repo', () => {
 			...item,
 			reservedFor: { weekStart: '2026-11-15', slot: { day: 5, meal: 'dinner' } } // 2026-11-20
 		});
-		expect(listFreezer(db, '2026-11-20')).toHaveLength(1);
+		expect(listFreezer(db, '2026-11-20', 3.1)).toHaveLength(1);
 	});
 
 	it('updates portions, deleting at zero, and removes items', () => {
@@ -151,6 +165,6 @@ describe('freezer-repo', () => {
 		updatePortions(db, a, 1.5);
 		updatePortions(db, b, 0);
 		removeFreezerItem(db, c);
-		expect(listFreezer(db, '2026-11-20')).toEqual([{ ...item, id: a, portions: 1.5 }]);
+		expect(listFreezer(db, '2026-11-20', 3.1)).toEqual([{ ...item, id: a, portions: 1.5 }]);
 	});
 });

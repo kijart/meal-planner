@@ -29,6 +29,7 @@ import {
 
 const WEEK = '2026-11-15'; // Sunday
 const TODAY = '2026-11-14';
+const FACTOR = 3.1; // default household
 
 const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	id,
@@ -158,7 +159,7 @@ function setup() {
 }
 
 const freezerSnapshot = (db: DatabaseSync) =>
-	listFreezer(db, TODAY).map(({ id: _id, ...rest }) => rest); // eslint-disable-line @typescript-eslint/no-unused-vars
+	listFreezer(db, TODAY, FACTOR).map(({ id: _id, ...rest }) => rest); // eslint-disable-line @typescript-eslint/no-unused-vars
 
 describe('confirmWeek', () => {
 	it('throws when no week is stored', async () => {
@@ -196,7 +197,7 @@ describe('confirmWeek', () => {
 		expect(week.mealie?.shoppingListIds).toHaveLength(2);
 		expect(getWeek(db, WEEK)).toEqual(week);
 
-		const freezer = listFreezer(db, TODAY);
+		const freezer = listFreezer(db, TODAY, FACTOR);
 		expect(freezer).toHaveLength(3);
 		expect(freezer.find((i) => i.id === frozenId)?.reservedFor).toEqual({
 			weekStart: WEEK,
@@ -240,7 +241,7 @@ describe('confirmWeek', () => {
 		expect(a).toEqual(b);
 		expect(fake.entries).toHaveLength(11);
 		expect(fake.lists).toHaveLength(2);
-		expect(listFreezer(db, TODAY)).toHaveLength(3);
+		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(3);
 	});
 
 	it('re-confirm deletes the old refs first and does not duplicate freezer items', async () => {
@@ -264,7 +265,7 @@ describe('confirmWeek', () => {
 		const { db } = setup();
 		const deps = { db, client: fakeClient().client, today: TODAY };
 		await confirmWeek(deps, WEEK);
-		const extra = listFreezer(db, TODAY).find((i) => i.recipeId === 'r2')!;
+		const extra = listFreezer(db, TODAY, FACTOR).find((i) => i.recipeId === 'r2')!;
 		expect(extra.reservedFor).toBeNull();
 
 		const weekB = '2026-11-22';
@@ -276,7 +277,7 @@ describe('confirmWeek', () => {
 		await confirmWeek(deps, weekB);
 		await confirmWeek(deps, WEEK);
 
-		const r2Items = listFreezer(db, TODAY).filter((i) => i.recipeId === 'r2');
+		const r2Items = listFreezer(db, TODAY, FACTOR).filter((i) => i.recipeId === 'r2');
 		expect(r2Items).toEqual([
 			{ ...extra, reservedFor: { weekStart: weekB, slot: { day: 1, meal: 'dinner' } } }
 		]);
@@ -313,7 +314,7 @@ describe('confirmWeek', () => {
 
 	it('a Mealie failure during push cleans up and leaves the week and freezer untouched', async () => {
 		const { db } = setup();
-		const before = listFreezer(db, TODAY);
+		const before = listFreezer(db, TODAY, FACTOR);
 		const fake = fakeClient({ failPlanEntryAt: 5 });
 		await expect(confirmWeek({ db, client: fake.client, today: TODAY }, WEEK)).rejects.toThrow(
 			'boom'
@@ -331,7 +332,7 @@ describe('confirmWeek', () => {
 		const w = getWeek(db, WEEK)!;
 		expect(w.confirmedAt).toBeNull();
 		expect(w.mealie).toBeNull();
-		expect(listFreezer(db, TODAY)).toEqual(before);
+		expect(listFreezer(db, TODAY, FACTOR)).toEqual(before);
 	});
 });
 
@@ -434,7 +435,7 @@ describe('week page service', () => {
 			addFreezerItem(deps.db, {
 				recipeId,
 				recipeName: recipeId,
-				portions: 3,
+				portions: FACTOR,
 				frozenOn: '2026-10-01',
 				bestBefore: '2027-01-01',
 				reservedFor
@@ -484,13 +485,38 @@ describe('week page service', () => {
 		const mine = addFreezerItem(deps.db, {
 			recipeId: 'potaje',
 			recipeName: 'potaje',
-			portions: 3,
+			portions: FACTOR,
 			frozenOn: '2026-10-01',
 			bestBefore: '2027-01-01',
 			reservedFor: { weekStart: WEEK, slot: { day: 4, meal: 'dinner' } }
 		});
 		const week = await generateDraft(deps, WEEK, 9);
 		expect(recipeSlots(week.plan).filter((s) => s.freezerItemId === mine)).toHaveLength(1);
+	});
+
+	it('generateDraft offers only items that feed the household and are not expired', async () => {
+		const deps = libraryDeps();
+		const add = (portions: number, bestBefore: string) =>
+			addFreezerItem(deps.db, {
+				recipeId: 'lentejas',
+				recipeName: 'lentejas',
+				portions,
+				frozenOn: '2026-10-01',
+				bestBefore,
+				reservedFor: null
+			});
+		const onePortion = add(1, '2027-01-01');
+		const expired = add(6, '2026-11-14'); // the day before the week starts
+		for (const seed of [1, 2, 3, 4, 5]) {
+			const ids = recipeSlots((await generateDraft(deps, WEEK, seed)).plan).map(
+				(s) => s.freezerItemId
+			);
+			expect(ids).not.toContain(onePortion);
+			expect(ids).not.toContain(expired);
+		}
+		const good = add(FACTOR, WEEK); // best-before on the first day still counts
+		const ids = recipeSlots((await generateDraft(deps, WEEK, 1)).plan).map((s) => s.freezerItemId);
+		expect(ids).toContain(good);
 	});
 
 	it('generateDraft lets a Mealie failure propagate and stores nothing', async () => {
@@ -634,7 +660,7 @@ describe('freezer', () => {
 		const db = openDb(':memory:');
 		const r = await addToFreezer(deps(db), { recipeId: 'r4', portions: 2.5 });
 		expect(r).toEqual({ ok: true });
-		expect(listFreezer(db, TODAY)[0]).toMatchObject({
+		expect(listFreezer(db, TODAY, FACTOR)[0]).toMatchObject({
 			recipeId: 'r4',
 			recipeName: 'Receta r4',
 			portions: 2.5,
@@ -657,14 +683,16 @@ describe('freezer', () => {
 			portions: 1,
 			frozenOn: '2026-10-31'
 		});
-		const byId = Object.fromEntries(listFreezer(db, TODAY).map((i) => [i.recipeId, i.bestBefore]));
+		const byId = Object.fromEntries(
+			listFreezer(db, TODAY, FACTOR).map((i) => [i.recipeId, i.bestBefore])
+		);
 		expect(byId).toEqual({ r2m: '2026-12-31', r4m: '2027-02-28' });
 	});
 
 	it('addToFreezer defaults to 3 months when the recipe has none', async () => {
 		const db = openDb(':memory:');
 		await addToFreezer(deps(db), { recipeId: 'r5', portions: 1, frozenOn: '2026-01-31' });
-		expect(listFreezer(db, TODAY)[0].bestBefore).toBe('2026-04-30');
+		expect(listFreezer(db, TODAY, FACTOR)[0].bestBefore).toBe('2026-04-30');
 	});
 
 	it('addToFreezer stores free text without a recipe id and works without Mealie', async () => {
@@ -672,7 +700,7 @@ describe('freezer', () => {
 		const down = deps(db, { listError: new MealieError('boom', 500) });
 		const r = await addToFreezer(down, { name: ' Boloñesa ', portions: 3.1 });
 		expect(r).toEqual({ ok: true });
-		expect(listFreezer(db, TODAY)[0]).toMatchObject({
+		expect(listFreezer(db, TODAY, FACTOR)[0]).toMatchObject({
 			recipeId: '',
 			recipeName: 'Boloñesa',
 			bestBefore: '2027-02-14'
@@ -699,14 +727,14 @@ describe('freezer', () => {
 			'Fecha no válida'
 		);
 		expect((await errors({ recipeId: 'nope', portions: 1 })).errors.dish).toBe('Indica el plato');
-		expect(listFreezer(db, TODAY)).toHaveLength(0);
+		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(0);
 	});
 
 	it('setFreezerPortions updates, removes at 0 and validates', () => {
 		const { db, frozenId } = setup();
 		const d = deps(db);
 		expect(setFreezerPortions(d, frozenId, 4.5)).toEqual({ ok: true });
-		expect(listFreezer(db, TODAY)[0].portions).toBe(4.5);
+		expect(listFreezer(db, TODAY, FACTOR)[0].portions).toBe(4.5);
 		expect(setFreezerPortions(d, frozenId, -1)).toEqual({
 			ok: false,
 			errors: { portions: 'Las raciones no pueden ser negativas' }
@@ -715,15 +743,15 @@ describe('freezer', () => {
 			ok: false,
 			errors: { portions: 'Indica las raciones' }
 		});
-		expect(listFreezer(db, TODAY)[0].portions).toBe(4.5);
+		expect(listFreezer(db, TODAY, FACTOR)[0].portions).toBe(4.5);
 		expect(setFreezerPortions(d, frozenId, 0)).toEqual({ ok: true });
-		expect(listFreezer(db, TODAY)).toHaveLength(0);
+		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(0);
 	});
 
 	it('removeFromFreezer deletes the item', () => {
 		const { db, frozenId } = setup();
 		removeFromFreezer(deps(db), frozenId);
-		expect(listFreezer(db, TODAY)).toHaveLength(0);
+		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(0);
 	});
 });
 

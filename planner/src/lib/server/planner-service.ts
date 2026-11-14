@@ -213,9 +213,13 @@ async function generateInput(
 	);
 	// R3 (amended): items frozen before this week, unreserved or reserved for this week (re-confirming
 	// releases those). This week's own extras are excluded, and a pinned item can't be placed twice.
-	const freezer = listFreezer(deps.db, deps.today).filter(
+	// R23: only items that still feed the whole household and are good on the week's first day.
+	const factor = householdFactor(config.members);
+	const freezer = listFreezer(deps.db, deps.today, factor).filter(
 		(i) =>
 			i.frozenOn < weekStart &&
+			i.portions >= factor &&
+			i.bestBefore >= weekStart &&
 			(i.reservedFor === null || i.reservedFor.weekStart === weekStart) &&
 			!pinnedItems.has(i.id)
 	);
@@ -325,7 +329,7 @@ export interface FreezerView {
 
 /** The freezer inventory plus the recipes the add form offers. Mealie failures are reported, never thrown. */
 export async function loadFreezer(deps: PlannerDeps): Promise<FreezerView> {
-	const items = listFreezer(deps.db, deps.today);
+	const items = listFreezer(deps.db, deps.today, householdFactor(getConfig(deps.db).members));
 	try {
 		const { recipes } = await deps.client.listRecipes();
 		return {
