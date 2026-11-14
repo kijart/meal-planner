@@ -3,7 +3,7 @@ import { selectedWeekStart } from '#lib/core/dates.ts';
 import { plannerDeps } from '#lib/server/context.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
 import { loadSessions, NoWeekError, toggleCookDouble } from '#lib/server/planner-service.ts';
-import { MEALIE_UNREACHABLE, noWeekText } from '#lib/ui/labels.ts';
+import { mealieErrorText, noWeekText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The week shown (and acted on): `?semana=` when it is a valid Sunday, else the current week. */
@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ url }) => {
 				{ name: r.name, freezable: r.freezable, toddlerNotes: r.toddlerNotes }
 			])
 		) as Record<string, { name: string; freezable: boolean; toddlerNotes: string | null }>,
-		mealieError: failed ? MEALIE_UNREACHABLE : null
+		mealieError: view.mealieError && mealieErrorText(view.mealieError.status)
 	};
 };
 
@@ -43,7 +43,7 @@ export const actions: Actions = {
 		try {
 			await toggleCookDouble(deps, weekStart, recipeId);
 		} catch (e) {
-			if (e instanceof MealieError) return fail(502, { error: MEALIE_UNREACHABLE });
+			if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
 			if (e instanceof NoWeekError) return fail(409, { error: noWeekText(weekStart, deps.today) });
 			throw e;
 		}

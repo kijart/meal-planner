@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { plannerDeps } from '#lib/server/context.ts';
 import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
 import type { HouseholdConfig, ProteinTag, Slot } from '#lib/core/types.ts';
-import { MEALIE_UNREACHABLE } from '#lib/ui/labels.ts';
+import { mealieErrorText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const TAGS: ProteinTag[] = [
@@ -72,7 +72,7 @@ export const load: PageServerLoad = async () => {
 	return {
 		config,
 		mealie: mealie.ok ? { ok: true as const, groupSlug: mealie.groupSlug } : { ok: false as const },
-		mealieError: mealie.ok ? null : MEALIE_UNREACHABLE
+		mealieError: mealie.ok ? null : mealieErrorText(mealie.status)
 	};
 };
 

@@ -26,11 +26,16 @@ function planEntries(
 			continue;
 		}
 		const recipe = recipesById.get(p.recipeId);
+		if (!recipe) {
+			// Deleted or changed in Mealie since planning: a stale recipeId would make Mealie reject it.
+			entries.push({ date, entryType: p.slot.meal, title: 'Receta no disponible' });
+			continue;
+		}
 		entries.push({
 			date,
 			entryType: p.slot.meal,
 			recipeId: p.recipeId,
-			...(recipe ? { recipeScale: recipeScale(factor, recipe) } : {})
+			recipeScale: recipeScale(factor, recipe)
 		});
 	}
 	for (const t of sessions.thawReminders) {

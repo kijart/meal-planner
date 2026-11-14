@@ -160,7 +160,7 @@ export interface WeekView {
 	recipes: Recipe[];
 	issues: RecipeIssue[];
 	groupSlug: string | null; // null when Mealie's user endpoint failed
-	mealieError: string | null;
+	mealieError: MealieError | null;
 }
 
 /** The stored week plus what Mealie knows. Mealie failures are reported, never thrown. */
@@ -175,7 +175,7 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 		recipes: list.status === 'fulfilled' ? list.value.recipes : [],
 		issues: list.status === 'fulfilled' ? list.value.issues : [],
 		groupSlug: ping.status === 'fulfilled' ? ping.value.groupSlug : null,
-		mealieError: list.status === 'rejected' ? (list.reason as MealieError).message : null
+		mealieError: list.status === 'rejected' ? (list.reason as MealieError) : null
 	};
 }
 
@@ -279,19 +279,19 @@ export interface SessionsView {
 	sessions: WeekSessions | null;
 	forecasts: { sunday: Forecast; midweek: Forecast | null } | null;
 	recipesById: Map<string, Recipe>;
-	mealieError: string | null;
+	mealieError: MealieError | null;
 }
 
 /** The week's cooking sessions and ingredient forecasts. Mealie failures are reported, never thrown. */
 export async function loadSessions(deps: PlannerDeps, weekStart: string): Promise<SessionsView> {
 	const week = getWeek(deps.db, weekStart);
 	let recipes: Recipe[] = [];
-	let mealieError: string | null = null;
+	let mealieError: MealieError | null = null;
 	try {
 		recipes = (await deps.client.listRecipes()).recipes;
 	} catch (e) {
 		if (!(e instanceof MealieError)) throw e;
-		mealieError = e.message;
+		mealieError = e;
 	}
 	const recipesById = new Map(recipes.map((r) => [r.id, r]));
 	if (!week) return { week, sessions: null, forecasts: null, recipesById, mealieError };
@@ -324,7 +324,7 @@ export async function toggleCookDouble(
 export interface FreezerView {
 	items: FreezerItem[];
 	recipes: { id: string; name: string; freezerMonths: number | null }[] | null; // null when Mealie failed
-	mealieError: string | null;
+	mealieError: MealieError | null;
 }
 
 /** The freezer inventory plus the recipes the add form offers. Mealie failures are reported, never thrown. */
@@ -339,7 +339,7 @@ export async function loadFreezer(deps: PlannerDeps): Promise<FreezerView> {
 		};
 	} catch (e) {
 		if (!(e instanceof MealieError)) throw e;
-		return { items, recipes: null, mealieError: e.message };
+		return { items, recipes: null, mealieError: e };
 	}
 }
 
@@ -436,7 +436,7 @@ export function removeFromFreezer(deps: PlannerDeps, id: number): void {
 
 export interface SettingsView {
 	config: HouseholdConfig;
-	mealie: { ok: true; groupSlug: string } | { ok: false };
+	mealie: { ok: true; groupSlug: string } | { ok: false; status: number | null };
 }
 
 /** The stored config plus the Mealie connection status. A Mealie failure is reported, never thrown. */
@@ -447,7 +447,7 @@ export async function loadSettings(deps: PlannerDeps): Promise<SettingsView> {
 		return { config, mealie: { ok: true, groupSlug } };
 	} catch (e) {
 		if (!(e instanceof MealieError)) throw e;
-		return { config, mealie: { ok: false } };
+		return { config, mealie: { ok: false, status: e.status } };
 	}
 }
 

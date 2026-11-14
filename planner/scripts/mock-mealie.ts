@@ -2,7 +2,8 @@
  * Minimal Mealie API stand-in for e2e tests. Run with `tsx scripts/mock-mealie.ts`.
  *
  * Serves the recipe fixtures and records every POST/DELETE under /api. Test control endpoints:
- * - POST /__mode {"mode":"ok"|"unauthorized"}: in "unauthorized" every /api call returns 401
+ * - POST /__mode {"mode":"ok"|"unauthorized"|"reject"}: in "unauthorized" every /api call returns
+ *   401; in "reject" creating a meal plan entry returns 422 (as for a deleted recipe)
  * - POST /__reset: back to the initial mode, clears recorded calls and generated ids
  * - GET /__calls: the recorded calls, oldest first
  */
@@ -10,7 +11,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
-type Mode = 'ok' | 'unauthorized';
+type Mode = 'ok' | 'unauthorized' | 'reject';
 interface RecordedCall {
 	method: string;
 	path: string;
@@ -27,7 +28,7 @@ interface FixtureRecipe {
 const PORT = Number(process.env.MOCK_PORT ?? 9926);
 const GROUP_SLUG = 'casa';
 const FAVORITE_SLUGS = ['lentejas-estofadas', 'pollo-al-limon'];
-const MODES: Mode[] = ['ok', 'unauthorized'];
+const MODES: Mode[] = ['ok', 'unauthorized', 'reject'];
 
 const recipes = JSON.parse(
 	readFileSync(new URL('./fixtures/recipes.json', import.meta.url), 'utf8')
@@ -92,7 +93,10 @@ function handleApi(method: string, path: string, res: ServerResponse): void {
 		return send(res, 404, { detail: 'Not found' });
 	}
 	if (method === 'POST') {
-		if (path === '/api/households/mealplans') return send(res, 201, { id: nextPlanId++ });
+		if (path === '/api/households/mealplans') {
+			if (mode === 'reject') return send(res, 422, { detail: 'Unprocessable Entity' });
+			return send(res, 201, { id: nextPlanId++ });
+		}
 		if (path === '/api/households/shopping/lists') return send(res, 201, { id: randomUUID() });
 		if (/^\/api\/households\/shopping\/lists\/[^/]+\/recipe$/.test(path)) return send(res, 200, {});
 	}

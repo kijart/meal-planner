@@ -7,7 +7,7 @@ import {
 	removeFromFreezer,
 	setFreezerPortions
 } from '#lib/server/planner-service.ts';
-import { MEALIE_UNREACHABLE } from '#lib/ui/labels.ts';
+import { mealieErrorText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** "3,1" and "3.1" are both accepted; an empty or non-numeric value is NaN. */
@@ -27,7 +27,7 @@ export const load: PageServerLoad = async () => {
 		today: deps.today,
 		items: view.items,
 		recipes: view.recipes?.map((r) => ({ id: r.id, name: r.name })) ?? null,
-		mealieError: view.mealieError === null ? null : MEALIE_UNREACHABLE
+		mealieError: view.mealieError && mealieErrorText(view.mealieError.status)
 	};
 };
 
@@ -48,7 +48,7 @@ export const actions: Actions = {
 			if (!result.ok) return fail(400, { action: 'add' as const, errors: result.errors, values });
 		} catch (e) {
 			// Only a selected recipe needs Mealie; anything else is a bug and stays a 500.
-			if (e instanceof MealieError) return fail(502, { error: MEALIE_UNREACHABLE });
+			if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
 			throw e;
 		}
 		return null;

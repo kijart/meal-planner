@@ -12,7 +12,7 @@ import {
 	swapDraftSlot,
 	togglePin
 } from '#lib/server/planner-service.ts';
-import { MEALIE_UNREACHABLE, noWeekText } from '#lib/ui/labels.ts';
+import { mealieErrorText, noWeekText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -28,7 +28,7 @@ async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) 
 	try {
 		await fn();
 	} catch (e) {
-		if (e instanceof MealieError) return fail(502, { error: MEALIE_UNREACHABLE });
+		if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
 		if (e instanceof NoWeekError)
 			return fail(409, { error: noWeekText(ctx.weekStart, ctx.deps.today) });
 		throw e;
@@ -51,7 +51,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			view.recipes.map((r) => [r.id, { name: r.name, slug: r.slug }])
 		) as Record<string, { name: string; slug: string }>,
 		issues: view.issues,
-		mealieError: view.mealieError === null ? null : MEALIE_UNREACHABLE,
+		mealieError: view.mealieError && mealieErrorText(view.mealieError.status),
 		confirmed: view.week?.confirmedAt != null,
 		recipeBaseUrl:
 			view.groupSlug === null

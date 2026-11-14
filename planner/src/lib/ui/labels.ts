@@ -48,6 +48,13 @@ export function unmetMessage(u: UnmetQuota): string {
 
 export const MEALIE_UNREACHABLE =
 	'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.';
+export const MEALIE_REJECTED =
+	'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.';
+
+/** The banner for a failed Mealie call: only a network or auth failure (null, 401, 403) blames the .env. */
+export function mealieErrorText(status: number | null): string {
+	return status === null || status === 401 || status === 403 ? MEALIE_UNREACHABLE : MEALIE_REJECTED;
+}
 
 /** The no-plan notice: "esta semana" only when the week shown is the current one. */
 export function noWeekText(weekStart: string, today: string): string {

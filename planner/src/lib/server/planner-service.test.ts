@@ -233,6 +233,18 @@ describe('confirmWeek', () => {
 		});
 	});
 
+	it('pushes a "Receta no disponible" note for a recipe missing from Mealie', async () => {
+		const { db } = setup();
+		const fake = fakeClient({ recipes: RECIPES.filter((r) => r.id !== 'r3') });
+		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
+		expect(fake.entries[2]).toEqual({
+			date: '2026-11-16',
+			entryType: 'dinner',
+			title: 'Receta no disponible'
+		});
+		expect(fake.entries.some((e) => e.recipeId === 'r3')).toBe(false);
+	});
+
 	it('returns the same promise for concurrent calls (double tap)', async () => {
 		const { db } = setup();
 		const fake = fakeClient();
@@ -361,7 +373,7 @@ describe('week page service', () => {
 		});
 		saveDraft(deps.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
 		const view = await loadWeek(deps, WEEK);
-		expect(view.mealieError).toBe('nope');
+		expect(view.mealieError).toMatchObject({ message: 'nope', status: 401 });
 		expect(view.recipes).toEqual([]);
 		expect(view.issues).toEqual([]);
 		expect(view.groupSlug).toBeNull();
@@ -609,7 +621,7 @@ describe('sessions page service', () => {
 		});
 		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
 		const view = await loadSessions(d, WEEK);
-		expect(view.mealieError).toBe('nope');
+		expect(view.mealieError).toMatchObject({ message: 'nope', status: 401 });
 		expect(view.week).not.toBeNull();
 		expect(view.sessions?.sunday.items).toEqual([]);
 	});
@@ -653,7 +665,7 @@ describe('freezer', () => {
 		const v = await loadFreezer(deps(db, { listError: new MealieError('boom', 401) }));
 		expect(v.items).toHaveLength(1);
 		expect(v.recipes).toBeNull();
-		expect(v.mealieError).toBe('boom');
+		expect(v.mealieError).toMatchObject({ message: 'boom', status: 401 });
 	});
 
 	it('addToFreezer adds a recipe using its freezer months and today', async () => {
@@ -775,7 +787,7 @@ describe('settings', () => {
 
 	it('loadSettings reports a Mealie failure without throwing, other errors propagate', async () => {
 		const v = await loadSettings(deps({ pingError: new MealieError('x', 401) }));
-		expect(v.mealie).toEqual({ ok: false });
+		expect(v.mealie).toEqual({ ok: false, status: 401 });
 		await expect(loadSettings(deps({ pingError: new Error('bug') }))).rejects.toThrow('bug');
 	});
 

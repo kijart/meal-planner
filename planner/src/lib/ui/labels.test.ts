@@ -3,6 +3,7 @@ import {
 	dateText,
 	expiresSoon,
 	forecastLineText,
+	mealieErrorText,
 	noWeekText,
 	portionsText,
 	reservedText,
@@ -30,6 +31,19 @@ describe('labels', () => {
 		expect(noWeekText('2026-11-01', '2026-11-14')).toBe(
 			'Aún no hay plan para la semana del 1 al 7 de noviembre'
 		);
+	});
+
+	it('blames the .env only for connection and auth failures', () => {
+		const env =
+			'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.';
+		const rejected =
+			'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.';
+		expect(mealieErrorText(null)).toBe(env);
+		expect(mealieErrorText(401)).toBe(env);
+		expect(mealieErrorText(403)).toBe(env);
+		expect(mealieErrorText(404)).toBe(rejected);
+		expect(mealieErrorText(422)).toBe(rejected);
+		expect(mealieErrorText(500)).toBe(rejected);
 	});
 
 	it('labels every protein tag in Spanish', () => {

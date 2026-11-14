@@ -169,6 +169,20 @@ test('an unauthorized Mealie shows the error banner, not a 500', async ({ page, 
 	expect(results.violations).toEqual([]);
 });
 
+test('a Mealie 4xx on confirm shows the "rechazó" copy, not the .env one', async ({
+	page,
+	request
+}) => {
+	await freshWeek(page);
+	await request.post(`${MOCK}/__mode`, { data: { mode: 'reject' } });
+	// A failed action returns the error without reloading the page data.
+	await page.getByRole('button', { name: 'Confirmar semana' }).click();
+	await expect(page.getByRole('alert')).toHaveText(
+		'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.'
+	);
+	await expect(page.getByText('Borrador sin confirmar.')).toBeVisible();
+});
+
 test('lists the incomplete recipe under "Recetas incompletas"', async ({ page }) => {
 	await open(page);
 	const details = page.locator('details', { hasText: 'Recetas incompletas (1)' });
