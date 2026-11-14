@@ -6,7 +6,8 @@
 		{ href: '/semana', label: 'Semana' },
 		{ href: '/sesiones', label: 'Sesiones' },
 		{ href: '/congelador', label: 'Congelador' },
-		{ href: '/ajustes', label: 'Ajustes' }
+		{ href: '/ajustes', label: 'Ajustes' },
+		{ href: '/ayuda', label: 'Ayuda' }
 	] as const;
 </script>
 
