@@ -61,20 +61,31 @@ The planner lists recipes that are tagged for it but miss one of these values, s
 
 The planner owns the week. Re-confirming a week replaces the meal-plan entries and shopping lists it created in Mealie, so changes made to them directly in Mealie are lost. Make changes in the planner and confirm again.
 
-## Backups
+## Data, backups and moving hosts
 
-Keep both backups off this host.
+All state lives in the project folder, in `data/` (git-ignored):
 
-- **Mealie:** Admin → Backups (`/admin/backups`), create a backup and download it.
-- **Planner:** the planner's state is `planner.db` in the `planner-data` volume. Stop the planner so the database is fully written, copy the file out, then start the planner again:
+- `data/mealie/`: Mealie's database, images and its own backups.
+- `data/planner/`: `planner.db` (settings, weeks, freezer).
 
-  ```sh
-  docker compose stop planner
-  docker compose cp planner:/data/planner.db ./planner-$(date +%F).db
-  docker compose start planner
-  ```
+**Always stop the stack before copying `data/`.** Both databases are SQLite, and copying them while they are in use can corrupt them.
 
-  To restore, stop the planner, `docker compose cp` the file back to `planner:/data/planner.db` and start the planner again.
+```sh
+docker compose down
+tar czf meal-planner-data-$(date +%F).tgz data .env
+docker compose up -d
+```
+
+Keep that archive off this host.
+
+**To move to another host** (e.g. a homelab):
+
+1. Run `docker compose down` on the old host.
+2. Copy the whole project folder, including `data/` and `.env`.
+3. On the new host, update `MEALIE_PUBLIC_URL` and `PLANNER_PUBLIC_URL` in `.env` to the new addresses.
+4. Run `docker compose up -d --build`.
+
+Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data.
 
 Settings alone (family, quotas, free slots) can also be exported and imported as JSON from **Ajustes**.
 

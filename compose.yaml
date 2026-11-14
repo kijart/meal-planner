@@ -5,7 +5,7 @@ services:
     ports:
       - "${MEALIE_PORT:-9925}:9000"
     volumes:
-      - mealie-data:/app/data
+      - ./data/mealie:/app/data
     environment:
       ALLOW_SIGNUP: "false"
       BASE_URL: ${MEALIE_PUBLIC_URL}
@@ -35,7 +35,7 @@ services:
     ports:
       - "${PLANNER_PORT:-3000}:3000"
     volumes:
-      - planner-data:/data
+      - ./data/planner:/data
     environment:
       MEALIE_URL: http://mealie:9000
       MEALIE_PUBLIC_URL: ${MEALIE_PUBLIC_URL}
@@ -49,6 +49,3 @@ services:
     security_opt:
       - "no-new-privileges:true"
 
-volumes:
-  mealie-data:
-  planner-data:
