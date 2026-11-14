@@ -1,0 +1,102 @@
+# Meal planner
+
+A small family meal planner that sits next to a self-hosted [Mealie](https://mealie.io).
+Mealie keeps the recipes. The planner (a SvelteKit app, UI in Spanish) builds the week:
+
+- 7 dinners plus Sunday and Saturday lunch;
+- protein quotas and variety across weeks;
+- cooking sessions on Sunday and mid-week, with the fridge and freezer in mind;
+- portions scaled to the family.
+
+When you confirm a week, the planner writes the meal plan and the shopping lists to Mealie.
+
+Both run with Docker Compose: `mealie` on port 9925 and `planner` on port 3000.
+
+## First run
+
+1. Copy the environment file:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+2. Start Mealie on its own:
+
+   ```sh
+   docker compose up -d mealie
+   ```
+
+3. Open <http://localhost:9925> and log in with Mealie's default admin, `changeme@example.com` / `MyPassword`. **Change the password immediately.**
+4. Create an API token at <http://localhost:9925/user/profile/api-tokens> and put it in `.env` as `MEALIE_TOKEN`.
+5. Start everything:
+
+   ```sh
+   docker compose up -d
+   ```
+
+   Then open <http://localhost:3000>.
+
+`docker compose ps` should show both services as `healthy`. If you open the planner at another address (another host name or port), set `PLANNER_PUBLIC_URL` in `.env` to that address. Otherwise form submissions are rejected. The **Ajustes** page shows whether the planner can reach Mealie.
+
+## Recipe conventions in Mealie
+
+The planner only uses recipes that:
+
+- are in the category `plato-principal`;
+- have the tag `apto-bebe`;
+- have at least one protein tag: `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne` or `carne-blanca`.
+
+Each recipe also needs a number of servings and these **extras** (recipe settings → extras, key/value):
+
+| Key              | Value                                   | Required |
+| ---------------- | --------------------------------------- | -------- |
+| `fridge_days`    | days it keeps in the fridge, e.g. `3`   | yes      |
+| `freezable`      | `true` or `false`                       | yes      |
+| `freezer_months` | months it keeps frozen, e.g. `3`        | no       |
+| `toddler_notes`  | free text shown for the youngest eaters | no       |
+
+The planner lists recipes that are tagged for it but miss one of these values, so you can fix them. Ingredients parsed in Mealie (quantity, unit, food) give better shopping lists.
+
+## Edit the week in the planner, not in Mealie
+
+The planner owns the week. Re-confirming a week replaces the meal-plan entries and shopping lists it created in Mealie, so changes made to them directly in Mealie are lost. Make changes in the planner and confirm again.
+
+## Backups
+
+Keep both backups off this host.
+
+- **Mealie:** Admin → Backups (`/admin/backups`), create a backup and download it.
+- **Planner:** the planner's state is `planner.db` in the `planner-data` volume. Stop the planner so the database is fully written, copy the file out, then start the planner again:
+
+  ```sh
+  docker compose stop planner
+  docker compose cp planner:/data/planner.db ./planner-$(date +%F).db
+  docker compose start planner
+  ```
+
+  To restore, stop the planner, `docker compose cp` the file back to `planner:/data/planner.db` and start the planner again.
+
+Settings alone (family, quotas, free slots) can also be exported and imported as JSON from **Ajustes**.
+
+## Development
+
+The app lives in `planner/` and needs Node 24.
+
+```sh
+docker compose up -d mealie
+cd planner
+npm install
+set -a; . ../.env; set +a   # MEALIE_URL, MEALIE_TOKEN, ... from the root .env
+npm run dev
+```
+
+The dev database goes to `planner/data/planner.db` (`DATA_DIR`, git-ignored). Checks: `npm run check`, `npm run lint`, `npm test` and `npm run test:e2e`. The e2e tests run against a mock Mealie, not the real one.
+
+## Recipe export
+
+```sh
+cd planner
+npm run recipes:export
+```
+
+This writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), so an AI assistant can search the library. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` to write somewhere else.

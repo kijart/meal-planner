@@ -1,0 +1,54 @@
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.31.0
+    restart: unless-stopped
+    ports:
+      - "${MEALIE_PORT:-9925}:9000"
+    volumes:
+      - mealie-data:/app/data
+    environment:
+      ALLOW_SIGNUP: "false"
+      BASE_URL: ${MEALIE_PUBLIC_URL}
+      TZ: ${TZ:-Europe/Madrid}
+      DEFAULT_GROUP: home
+      DEFAULT_HOUSEHOLD: family
+    healthcheck:
+      # No spaces inside the Python snippet: podman re-splits exec-form healthcheck arguments.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "__import__('urllib.request').request.urlopen('http://localhost:9000/api/app/about')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  planner:
+    build: ./planner
+    restart: unless-stopped
+    depends_on:
+      mealie:
+        condition: service_healthy
+    ports:
+      - "${PLANNER_PORT:-3000}:3000"
+    volumes:
+      - planner-data:/data
+    environment:
+      MEALIE_URL: http://mealie:9000
+      MEALIE_PUBLIC_URL: ${MEALIE_PUBLIC_URL}
+      MEALIE_TOKEN: ${MEALIE_TOKEN}
+      TZ: ${TZ:-Europe/Madrid}
+      # adapter-node assumes https unless told otherwise; form actions need the real origin (CSRF check).
+      ORIGIN: ${PLANNER_PUBLIC_URL:-http://localhost:${PLANNER_PORT:-3000}}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - "no-new-privileges:true"
+
+volumes:
+  mealie-data:
+  planner-data:
