@@ -2,6 +2,15 @@ import { z } from 'zod';
 
 const stripSlashes = (s: string) => s.replace(/\/+$/, '');
 
+function isTimeZone(tz: string): boolean {
+	try {
+		new Intl.DateTimeFormat('en-CA', { timeZone: tz });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 const schema = z.object({
 	MEALIE_URL: z
 		.string({ error: 'MEALIE_URL is required' })
@@ -10,7 +19,8 @@ const schema = z.object({
 	MEALIE_PUBLIC_URL: z.string().min(1).transform(stripSlashes).optional(),
 	MEALIE_TOKEN: z.string({ error: 'MEALIE_TOKEN is required' }).min(1, 'MEALIE_TOKEN is required'),
 	DATA_DIR: z.string().min(1).default('./data'),
-	MEALIE_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000)
+	MEALIE_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000),
+	TZ: z.string().refine(isTimeZone, 'TZ must be an IANA time zone').default('Europe/Madrid')
 });
 
 export interface Env {
@@ -19,6 +29,7 @@ export interface Env {
 	MEALIE_TOKEN: string;
 	DATA_DIR: string;
 	MEALIE_CACHE_TTL_MS: number;
+	TZ: string; // time zone that decides "today"
 }
 
 /** Pure parser, reusable outside SvelteKit (scripts, tests). Empty strings count as unset. */

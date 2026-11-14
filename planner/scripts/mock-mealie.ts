@@ -1,0 +1,134 @@
+/**
+ * Minimal Mealie API stand-in for e2e tests. Run with `tsx scripts/mock-mealie.ts`.
+ *
+ * Serves the recipe fixtures and records every POST/DELETE under /api. Test control endpoints:
+ * - POST /__mode {"mode":"ok"|"unauthorized"}: in "unauthorized" every /api call returns 401
+ * - POST /__reset: back to the initial mode, clears recorded calls and generated ids
+ * - GET /__calls: the recorded calls, oldest first
+ */
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+
+type Mode = 'ok' | 'unauthorized';
+interface RecordedCall {
+	method: string;
+	path: string;
+	body: unknown;
+}
+interface FixtureRecipe {
+	id: string;
+	slug: string;
+	name: string;
+	recipeCategory: unknown[];
+	tags: unknown[];
+}
+
+const PORT = Number(process.env.MOCK_PORT ?? 9926);
+const GROUP_SLUG = 'casa';
+const FAVORITE_SLUGS = ['lentejas-estofadas', 'pollo-al-limon'];
+const MODES: Mode[] = ['ok', 'unauthorized'];
+
+const recipes = JSON.parse(
+	readFileSync(new URL('./fixtures/recipes.json', import.meta.url), 'utf8')
+) as FixtureRecipe[];
+
+const initialMode = parseMode(process.env.MOCK_MODE ?? 'ok');
+if (!initialMode) throw new Error(`MOCK_MODE must be one of: ${MODES.join(', ')}`);
+let mode: Mode = initialMode;
+let calls: RecordedCall[] = [];
+let nextPlanId = 1;
+
+function parseMode(v: unknown): Mode | null {
+	return MODES.includes(v as Mode) ? (v as Mode) : null;
+}
+
+function send(res: ServerResponse, status: number, body?: unknown): void {
+	if (body === undefined) {
+		res.writeHead(status).end();
+		return;
+	}
+	res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+}
+
+async function readBody(req: IncomingMessage): Promise<unknown> {
+	let raw = '';
+	for await (const chunk of req) raw += chunk;
+	if (!raw) return null;
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return raw;
+	}
+}
+
+function summary(r: FixtureRecipe) {
+	return { id: r.id, slug: r.slug, name: r.name, recipeCategory: r.recipeCategory, tags: r.tags };
+}
+
+function handleApi(method: string, path: string, res: ServerResponse): void {
+	if (method === 'GET') {
+		if (path === '/api/users/self') {
+			return send(res, 200, { id: 'user-1', username: 'familia', groupSlug: GROUP_SLUG });
+		}
+		if (path === '/api/users/self/ratings') {
+			const ratings = recipes
+				.filter((r) => FAVORITE_SLUGS.includes(r.slug))
+				.map((r) => ({ recipeId: r.id, rating: null, isFavorite: true }));
+			return send(res, 200, { ratings });
+		}
+		if (path === '/api/recipes') {
+			return send(res, 200, {
+				page: 1,
+				per_page: -1,
+				total: recipes.length,
+				total_pages: 1,
+				items: recipes.map(summary)
+			});
+		}
+		const slug = /^\/api\/recipes\/([^/]+)$/.exec(path)?.[1];
+		const recipe = slug && recipes.find((r) => r.slug === decodeURIComponent(slug));
+		if (recipe) return send(res, 200, recipe);
+		return send(res, 404, { detail: 'Not found' });
+	}
+	if (method === 'POST') {
+		if (path === '/api/households/mealplans') return send(res, 201, { id: nextPlanId++ });
+		if (path === '/api/households/shopping/lists') return send(res, 201, { id: randomUUID() });
+		if (/^\/api\/households\/shopping\/lists\/[^/]+\/recipe$/.test(path)) return send(res, 200, {});
+	}
+	if (method === 'DELETE') {
+		if (/^\/api\/households\/(mealplans|shopping\/lists)\/[^/]+$/.test(path)) {
+			return send(res, 200, {});
+		}
+	}
+	send(res, 404, { detail: 'Not found' });
+}
+
+const server = createServer(async (req, res) => {
+	const method = req.method ?? 'GET';
+	const path = new URL(req.url ?? '/', 'http://mock').pathname;
+	const body = await readBody(req);
+
+	if (path === '/__mode' && method === 'POST') {
+		const next = parseMode((body as { mode?: unknown } | null)?.mode);
+		if (!next) return send(res, 400, { detail: `mode must be one of: ${MODES.join(', ')}` });
+		mode = next;
+		return send(res, 200, { mode });
+	}
+	if (path === '/__reset' && method === 'POST') {
+		mode = initialMode;
+		calls = [];
+		nextPlanId = 1;
+		return send(res, 200, { mode });
+	}
+	if (path === '/__calls' && method === 'GET') return send(res, 200, calls);
+
+	if (!path.startsWith('/api/')) return send(res, 404, { detail: 'Not found' });
+	if (mode === 'unauthorized') return send(res, 401, { detail: 'Unauthorized' });
+	if (method !== 'GET') calls.push({ method, path, body });
+	handleApi(method, path, res);
+});
+
+server.listen(PORT, () => {
+	console.log(`mock-mealie listening on http://localhost:${PORT} (mode: ${mode})`);
+});

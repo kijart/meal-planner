@@ -16,7 +16,8 @@ describe('parseEnv', () => {
 			MEALIE_PUBLIC_URL: 'http://m:9000',
 			MEALIE_TOKEN: 't',
 			DATA_DIR: './data',
-			MEALIE_CACHE_TTL_MS: 60000
+			MEALIE_CACHE_TTL_MS: 60000,
+			TZ: 'Europe/Madrid'
 		});
 	});
 
@@ -31,5 +32,11 @@ describe('parseEnv', () => {
 		expect(env.MEALIE_PUBLIC_URL).toBe('https://pub');
 		expect(env.DATA_DIR).toBe('/d');
 		expect(env.MEALIE_CACHE_TTL_MS).toBe(0);
+	});
+
+	it('accepts a valid TZ and rejects an unknown one', () => {
+		const base = { MEALIE_URL: 'http://m', MEALIE_TOKEN: 't' };
+		expect(parseEnv({ ...base, TZ: 'UTC' }).TZ).toBe('UTC');
+		expect(() => parseEnv({ ...base, TZ: 'Mars/Olympus' })).toThrow(/TZ/);
 	});
 });

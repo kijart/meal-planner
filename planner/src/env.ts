@@ -9,5 +9,6 @@ export const variables = defineEnvVars({
 	MEALIE_PUBLIC_URL: optional,
 	MEALIE_TOKEN: optional,
 	DATA_DIR: optional,
-	MEALIE_CACHE_TTL_MS: optional
+	MEALIE_CACHE_TTL_MS: optional,
+	TZ: optional
 });

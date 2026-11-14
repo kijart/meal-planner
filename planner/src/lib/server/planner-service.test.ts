@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
+import { LIBRARY } from '../core/generate.fixtures';
 import type { Day, Meal, PlannedSlot, Recipe, WeekPlan } from '../core/types';
 import { openDb } from './db/db';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
-import { getWeek, recentRecipeIds, saveDraft } from './db/weeks-repo';
+import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './db/weeks-repo';
 import { MealieError, type MealieClient, type PlanEntryInput } from './mealie/client';
-import { confirmWeek } from './planner-service';
+import {
+	confirmWeek,
+	generateDraft,
+	NoWeekError,
+	loadWeek,
+	swapDraftSlot,
+	togglePin
+} from './planner-service';
 
 const WEEK = '2026-11-15'; // Sunday
 const TODAY = '2026-11-14';
@@ -65,6 +73,9 @@ function weekPlan(freezerItemId: number): WeekPlan {
 
 interface FakeOptions {
 	failPlanEntryAt?: number; // 1-based create call that fails
+	recipes?: Recipe[];
+	listError?: Error;
+	pingError?: Error;
 }
 
 function fakeClient(opts: FakeOptions = {}) {
@@ -75,10 +86,15 @@ function fakeClient(opts: FakeOptions = {}) {
 	let creates = 0;
 	const client: MealieClient = {
 		async ping() {
+			if (opts.pingError) throw opts.pingError;
 			return { groupSlug: 'home' };
 		},
 		async listRecipes() {
-			return { recipes: RECIPES, issues: [] };
+			if (opts.listError) throw opts.listError;
+			return {
+				recipes: opts.recipes ?? RECIPES,
+				issues: [{ slug: 'rota', name: 'Receta rota', problems: ['Falta fridge_days'] }]
+			};
 		},
 		async createPlanEntry(e) {
 			await Promise.resolve();
@@ -282,3 +298,177 @@ describe('confirmWeek', () => {
 		expect(listFreezer(db, TODAY)).toEqual(before);
 	});
 });
+
+describe('week page service', () => {
+	const libraryDeps = (opts: FakeOptions = {}) => ({
+		db: openDb(':memory:'),
+		client: fakeClient({ recipes: LIBRARY, ...opts }).client,
+		today: TODAY
+	});
+	const recipeSlots = (plan: WeekPlan) =>
+		plan.slots.filter((s): s is Extract<PlannedSlot, { kind: 'recipe' }> => s.kind === 'recipe');
+
+	it('loadWeek returns no week, the recipes, issues and group slug', async () => {
+		const view = await loadWeek(libraryDeps(), WEEK);
+		expect(view.week).toBeNull();
+		expect(view.recipes).toHaveLength(LIBRARY.length);
+		expect(view.issues.map((i) => i.slug)).toEqual(['rota']);
+		expect(view.groupSlug).toBe('home');
+		expect(view.mealieError).toBeNull();
+	});
+
+	it('loadWeek reports a Mealie failure instead of throwing and still returns the week', async () => {
+		const deps = libraryDeps({
+			listError: new MealieError('nope', 401),
+			pingError: new MealieError('nope', 401)
+		});
+		saveDraft(deps.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
+		const view = await loadWeek(deps, WEEK);
+		expect(view.mealieError).toBe('nope');
+		expect(view.recipes).toEqual([]);
+		expect(view.issues).toEqual([]);
+		expect(view.groupSlug).toBeNull();
+		expect(view.week?.plan.slots).toHaveLength(9);
+	});
+
+	it('loadWeek drops the group slug when only ping fails', async () => {
+		const view = await loadWeek(libraryDeps({ pingError: new MealieError('x', null) }), WEEK);
+		expect(view.groupSlug).toBeNull();
+		expect(view.mealieError).toBeNull();
+		expect(view.recipes).toHaveLength(LIBRARY.length);
+	});
+
+	it('loadWeek rethrows non-Mealie errors', async () => {
+		await expect(loadWeek(libraryDeps({ listError: new Error('bug') }), WEEK)).rejects.toThrow(
+			'bug'
+		);
+	});
+
+	it('generateDraft stores a full 9-slot draft with one free slot', async () => {
+		const deps = libraryDeps();
+		const week = await generateDraft(deps, WEEK, 42);
+		expect(week.plan.slots).toHaveLength(9);
+		expect(week.plan.slots.filter((s) => s.kind === 'free')).toHaveLength(1);
+		expect(week.plan.unmet).toEqual([]);
+		expect(getWeek(deps.db, WEEK)).toEqual(week);
+	});
+
+	it('generateDraft keeps pinned slots and unconfirms the week', async () => {
+		const deps = libraryDeps();
+		const first = await generateDraft(deps, WEEK, 1);
+		await togglePin(deps, WEEK, { day: 1, meal: 'dinner' });
+		markConfirmed(deps.db, WEEK, { planEntryIds: ['e1'], shoppingListIds: [] }, 'now');
+		const pinned = first.plan.slots.find((s) => s.slot.day === 1 && s.slot.meal === 'dinner')!;
+
+		for (const seed of [2, 3, 4, 5]) {
+			const again = await generateDraft(deps, WEEK, seed);
+			expect(again.plan.slots.find((s) => s.slot.day === 1 && s.slot.meal === 'dinner')).toEqual({
+				...pinned,
+				pinned: true
+			});
+			expect(again.confirmedAt).toBeNull();
+			expect(again.mealie).toEqual({ planEntryIds: ['e1'], shoppingListIds: [] });
+		}
+	});
+
+	it('generateDraft avoids recipes from recent confirmed weeks', async () => {
+		const deps = libraryDeps();
+		const legumbres = LIBRARY.filter((r) => r.tags.includes('legumbre')).map((r) => r.id);
+		const recent = legumbres.slice(1);
+		const prev = '2026-11-08';
+		saveDraft(deps.db, {
+			weekStart: prev,
+			plan: {
+				weekStart: prev,
+				slots: recent.map((id, i) => rs(i as Day, 'dinner', id)),
+				unmet: []
+			},
+			cookDouble: []
+		});
+		markConfirmed(deps.db, prev, { planEntryIds: [], shoppingListIds: [] }, 'then');
+
+		const week = await generateDraft(deps, WEEK, 7);
+		const used = recipeSlots(week.plan).map((s) => s.recipeId);
+		for (const id of recent) expect(used).not.toContain(id);
+	});
+
+	it('generateDraft offers only unreserved freezer items not already pinned', async () => {
+		const deps = libraryDeps();
+		const item = (recipeId: string, reservedFor: FreezerItemInput['reservedFor'] = null) =>
+			addFreezerItem(deps.db, {
+				recipeId,
+				recipeName: recipeId,
+				portions: 3,
+				frozenOn: '2026-10-01',
+				bestBefore: '2027-01-01',
+				reservedFor
+			});
+		const free = item('lentejas');
+		const reserved = item('potaje', { weekStart: '2026-11-22', slot: { day: 1, meal: 'dinner' } });
+		const pinnedItem = item('alubias-blancas');
+		saveDraft(deps.db, {
+			weekStart: WEEK,
+			plan: {
+				weekStart: WEEK,
+				slots: [{ ...rs(2, 'dinner', 'alubias-blancas', pinnedItem), pinned: true }],
+				unmet: []
+			},
+			cookDouble: []
+		});
+
+		const week = await generateDraft(deps, WEEK, 3);
+		const ids = recipeSlots(week.plan).map((s) => s.freezerItemId);
+		expect(ids.filter((id) => id === free)).toHaveLength(1);
+		expect(ids).not.toContain(reserved);
+		expect(ids.filter((id) => id === pinnedItem)).toHaveLength(1);
+	});
+
+	it('generateDraft lets a Mealie failure propagate and stores nothing', async () => {
+		const deps = libraryDeps({ listError: new MealieError('down', null) });
+		await expect(generateDraft(deps, WEEK, 1)).rejects.toBeInstanceOf(MealieError);
+		expect(getWeek(deps.db, WEEK)).toBeNull();
+	});
+
+	it('swapDraftSlot changes only that slot and unconfirms the week', async () => {
+		const deps = libraryDeps();
+		const before = await generateDraft(deps, WEEK, 11);
+		markConfirmed(deps.db, WEEK, { planEntryIds: [], shoppingListIds: [] }, 'now');
+		const target = { day: 1, meal: 'dinner' } as const;
+		const after = await swapDraftSlot(deps, WEEK, target, 12);
+
+		const at = (w: typeof before) =>
+			w.plan.slots.find((s) => s.slot.day === 1 && s.slot.meal === 'dinner');
+		expect(at(after)).not.toEqual(at(before));
+		expect(after.plan.slots.filter((s) => s !== at(after))).toEqual(
+			before.plan.slots.filter((s) => s !== at(before))
+		);
+		expect(getWeek(deps.db, WEEK)).toEqual(after);
+		expect(after.confirmedAt).toBeNull();
+	});
+
+	it('swapDraftSlot and togglePin throw without a stored week', async () => {
+		const deps = libraryDeps();
+		await expect(swapDraftSlot(deps, WEEK, { day: 1, meal: 'dinner' }, 1)).rejects.toThrow(
+			NoWeekError
+		);
+		await expect(togglePin(deps, WEEK, { day: 1, meal: 'dinner' })).rejects.toThrow(NoWeekError);
+	});
+
+	it('togglePin flips a recipe slot and leaves a free slot alone', async () => {
+		const deps = libraryDeps();
+		await generateDraft(deps, WEEK, 5);
+		const slot = { day: 3, meal: 'dinner' } as const;
+		const pinnedOf = (w: { plan: WeekPlan }) =>
+			w.plan.slots.find((s) => s.slot.day === 3 && s.slot.meal === 'dinner')!.pinned;
+
+		expect(pinnedOf(await togglePin(deps, WEEK, slot))).toBe(true);
+		expect(pinnedOf(getWeek(deps.db, WEEK)!)).toBe(true);
+		expect(pinnedOf(await togglePin(deps, WEEK, slot))).toBe(false);
+
+		const freeBefore = getWeek(deps.db, WEEK)!;
+		const freeAfter = await togglePin(deps, WEEK, { day: 6, meal: 'dinner' });
+		expect(freeAfter.plan).toEqual(freeBefore.plan);
+	});
+});
+
+type FreezerItemInput = Parameters<typeof addFreezerItem>[1];

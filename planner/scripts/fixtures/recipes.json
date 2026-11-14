@@ -1,0 +1,3904 @@
+[
+	{
+		"id": "bcc6d2de-2d68-4bb7-a365-88636ad74bf4",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Lentejas estofadas",
+		"slug": "lentejas-estofadas",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "ca047849-863b-4fd6-a969-c92f9aeb077e",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "a4035e0d-6b8c-463b-a683-87d283532ddf",
+					"name": "lentejas"
+				},
+				"note": "",
+				"display": "300 g lentejas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "13a3f01f-38bb-4215-ae65-55230f09d056",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
+					"name": "zanahoria"
+				},
+				"note": "",
+				"display": "1 zanahoria",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "08de59f3-b605-4edd-a458-c39f425ca19a",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "3",
+			"toddler_notes": "Triturar un poco para la bebé"
+		},
+		"comments": []
+	},
+	{
+		"id": "274b30a9-0028-4778-aa68-2b8c27592e88",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Garbanzos con espinacas",
+		"slug": "garbanzos-con-espinacas",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "6bec3e18-a6df-48c7-a0a5-346fe4064dee",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "4b4d81ae-b9bc-4eb9-a227-ee7238d76b4b",
+					"name": "garbanzos cocidos"
+				},
+				"note": "",
+				"display": "400 g garbanzos cocidos",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "86ed5897-bb6e-42bd-acb0-a780cc3ce024",
+				"quantity": 200,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "c68926d3-ed82-43c5-a603-26a7aac9af05",
+					"name": "espinacas"
+				},
+				"note": "",
+				"display": "200 g espinacas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "113c7180-2e4d-4007-a4dd-497fd41a741f",
+				"quantity": 2,
+				"unit": {
+					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
+					"name": "diente"
+				},
+				"food": {
+					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
+					"name": "ajo"
+				},
+				"note": "",
+				"display": "2 diente ajo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "3870af83-ffd1-4754-ac67-4ce37745a893",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "e2613d8d-3ac2-4762-a560-bae4f2351ebf",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Alubias blancas con verduras",
+		"slug": "alubias-blancas-con-verduras",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "54cb6034-aa4a-4e1d-a43f-d0fd1158eef5",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "286033f9-ac3f-48f0-aea5-6799b091dcee",
+					"name": "alubias blancas"
+				},
+				"note": "",
+				"display": "300 g alubias blancas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "41d4b2f7-9750-4f0c-a92f-4131dba12d2b",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
+					"name": "pimiento rojo"
+				},
+				"note": "",
+				"display": "1 pimiento rojo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "236de6fc-ed04-4805-a53a-be572ada0767",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "4",
+			"freezable": "true",
+			"freezer_months": "4"
+		},
+		"comments": []
+	},
+	{
+		"id": "9d6311ac-cc25-4694-ab35-f2a27fa5fb66",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Hummus con verduras asadas",
+		"slug": "hummus-con-verduras-asadas",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "6bec3e18-a6df-48c7-a0a5-346fe4064dee",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "4b4d81ae-b9bc-4eb9-a227-ee7238d76b4b",
+					"name": "garbanzos cocidos"
+				},
+				"note": "",
+				"display": "400 g garbanzos cocidos",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "95770e42-a275-449e-a7e4-3d51ba7b91cf",
+				"quantity": 2,
+				"unit": {
+					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
+					"name": "cucharada"
+				},
+				"food": {
+					"id": "3d7caf1c-f302-47a9-accf-9cdfa84f26d5",
+					"name": "tahini"
+				},
+				"note": "",
+				"display": "2 cucharada tahini",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "f79808c5-a0fe-4b1f-ac9d-350dc70fe818",
+				"quantity": 0,
+				"unit": null,
+				"food": null,
+				"note": "Sal y comino al gusto",
+				"display": "Sal y comino al gusto",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "6b82c325-9c65-4335-a164-29fd033d74f5",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "ac510878-411a-44c4-a382-a2ca08977981",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Potaje de vigilia",
+		"slug": "potaje-de-vigilia",
+		"image": null,
+		"recipeServings": 6,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "fd461a6b-7de0-44d1-a326-a1ab359b7415",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "7af17b09-0e81-4bcc-a3ed-32bca8a66ab6",
+					"name": "garbanzos"
+				},
+				"note": "",
+				"display": "300 g garbanzos",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "cecd802c-5a07-4f8e-a514-134920eb97ac",
+				"quantity": 200,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "124b9328-0d72-4f12-a4a5-efdb64baaac1",
+					"name": "bacalao desalado"
+				},
+				"note": "",
+				"display": "200 g bacalao desalado",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "86ed5897-bb6e-42bd-acb0-a780cc3ce024",
+				"quantity": 200,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "c68926d3-ed82-43c5-a603-26a7aac9af05",
+					"name": "espinacas"
+				},
+				"note": "",
+				"display": "200 g espinacas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "c30ebcbb-bdd8-4b86-ac1a-a353f87d667c",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "5",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "5a955a2e-f206-4532-a652-2bc7f6b8384b",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Merluza al horno",
+		"slug": "merluza-al-horno",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "b1dfb0ff-97a6-4c0d-a9fd-27eecb7254a4",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "054ccd95-dd1b-4a79-adce-6a7e3f257ed9",
+					"name": "merluza"
+				},
+				"note": "",
+				"display": "600 g merluza",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "05dee302-86e4-4489-add4-d53e42fb92d6",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "2 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "bf10ff07-ca89-42f0-a738-7ae788a1cf78",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
+					"name": "limón"
+				},
+				"note": "",
+				"display": "1 limón",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "a667ac2a-8325-4592-a524-27387ab56ce1",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "1",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "fa6b7224-79a7-4143-a36e-c1a34ab35627",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Bacalao con tomate",
+		"slug": "bacalao-con-tomate",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "7981ad08-6bfe-4d34-aa99-edb9b1eb0d5b",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "124b9328-0d72-4f12-a4a5-efdb64baaac1",
+					"name": "bacalao desalado"
+				},
+				"note": "",
+				"display": "600 g bacalao desalado",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "14ae8ebd-2712-4e1a-a266-ea2f2134d9f2",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "aeee5fd5-7c88-4418-a166-4e78dc4325e7",
+					"name": "tomate triturado"
+				},
+				"note": "",
+				"display": "400 g tomate triturado",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "c69af718-dd67-492f-a6e5-a693fc04a208",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "85431267-0590-465f-ad7c-f427cd6086d4",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Dorada en papillote",
+		"slug": "dorada-en-papillote",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "328d065c-9215-47f8-a421-8bb4b4e74f4c",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "8f08fc39-a1a7-4033-a9cb-a765de153b79",
+					"name": "dorada"
+				},
+				"note": "",
+				"display": "2 dorada",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "b47e561d-745b-4a8a-ae5b-8b29302444e9",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
+					"name": "calabacín"
+				},
+				"note": "",
+				"display": "1 calabacín",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "13a3f01f-38bb-4215-ae65-55230f09d056",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
+					"name": "zanahoria"
+				},
+				"note": "",
+				"display": "1 zanahoria",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "86e69ddb-1917-4645-acdc-6d155602a54d",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "1",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "52769ecf-ea93-4eac-a4dd-3f1f7157c7ef",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Calamares guisados",
+		"slug": "calamares-guisados",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "b2b01e13-7af9-407f-adb2-cb63387fdc74",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "b8bbce70-b3c8-4753-aab4-461564594576",
+					"name": "calamar"
+				},
+				"note": "",
+				"display": "600 g calamar",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "88bc7ace-0b78-4285-afb6-2e3555bcdc1c",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "2d89bf37-28e1-4e0a-a525-3e9a9cc44790",
+					"name": "guisantes"
+				},
+				"note": "",
+				"display": "300 g guisantes",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "e0cb59ff-bbb8-430a-a193-92b4b2267ce8",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "true",
+			"freezer_months": "2"
+		},
+		"comments": []
+	},
+	{
+		"id": "eac9360a-36cd-40c7-a622-5dfb611d3acb",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Pescadilla rebozada",
+		"slug": "pescadilla-rebozada",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "825e3ff3-8973-47a5-a3d6-ac876037e6ba",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "07e0986d-d41c-49d3-aceb-8c57c4d13b3a",
+					"name": "pescadilla"
+				},
+				"note": "",
+				"display": "600 g pescadilla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "b87155f2-74f0-4f93-afec-19a690e035e4",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "2 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "edc322d8-9347-45b1-a654-c91f6ca99ff9",
+				"quantity": 100,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "a15ab00a-4d6b-4673-a8c4-476391562471",
+					"name": "harina"
+				},
+				"note": "",
+				"display": "100 g harina",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "874b7943-f447-4017-a0c7-533fb52d0ea7",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "true",
+			"freezer_months": "2"
+		},
+		"comments": []
+	},
+	{
+		"id": "7619c3f3-a783-4333-a34f-aebf1221e506",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Salmón al horno con patatas",
+		"slug": "salmon-al-horno-con-patatas",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7a940822-b645-40e7-aba5-f1a62fbdf17e",
+				"name": "Pescado azul",
+				"slug": "pescado-azul"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "613360d8-7d40-4d55-ab62-e793ba430ab1",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "5dec5b98-7a53-4157-a212-0c6cc82a1e96",
+					"name": "salmón"
+				},
+				"note": "",
+				"display": "600 g salmón",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "66ed7b88-e93d-422d-a557-6455f2eb200e",
+				"quantity": 3,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "3 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "bf10ff07-ca89-42f0-a738-7ae788a1cf78",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
+					"name": "limón"
+				},
+				"note": "",
+				"display": "1 limón",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "c26d3e67-2439-4fbf-af03-8ee3fac874fc",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "true",
+			"freezer_months": "2"
+		},
+		"comments": []
+	},
+	{
+		"id": "d2c995d3-a5ee-4d22-abab-11c8e8707ef7",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Sardinas al horno",
+		"slug": "sardinas-al-horno",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7a940822-b645-40e7-aba5-f1a62fbdf17e",
+				"name": "Pescado azul",
+				"slug": "pescado-azul"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "e8934030-5a80-4d01-a224-58a3eb225582",
+				"quantity": 800,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "d4e1a7b2-401e-4b58-a160-bf6a39fe6c24",
+					"name": "sardinas"
+				},
+				"note": "",
+				"display": "800 g sardinas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "113c7180-2e4d-4007-a4dd-497fd41a741f",
+				"quantity": 2,
+				"unit": {
+					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
+					"name": "diente"
+				},
+				"food": {
+					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
+					"name": "ajo"
+				},
+				"note": "",
+				"display": "2 diente ajo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "84aba6e7-30fd-48e0-aea3-80a5f2b050c9",
+				"quantity": 0,
+				"unit": null,
+				"food": null,
+				"note": "Perejil fresco",
+				"display": "Perejil fresco",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "ddf5b5fa-ff5f-4c57-ac6a-bd74fc5c657d",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "1",
+			"freezable": "false",
+			"toddler_notes": "Quitar todas las espinas"
+		},
+		"comments": []
+	},
+	{
+		"id": "0c97d995-5430-4670-a75d-60f0abf2f0c7",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Caballa con tomate",
+		"slug": "caballa-con-tomate",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7a940822-b645-40e7-aba5-f1a62fbdf17e",
+				"name": "Pescado azul",
+				"slug": "pescado-azul"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "82468bde-5265-4d2a-a209-2524668bda61",
+				"quantity": 4,
+				"unit": null,
+				"food": {
+					"id": "f2d9e0a2-2785-4c49-abda-1b9858a22c62",
+					"name": "caballa"
+				},
+				"note": "",
+				"display": "4 caballa",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "14ae8ebd-2712-4e1a-a266-ea2f2134d9f2",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "aeee5fd5-7c88-4418-a166-4e78dc4325e7",
+					"name": "tomate triturado"
+				},
+				"note": "",
+				"display": "400 g tomate triturado",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "a94efea4-7624-4f05-a203-5e028a22ddd1",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "a911f261-7b92-4d48-a786-54f2d27e31af",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Atún encebollado",
+		"slug": "atun-encebollado",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "be6fe681-d882-46cf-a353-7e9bfe639907",
+				"name": "Pescado",
+				"slug": "pescado"
+			},
+			{
+				"id": "7a940822-b645-40e7-aba5-f1a62fbdf17e",
+				"name": "Pescado azul",
+				"slug": "pescado-azul"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "12d35f79-3b02-4271-a39c-8427135cfbfa",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "cfbd67d6-250a-4efd-afa9-34a301130e01",
+					"name": "atún fresco"
+				},
+				"note": "",
+				"display": "600 g atún fresco",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "e5952287-8fe8-477f-a289-cd99b3b27296",
+				"quantity": 3,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "3 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "97ebe85d-59c2-4620-a6c4-12a1786a6919",
+				"quantity": 1,
+				"unit": {
+					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
+					"name": "cucharada"
+				},
+				"food": {
+					"id": "4367f214-092e-4ae4-a209-7afae92d61e6",
+					"name": "pimentón"
+				},
+				"note": "",
+				"display": "1 cucharada pimentón",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "245eda95-4738-4f85-af92-cc869927cce3",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "true",
+			"freezer_months": "2"
+		},
+		"comments": []
+	},
+	{
+		"id": "374396b3-d6b5-4c48-aafc-f8d21c000f7d",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Tortilla de patatas",
+		"slug": "tortilla-de-patatas",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "56d2b7d4-8d0a-47bc-adca-f2188b50a5a5",
+				"name": "Huevo",
+				"slug": "huevo"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "3559d794-6e77-46c5-af0f-3c9f7de03961",
+				"quantity": 6,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "6 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "f279396a-ccf6-455f-a972-3de8d87b4a48",
+				"quantity": 4,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "4 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "2f30918b-eaaa-410c-a84b-46b2ffc13233",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "8251e8ca-c19b-4321-a447-39a806c1bafa",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Revuelto de setas",
+		"slug": "revuelto-de-setas",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "56d2b7d4-8d0a-47bc-adca-f2188b50a5a5",
+				"name": "Huevo",
+				"slug": "huevo"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "3559d794-6e77-46c5-af0f-3c9f7de03961",
+				"quantity": 6,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "6 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "be195c32-5ff8-4aba-af1f-bc559acac235",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "47d17e1f-1e9e-4bb0-a702-15fc402d7477",
+					"name": "setas"
+				},
+				"note": "",
+				"display": "300 g setas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "113c7180-2e4d-4007-a4dd-497fd41a741f",
+				"quantity": 2,
+				"unit": {
+					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
+					"name": "diente"
+				},
+				"food": {
+					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
+					"name": "ajo"
+				},
+				"note": "",
+				"display": "2 diente ajo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "2720c79b-5547-4cee-ac60-7ea05e4c6273",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "1",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "f79c0d0c-dc93-4bec-a30c-f021ce1b7f65",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Huevos rotos con verduras",
+		"slug": "huevos-rotos-con-verduras",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "56d2b7d4-8d0a-47bc-adca-f2188b50a5a5",
+				"name": "Huevo",
+				"slug": "huevo"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "3559d794-6e77-46c5-af0f-3c9f7de03961",
+				"quantity": 6,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "6 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "66ed7b88-e93d-422d-a557-6455f2eb200e",
+				"quantity": 3,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "3 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "9f93cbf1-d431-4dff-a77c-b39265b706d5",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "50d46de9-db20-43e7-a553-8b38c8c8c7b7",
+					"name": "pimiento verde"
+				},
+				"note": "",
+				"display": "1 pimiento verde",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "0b710da5-59b9-4873-ad7b-a9a8c6b9119e",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "1",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "c5cb441f-c46a-46f1-aaff-ba45013ecc8e",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Frittata de verduras",
+		"slug": "frittata-de-verduras",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "56d2b7d4-8d0a-47bc-adca-f2188b50a5a5",
+				"name": "Huevo",
+				"slug": "huevo"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "d8cf5a46-d5bf-4040-a940-54fa6cb560bb",
+				"quantity": 8,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "8 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "b47e561d-745b-4a8a-ae5b-8b29302444e9",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
+					"name": "calabacín"
+				},
+				"note": "",
+				"display": "1 calabacín",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "41d4b2f7-9750-4f0c-a92f-4131dba12d2b",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
+					"name": "pimiento rojo"
+				},
+				"note": "",
+				"display": "1 pimiento rojo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "57aea759-ef43-4b27-ade1-36633de6dda0",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "2"
+		},
+		"comments": []
+	},
+	{
+		"id": "f14c70a5-18e8-411b-a535-26cbbc2125cf",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Quiche de puerro",
+		"slug": "quiche-de-puerro",
+		"image": null,
+		"recipeServings": 6,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "56d2b7d4-8d0a-47bc-adca-f2188b50a5a5",
+				"name": "Huevo",
+				"slug": "huevo"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "91aa3d39-497d-4805-a08c-9de52d9b6e5b",
+				"quantity": 4,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "4 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "0b605103-715d-421e-a4e2-f165b3cb4e99",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "07ed7e11-56fa-418d-ad97-650f43d52b5d",
+					"name": "puerro"
+				},
+				"note": "",
+				"display": "2 puerro",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "3d9fec23-5cbc-43c9-a2cb-e3cd9276489c",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "48630fb3-65c6-4d09-ad74-1acd984d4224",
+					"name": "masa quebrada"
+				},
+				"note": "",
+				"display": "1 masa quebrada",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "2f5a00b2-c1f6-484a-afdf-0d27b7f96bda",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "2"
+		},
+		"comments": []
+	},
+	{
+		"id": "1dc9fa60-d221-4bc0-a915-1a534d2e77ec",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Ternera guisada",
+		"slug": "ternera-guisada",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "7628a4b1-96da-4d16-af99-922714aa74cd",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "3245c067-60bb-4c90-a06a-c10a8cf9a6d9",
+					"name": "ternera para guisar"
+				},
+				"note": "",
+				"display": "600 g ternera para guisar",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "c6fed6a5-8ef3-47f8-ae74-dfe2409468bb",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
+					"name": "zanahoria"
+				},
+				"note": "",
+				"display": "2 zanahoria",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "05dee302-86e4-4489-add4-d53e42fb92d6",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "2 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "dc778f3b-9301-4b54-a840-3f27591e43ea",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "4",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "0c8708a9-0927-472b-ad2c-28d01efbd999",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Albóndigas en salsa",
+		"slug": "albondigas-en-salsa",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "74ec86de-a7c2-4a3f-add4-f651c5396c67",
+				"quantity": 500,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "651c872d-50b7-43fc-a5ba-748218e0eae4",
+					"name": "carne picada"
+				},
+				"note": "",
+				"display": "500 g carne picada",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "83bff82c-4364-40a4-a0a3-4a9329b3c628",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "1 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "14ae8ebd-2712-4e1a-a266-ea2f2134d9f2",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "aeee5fd5-7c88-4418-a166-4e78dc4325e7",
+					"name": "tomate triturado"
+				},
+				"note": "",
+				"display": "400 g tomate triturado",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "30f712a6-b151-414f-a1cd-1c6b693e8425",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "c38f2b63-86f4-4d8d-a354-58c671674d0c",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Cerdo a la mostaza",
+		"slug": "cerdo-a-la-mostaza",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "2e260414-9df4-436f-a329-b0d73521240c",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "7cce02f1-ad15-46cb-a5f6-9e577f1d5d21",
+					"name": "lomo de cerdo"
+				},
+				"note": "",
+				"display": "600 g lomo de cerdo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "62566ec4-f43e-4ec1-a590-0e3a73f01297",
+				"quantity": 2,
+				"unit": {
+					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
+					"name": "cucharada"
+				},
+				"food": {
+					"id": "1ec4271d-9131-4dd7-acb2-6dc0723fb05b",
+					"name": "mostaza"
+				},
+				"note": "",
+				"display": "2 cucharada mostaza",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "01d0d537-20e5-4476-a51f-fadfc7421ac7",
+				"quantity": 200,
+				"unit": {
+					"id": "77d8e104-ef14-4087-a03c-7786fd1d3d04",
+					"name": "ml"
+				},
+				"food": {
+					"id": "9fa2ffd3-f1cb-429c-a886-0edb0209dbc8",
+					"name": "nata"
+				},
+				"note": "",
+				"display": "200 ml nata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "42cca700-0139-414c-ac04-465d17c139d9",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "941fdf0a-5131-4495-a231-aa47fdfbc856",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Lomo con pimientos",
+		"slug": "lomo-con-pimientos",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "2e260414-9df4-436f-a329-b0d73521240c",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "7cce02f1-ad15-46cb-a5f6-9e577f1d5d21",
+					"name": "lomo de cerdo"
+				},
+				"note": "",
+				"display": "600 g lomo de cerdo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "0d7f48e9-665e-4dad-a039-4c71898350d7",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
+					"name": "pimiento rojo"
+				},
+				"note": "",
+				"display": "2 pimiento rojo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "8c91c665-a58d-479f-a6fa-02b6651fa7b9",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "f61c0d2f-d2ee-4b9e-a973-0428d60bbbe0",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Estofado de ternera",
+		"slug": "estofado-de-ternera",
+		"image": null,
+		"recipeServings": 6,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "421fa2ea-cd4c-41ca-af95-53fb068ebcc9",
+				"quantity": 800,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "3245c067-60bb-4c90-a06a-c10a8cf9a6d9",
+					"name": "ternera para guisar"
+				},
+				"note": "",
+				"display": "800 g ternera para guisar",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "66ed7b88-e93d-422d-a557-6455f2eb200e",
+				"quantity": 3,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "3 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "7e07f332-42ce-4c5b-a49a-7db21fb6c35e",
+				"quantity": 200,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "2d89bf37-28e1-4e0a-a525-3e9a9cc44790",
+					"name": "guisantes"
+				},
+				"note": "",
+				"display": "200 g guisantes",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "f8ea2062-050c-4a5e-a909-8e69b3c1a0d6",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "4",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "4c4d721a-68f7-44de-a83a-1cec3e9c8f08",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Pollo al limón",
+		"slug": "pollo-al-limon",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "32562e0a-26ed-4484-ae40-0c0a50e861e9",
+				"name": "Carne blanca",
+				"slug": "carne-blanca"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "58f328e1-f18c-4a83-aa43-49eb254d1545",
+				"quantity": 800,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "1d3ed0eb-fae2-482b-a945-f5b5474b5c4e",
+					"name": "muslos de pollo"
+				},
+				"note": "",
+				"display": "800 g muslos de pollo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "7d425c58-3803-4cb9-af26-801c86832760",
+				"quantity": 2,
+				"unit": null,
+				"food": {
+					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
+					"name": "limón"
+				},
+				"note": "",
+				"display": "2 limón",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "113c7180-2e4d-4007-a4dd-497fd41a741f",
+				"quantity": 2,
+				"unit": {
+					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
+					"name": "diente"
+				},
+				"food": {
+					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
+					"name": "ajo"
+				},
+				"note": "",
+				"display": "2 diente ajo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "2360762c-56d0-46cf-aea8-a9f057e24f11",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "35bc36cd-6fb5-44d5-a15c-024c053eb336",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Pollo al curry suave",
+		"slug": "pollo-al-curry-suave",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "32562e0a-26ed-4484-ae40-0c0a50e861e9",
+				"name": "Carne blanca",
+				"slug": "carne-blanca"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "9cde8969-a63f-4992-aa95-40d5ebe4675b",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "2af19d31-ec73-470c-adeb-6ebe884682aa",
+					"name": "pechuga de pollo"
+				},
+				"note": "",
+				"display": "600 g pechuga de pollo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "5bfdd6dd-ea2c-4b36-ad72-3448a972d6dd",
+				"quantity": 200,
+				"unit": {
+					"id": "77d8e104-ef14-4087-a03c-7786fd1d3d04",
+					"name": "ml"
+				},
+				"food": {
+					"id": "bf369b12-1744-4ea0-a57c-bce85d904fea",
+					"name": "leche de coco"
+				},
+				"note": "",
+				"display": "200 ml leche de coco",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "9fc38371-9a4d-4b32-aac1-e8232af0eb59",
+				"quantity": 1,
+				"unit": {
+					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
+					"name": "cucharada"
+				},
+				"food": {
+					"id": "ef963636-b453-4906-abd5-fdc905f40069",
+					"name": "curry suave"
+				},
+				"note": "",
+				"display": "1 cucharada curry suave",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "c3f9cdb4-63a2-4866-a79b-d3cf6d7420af",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "8b58df40-c510-4df7-a7b7-80690ee48ff4",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Pavo con verduras",
+		"slug": "pavo-con-verduras",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "32562e0a-26ed-4484-ae40-0c0a50e861e9",
+				"name": "Carne blanca",
+				"slug": "carne-blanca"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "e2594f1f-60a0-4933-a667-a6f2136ef4fb",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "797b1ec5-e756-497f-a9ce-8d8e335e0ced",
+					"name": "pechuga de pavo"
+				},
+				"note": "",
+				"display": "600 g pechuga de pavo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "b47e561d-745b-4a8a-ae5b-8b29302444e9",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
+					"name": "calabacín"
+				},
+				"note": "",
+				"display": "1 calabacín",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "efeaf5bd-1b82-4b52-af7d-afecd8496099",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "f41edcc3-cda0-4c37-a000-6ea7272e2719",
+					"name": "berenjena"
+				},
+				"note": "",
+				"display": "1 berenjena",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "06e18807-4fe5-4f89-ab44-c73745c086c7",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "10a2d11a-1601-4dc7-a956-9627c2952578",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Pollo asado",
+		"slug": "pollo-asado",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "32562e0a-26ed-4484-ae40-0c0a50e861e9",
+				"name": "Carne blanca",
+				"slug": "carne-blanca"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "7a471351-9e17-4110-a13b-9841158a3d83",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "d5958d83-499b-45b5-a4ce-c5030e4d6c38",
+					"name": "pollo entero"
+				},
+				"note": "",
+				"display": "1 pollo entero",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "f279396a-ccf6-455f-a972-3de8d87b4a48",
+				"quantity": 4,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "4 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "a1f0eadd-e8bd-42c3-aee2-6e7e44bf34ab",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "2",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "c059c722-b384-4e36-a833-fa123eccf93a",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Muslos de pollo al horno",
+		"slug": "muslos-de-pollo-al-horno",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "32562e0a-26ed-4484-ae40-0c0a50e861e9",
+				"name": "Carne blanca",
+				"slug": "carne-blanca"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "85cc08ba-a878-40f4-ac42-e72b2707ea50",
+				"quantity": 8,
+				"unit": null,
+				"food": {
+					"id": "1d3ed0eb-fae2-482b-a945-f5b5474b5c4e",
+					"name": "muslos de pollo"
+				},
+				"note": "",
+				"display": "8 muslos de pollo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "66ed7b88-e93d-422d-a557-6455f2eb200e",
+				"quantity": 3,
+				"unit": null,
+				"food": {
+					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
+					"name": "patata"
+				},
+				"note": "",
+				"display": "3 patata",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6ffc7797-89bf-42b5-a593-f3aeaad29116",
+				"quantity": 0,
+				"unit": null,
+				"food": null,
+				"note": "Romero al gusto",
+				"display": "Romero al gusto",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "e293df73-ce1a-4b17-a593-9e0f89903e94",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "d05d4f74-65b6-442c-abdc-9ab19e578b5f",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Pechuga a la plancha",
+		"slug": "pechuga-a-la-plancha",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "8aee69e9-b43e-4682-addc-278b9e26f87f",
+				"name": "Carne",
+				"slug": "carne"
+			},
+			{
+				"id": "32562e0a-26ed-4484-ae40-0c0a50e861e9",
+				"name": "Carne blanca",
+				"slug": "carne-blanca"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "9cde8969-a63f-4992-aa95-40d5ebe4675b",
+				"quantity": 600,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "2af19d31-ec73-470c-adeb-6ebe884682aa",
+					"name": "pechuga de pollo"
+				},
+				"note": "",
+				"display": "600 g pechuga de pollo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "bf10ff07-ca89-42f0-a738-7ae788a1cf78",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
+					"name": "limón"
+				},
+				"note": "",
+				"display": "1 limón",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "5bf00e3f-1fea-4600-a68f-fb9f4633c133",
+				"quantity": 200,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "c68f2b86-cb26-4d86-afed-3950ff867c70",
+					"name": "arroz"
+				},
+				"note": "",
+				"display": "200 g arroz",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "5e19bbaa-b1aa-4acb-abda-f9cb7b06adfa",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "1",
+			"freezable": "false"
+		},
+		"comments": []
+	},
+	{
+		"id": "7f37a365-838c-4754-a1ad-408c877429b0",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Lentejas rojas con calabaza",
+		"slug": "lentejas-rojas-con-calabaza",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "620b6ea1-dcfe-4252-a53e-4950b33a4d70",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "1dd67ecf-0277-47d4-a9ff-38a10c3f7f5a",
+					"name": "lentejas rojas"
+				},
+				"note": "",
+				"display": "300 g lentejas rojas",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "57899f88-e1da-4669-a79d-0c575f44d7c4",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "fb28ba89-fe29-4168-a2a0-dc505dc58bbf",
+					"name": "calabaza"
+				},
+				"note": "",
+				"display": "400 g calabaza",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "6b90fe89-ae7b-42a4-afa3-52882c05ced2",
+				"quantity": 1,
+				"unit": null,
+				"food": {
+					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
+					"name": "cebolla"
+				},
+				"note": "",
+				"display": "1 cebolla",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "43cc3c92-3315-4e85-a85c-ead6efd77edf",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "d848f0b3-a103-4474-a2b2-ec12f91d0a43",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Garbanzos con calabaza",
+		"slug": "garbanzos-con-calabaza",
+		"image": null,
+		"recipeServings": 4,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "121b3ffb-3cd7-475c-aa46-2b11d6bd064c",
+				"name": "Plato principal",
+				"slug": "plato-principal"
+			}
+		],
+		"tags": [
+			{
+				"id": "bc5cc98c-644e-42c8-a345-0bb1a7b277a4",
+				"name": "Legumbre",
+				"slug": "legumbre"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "6bec3e18-a6df-48c7-a0a5-346fe4064dee",
+				"quantity": 400,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "4b4d81ae-b9bc-4eb9-a227-ee7238d76b4b",
+					"name": "garbanzos cocidos"
+				},
+				"note": "",
+				"display": "400 g garbanzos cocidos",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "85e5eceb-8e4c-4ed1-add6-f2a7600531f0",
+				"quantity": 300,
+				"unit": {
+					"id": "9cf72798-b0a2-4114-aae6-1e8908660361",
+					"name": "g"
+				},
+				"food": {
+					"id": "fb28ba89-fe29-4168-a2a0-dc505dc58bbf",
+					"name": "calabaza"
+				},
+				"note": "",
+				"display": "300 g calabaza",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "b7d2b45f-2f78-4022-ad55-a12e614efa58",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"freezable": "true",
+			"freezer_months": "3"
+		},
+		"comments": []
+	},
+	{
+		"id": "d317b7a2-9cd3-486e-aecc-a5de968b6b46",
+		"userId": "12dea96f-ec20-4935-a6ab-75692c994959",
+		"householdId": "6a7855ea-93f1-4ed3-ae1f-7dbf50f6d887",
+		"groupId": "64292b1c-2b2e-43ea-a878-8fc8a2b8edc8",
+		"name": "Flan de huevo",
+		"slug": "flan-de-huevo",
+		"image": null,
+		"recipeServings": 6,
+		"recipeYieldQuantity": 0,
+		"recipeYield": "",
+		"totalTime": null,
+		"prepTime": null,
+		"cookTime": null,
+		"performTime": null,
+		"description": "",
+		"recipeCategory": [
+			{
+				"id": "944559db-4a07-460c-a311-15ef2fec30fe",
+				"name": "Postre",
+				"slug": "postre"
+			}
+		],
+		"tags": [
+			{
+				"id": "56d2b7d4-8d0a-47bc-adca-f2188b50a5a5",
+				"name": "Huevo",
+				"slug": "huevo"
+			},
+			{
+				"id": "7f4a8b33-53de-430a-aef4-f9f2fe1a5e0a",
+				"name": "Apto bebé",
+				"slug": "apto-bebe"
+			}
+		],
+		"tools": [],
+		"rating": null,
+		"orgURL": null,
+		"dateAdded": "2026-10-01",
+		"dateUpdated": "2026-10-01T10:00:00",
+		"createdAt": "2026-10-01T10:00:00",
+		"updatedAt": "2026-10-01T10:00:00",
+		"lastMade": null,
+		"recipeIngredient": [
+			{
+				"referenceId": "91aa3d39-497d-4805-a08c-9de52d9b6e5b",
+				"quantity": 4,
+				"unit": null,
+				"food": {
+					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
+					"name": "huevo"
+				},
+				"note": "",
+				"display": "4 huevo",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			},
+			{
+				"referenceId": "f576e524-4c06-4f95-a787-c98384ee38c1",
+				"quantity": 500,
+				"unit": {
+					"id": "77d8e104-ef14-4087-a03c-7786fd1d3d04",
+					"name": "ml"
+				},
+				"food": {
+					"id": "9e8c740f-9e55-4139-aa5e-e236ca0c509d",
+					"name": "leche"
+				},
+				"note": "",
+				"display": "500 ml leche",
+				"title": null,
+				"originalText": null,
+				"referencedRecipe": null
+			}
+		],
+		"recipeInstructions": [
+			{
+				"id": "4f354502-ff83-4735-a64f-3700797333c1",
+				"title": "",
+				"summary": "",
+				"text": "Cocinar según la receta.",
+				"ingredientReferences": []
+			}
+		],
+		"nutrition": {},
+		"settings": {
+			"public": false,
+			"showNutrition": false,
+			"showAssets": false,
+			"landscapeView": false,
+			"disableComments": false,
+			"locked": false
+		},
+		"assets": [],
+		"notes": [],
+		"extras": {
+			"fridge_days": "3",
+			"freezable": "false"
+		},
+		"comments": []
+	}
+]

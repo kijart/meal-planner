@@ -1,12 +1,21 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { addDays, addMonths } from '../core/dates';
 import { householdFactor } from '../core/portions';
+import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
+import { createRng } from '../core/random';
 import { buildSessions, type WeekSessions } from '../core/sessions';
-import type { HouseholdConfig, Recipe } from '../core/types';
+import type { HouseholdConfig, Recipe, RecipeIssue, Slot, WeekPlan } from '../core/types';
 import { transaction } from './db/db';
 import { getConfig } from './db/config-repo';
-import { addFreezerItem, releaseWeek, reserveItem } from './db/freezer-repo';
-import { getWeek, markConfirmed, type MealieRefs, type StoredWeek } from './db/weeks-repo';
+import { addFreezerItem, listFreezer, releaseWeek, reserveItem } from './db/freezer-repo';
+import {
+	getWeek,
+	markConfirmed,
+	recentRecipeIds,
+	saveDraft,
+	type MealieRefs,
+	type StoredWeek
+} from './db/weeks-repo';
 import { MealieError, type MealieClient } from './mealie/client';
 import { pushWeek } from './mealie/push';
 
@@ -14,6 +23,14 @@ export interface PlannerDeps {
 	db: DatabaseSync;
 	client: MealieClient;
 	today: string;
+}
+
+/** Thrown when an action needs a stored week and there is none. */
+export class NoWeekError extends Error {
+	constructor(weekStart: string) {
+		super(`No hay semana guardada para ${weekStart}`);
+		this.name = 'NoWeekError';
+	}
 }
 
 const inFlight = new Map<string, Promise<StoredWeek>>();
@@ -80,7 +97,7 @@ function applyFreezer(
 async function doConfirm(deps: PlannerDeps, weekStart: string): Promise<StoredWeek> {
 	const { db, client } = deps;
 	const week = getWeek(db, weekStart);
-	if (!week) throw new Error(`No hay semana guardada para ${weekStart}`);
+	if (!week) throw new NoWeekError(weekStart);
 	const config = getConfig(db);
 	const { recipes } = await client.listRecipes();
 	const recipesById = new Map(recipes.map((r) => [r.id, r]));
@@ -119,4 +136,115 @@ export function confirmWeek(deps: PlannerDeps, weekStart: string): Promise<Store
 	})();
 	inFlight.set(weekStart, p);
 	return p;
+}
+
+export interface WeekView {
+	week: StoredWeek | null;
+	recipes: Recipe[];
+	issues: RecipeIssue[];
+	groupSlug: string | null; // null when Mealie's user endpoint failed
+	mealieError: string | null;
+}
+
+/** The stored week plus what Mealie knows. Mealie failures are reported, never thrown. */
+export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
+	const week = getWeek(deps.db, weekStart);
+	const [list, ping] = await Promise.allSettled([deps.client.listRecipes(), deps.client.ping()]);
+	for (const r of [list, ping]) {
+		if (r.status === 'rejected' && !(r.reason instanceof MealieError)) throw r.reason;
+	}
+	return {
+		week,
+		recipes: list.status === 'fulfilled' ? list.value.recipes : [],
+		issues: list.status === 'fulfilled' ? list.value.issues : [],
+		groupSlug: ping.status === 'fulfilled' ? ping.value.groupSlug : null,
+		mealieError: list.status === 'rejected' ? (list.reason as MealieError).message : null
+	};
+}
+
+const sameSlot = (a: Slot, b: Slot) => a.day === b.day && a.meal === b.meal;
+
+function requireWeek(deps: PlannerDeps, weekStart: string): StoredWeek {
+	const week = getWeek(deps.db, weekStart);
+	if (!week) throw new NoWeekError(weekStart);
+	return week;
+}
+
+/** Saves a new plan for the week (keeping cook-double choices still in it) and returns it. */
+function saveAndGet(
+	deps: PlannerDeps,
+	weekStart: string,
+	plan: WeekPlan,
+	cookDouble: string[]
+): StoredWeek {
+	const inPlan = new Set(plan.slots.flatMap((s) => (s.kind === 'recipe' ? [s.recipeId] : [])));
+	saveDraft(deps.db, { weekStart, plan, cookDouble: cookDouble.filter((id) => inPlan.has(id)) });
+	return getWeek(deps.db, weekStart)!;
+}
+
+async function generateInput(
+	deps: PlannerDeps,
+	weekStart: string,
+	pinned: WeekPlan['slots']
+): Promise<GenerateInput> {
+	const { recipes } = await deps.client.listRecipes();
+	const config = getConfig(deps.db);
+	const pinnedItems = new Set(
+		pinned.flatMap((s) =>
+			s.kind === 'recipe' && s.freezerItemId !== null ? [s.freezerItemId] : []
+		)
+	);
+	// R3: only unreserved items; one already pinned in this draft can't be placed twice.
+	const freezer = listFreezer(deps.db, deps.today).filter(
+		(i) => i.reservedFor === null && !pinnedItems.has(i.id)
+	);
+	return {
+		weekStart,
+		recipes,
+		config,
+		recentRecipeIds: recentRecipeIds(deps.db, weekStart, config.varietyWeeks),
+		freezer,
+		pinned
+	};
+}
+
+/** Generates and stores a draft for the week, keeping the pinned slots of an existing draft. */
+export async function generateDraft(
+	deps: PlannerDeps,
+	weekStart: string,
+	seed: number
+): Promise<StoredWeek> {
+	const existing = getWeek(deps.db, weekStart);
+	const pinned = existing?.plan.slots.filter((s) => s.pinned) ?? [];
+	const input = await generateInput(deps, weekStart, pinned);
+	const plan = generateWeek(input, createRng(seed));
+	return saveAndGet(deps, weekStart, plan, existing?.cookDouble ?? []);
+}
+
+/** Re-picks the recipe of one unpinned slot and stores the draft (unchanged if nothing fits). */
+export async function swapDraftSlot(
+	deps: PlannerDeps,
+	weekStart: string,
+	slot: Slot,
+	seed: number
+): Promise<StoredWeek> {
+	const week = requireWeek(deps, weekStart);
+	const input = await generateInput(deps, weekStart, []);
+	const plan = swapSlot(week.plan, slot, input, createRng(seed));
+	if (plan === week.plan) return week; // nothing else fits: keep the week as it is
+	return saveAndGet(deps, weekStart, plan, week.cookDouble);
+}
+
+/** Pins or unpins a recipe slot so regenerating keeps it. Free slots are left alone. */
+export async function togglePin(
+	deps: PlannerDeps,
+	weekStart: string,
+	slot: Slot
+): Promise<StoredWeek> {
+	const week = requireWeek(deps, weekStart);
+	if (!week.plan.slots.some((s) => s.kind === 'recipe' && sameSlot(s.slot, slot))) return week;
+	const slots = week.plan.slots.map((s) =>
+		s.kind === 'recipe' && sameSlot(s.slot, slot) ? { ...s, pinned: !s.pinned } : s
+	);
+	return saveAndGet(deps, weekStart, { ...week.plan, slots }, week.cookDouble);
 }

@@ -39,3 +39,8 @@ export function addMonths(date: string, n: number): string {
 export function dayName(day: Day): string {
 	return DAY_NAMES[day];
 }
+
+/** The calendar date (YYYY-MM-DD) at `now` in an IANA time zone. */
+export function todayIn(timeZone: string, now: Date = new Date()): string {
+	return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+}
