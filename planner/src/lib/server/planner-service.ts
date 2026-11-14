@@ -3,6 +3,7 @@ import { addDays, addMonths } from '../core/dates';
 import { householdFactor } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
+import { buildForecast, type Forecast } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import type { HouseholdConfig, Recipe, RecipeIssue, Slot, WeekPlan } from '../core/types';
 import { transaction } from './db/db';
@@ -251,4 +252,51 @@ export async function togglePin(
 		s.kind === 'recipe' && sameSlot(s.slot, slot) ? { ...s, pinned: !s.pinned } : s
 	);
 	return saveAndGet(deps, weekStart, { ...week.plan, slots }, week.cookDouble);
+}
+
+export interface SessionsView {
+	week: StoredWeek | null;
+	sessions: WeekSessions | null;
+	forecasts: { sunday: Forecast; midweek: Forecast | null } | null;
+	recipesById: Map<string, Recipe>;
+	mealieError: string | null;
+}
+
+/** The week's cooking sessions and ingredient forecasts. Mealie failures are reported, never thrown. */
+export async function loadSessions(deps: PlannerDeps, weekStart: string): Promise<SessionsView> {
+	const week = getWeek(deps.db, weekStart);
+	let recipes: Recipe[] = [];
+	let mealieError: string | null = null;
+	try {
+		recipes = (await deps.client.listRecipes()).recipes;
+	} catch (e) {
+		if (!(e instanceof MealieError)) throw e;
+		mealieError = e.message;
+	}
+	const recipesById = new Map(recipes.map((r) => [r.id, r]));
+	if (!week) return { week, sessions: null, forecasts: null, recipesById, mealieError };
+	const sessions = buildSessions(
+		week.plan,
+		recipesById,
+		getConfig(deps.db),
+		new Set(week.cookDouble)
+	);
+	const forecasts = {
+		sunday: buildForecast(sessions.sunday, recipesById),
+		midweek: sessions.midweek ? buildForecast(sessions.midweek, recipesById) : null
+	};
+	return { week, sessions, forecasts, recipesById, mealieError };
+}
+
+/** Toggles "cook double to freeze" for a recipe of the week; like every edit it unconfirms it. */
+export async function toggleCookDouble(
+	deps: PlannerDeps,
+	weekStart: string,
+	recipeId: string
+): Promise<StoredWeek> {
+	const week = requireWeek(deps, weekStart);
+	const cookDouble = week.cookDouble.includes(recipeId)
+		? week.cookDouble.filter((id) => id !== recipeId)
+		: [...week.cookDouble, recipeId];
+	return saveAndGet(deps, weekStart, week.plan, cookDouble);
 }

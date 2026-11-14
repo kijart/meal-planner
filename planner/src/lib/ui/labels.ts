@@ -1,5 +1,6 @@
 import type { Meal, ProteinTag, UnmetQuota } from '../core/types';
-import { addDays } from '../core/dates';
+import { addDays, dayName } from '../core/dates';
+import type { Day } from '../core/types';
 
 export const TAG_LABELS: Record<ProteinTag, string> = {
 	legumbre: 'Legumbre',
@@ -48,3 +49,24 @@ export function unmetMessage(u: UnmetQuota): string {
 export const MEALIE_UNREACHABLE =
 	'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.';
 export const NO_WEEK = 'Aún no hay plan para esta semana';
+
+/** "Domingo 15/11": the session's day name and date. */
+export function sessionHeading(weekStart: string, day: Day): string {
+	const [, m, d] = addDays(weekStart, day).split('-');
+	return `${dayName(day)} ${d}/${m}`;
+}
+
+const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+
+/** "6,2 raciones". */
+export const portionsText = (n: number) => `${portionFormat.format(n)} raciones`;
+
+/** "300 g lentejas", "1 zanahoria" or "al gusto sal" style: quantity, optional unit, food. */
+export function forecastLineText(l: {
+	food: string;
+	unit: string | null;
+	quantity: number | null;
+}): string {
+	const quantity = l.quantity === null ? 'al gusto' : portionFormat.format(l.quantity);
+	return [quantity, l.unit, l.food].filter(Boolean).join(' ');
+}

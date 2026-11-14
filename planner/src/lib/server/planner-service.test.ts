@@ -10,8 +10,10 @@ import {
 	confirmWeek,
 	generateDraft,
 	NoWeekError,
+	loadSessions,
 	loadWeek,
 	swapDraftSlot,
+	toggleCookDouble,
 	togglePin
 } from './planner-service';
 
@@ -506,3 +508,67 @@ describe('week page service', () => {
 });
 
 type FreezerItemInput = Parameters<typeof addFreezerItem>[1];
+
+describe('sessions page service', () => {
+	const deps = (opts: FakeOptions = {}) => ({
+		db: openDb(':memory:'),
+		client: fakeClient({ recipes: RECIPES, ...opts }).client,
+		today: TODAY
+	});
+
+	it('loadSessions returns nulls when there is no week', async () => {
+		const view = await loadSessions(deps(), WEEK);
+		expect(view.week).toBeNull();
+		expect(view.sessions).toBeNull();
+		expect(view.forecasts).toBeNull();
+		expect(view.mealieError).toBeNull();
+	});
+
+	it('loadSessions builds sessions and forecasts for a stored week', async () => {
+		const d = deps();
+		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: ['r2'] });
+		const view = await loadSessions(d, WEEK);
+		expect(view.sessions?.sunday.items.map((i) => i.recipeId)).toEqual([
+			'r1',
+			'r2',
+			'r3',
+			'r4',
+			'r5'
+		]);
+		expect(view.sessions?.sunday.items[1].extraFrozenPortions).toBe(3.1);
+		expect(view.sessions?.midweek?.day).toBe(3);
+		expect(view.forecasts?.sunday.lines).toEqual([]);
+		expect(view.forecasts?.midweek).not.toBeNull();
+		expect(view.recipesById.get('r1')?.name).toBe('Receta r1');
+	});
+
+	it('loadSessions reports a Mealie failure and keeps the week', async () => {
+		const d = deps({
+			listError: new MealieError('nope', 401),
+			pingError: new MealieError('x', 401)
+		});
+		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
+		const view = await loadSessions(d, WEEK);
+		expect(view.mealieError).toBe('nope');
+		expect(view.week).not.toBeNull();
+		expect(view.sessions?.sunday.items).toEqual([]);
+	});
+
+	it('toggleCookDouble adds then removes the recipe and unconfirms the week', async () => {
+		const d = deps();
+		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
+		markConfirmed(d.db, WEEK, { planEntryIds: [], shoppingListIds: [] }, 'now');
+		const on = await toggleCookDouble(d, WEEK, 'r1');
+		expect(on.cookDouble).toEqual(['r1']);
+		expect(on.confirmedAt).toBeNull();
+		const off = await toggleCookDouble(d, WEEK, 'r1');
+		expect(off.cookDouble).toEqual([]);
+	});
+
+	it('toggleCookDouble ignores recipes not in the plan and throws without a week', async () => {
+		const d = deps();
+		await expect(toggleCookDouble(d, WEEK, 'r1')).rejects.toThrow(NoWeekError);
+		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
+		expect((await toggleCookDouble(d, WEEK, 'zzz')).cookDouble).toEqual([]);
+	});
+});
