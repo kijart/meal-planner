@@ -42,8 +42,10 @@ export function weekHeading(weekStart: string): string {
 		: `Semana del ${from.day} de ${from.month} al ${to.day} de ${to.month}`;
 }
 
+/** "Falta 1 receta de huevo: …" or "Faltan 2 recetas de huevo: …". */
 export function unmetMessage(u: UnmetQuota): string {
-	return `Faltan ${u.missing} recetas de ${TAG_LABELS[u.tag].toLowerCase()}: añade más recetas en Mealie`;
+	const missing = u.missing === 1 ? 'Falta 1 receta' : `Faltan ${u.missing} recetas`;
+	return `${missing} de ${TAG_LABELS[u.tag].toLowerCase()}: añade más recetas en Mealie`;
 }
 
 export const MEALIE_UNREACHABLE =

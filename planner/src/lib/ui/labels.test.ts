@@ -61,6 +61,9 @@ describe('labels', () => {
 		expect(unmetMessage({ tag: 'pescado-azul', missing: 2 })).toBe(
 			'Faltan 2 recetas de pescado azul: añade más recetas en Mealie'
 		);
+		expect(unmetMessage({ tag: 'huevo', missing: 1 })).toBe(
+			'Falta 1 receta de huevo: añade más recetas en Mealie'
+		);
 	});
 
 	it('formats session headings, portions and forecast lines', () => {
