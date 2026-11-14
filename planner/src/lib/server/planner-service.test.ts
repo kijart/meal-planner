@@ -392,7 +392,7 @@ describe('week page service', () => {
 		for (const id of recent) expect(used).not.toContain(id);
 	});
 
-	it('generateDraft offers only unreserved freezer items not already pinned', async () => {
+	it('generateDraft skips freezer items reserved by other weeks or already pinned', async () => {
 		const deps = libraryDeps();
 		const item = (recipeId: string, reservedFor: FreezerItemInput['reservedFor'] = null) =>
 			addFreezerItem(deps.db, {
@@ -421,6 +421,40 @@ describe('week page service', () => {
 		expect(ids.filter((id) => id === free)).toHaveLength(1);
 		expect(ids).not.toContain(reserved);
 		expect(ids.filter((id) => id === pinnedItem)).toHaveLength(1);
+	});
+
+	it("generateDraft never places the week's own extras (frozen on or after weekStart)", async () => {
+		const deps = libraryDeps();
+		const own = addFreezerItem(
+			deps.db,
+			{
+				recipeId: 'lentejas',
+				recipeName: 'lentejas',
+				portions: 3,
+				frozenOn: WEEK,
+				bestBefore: '2027-02-15',
+				reservedFor: null
+			},
+			WEEK
+		);
+		for (const seed of [1, 2, 3, 4, 5]) {
+			const week = await generateDraft(deps, WEEK, seed);
+			expect(recipeSlots(week.plan).map((s) => s.freezerItemId)).not.toContain(own);
+		}
+	});
+
+	it('generateDraft offers an item an earlier confirm reserved for this same week', async () => {
+		const deps = libraryDeps();
+		const mine = addFreezerItem(deps.db, {
+			recipeId: 'potaje',
+			recipeName: 'potaje',
+			portions: 3,
+			frozenOn: '2026-10-01',
+			bestBefore: '2027-01-01',
+			reservedFor: { weekStart: WEEK, slot: { day: 4, meal: 'dinner' } }
+		});
+		const week = await generateDraft(deps, WEEK, 9);
+		expect(recipeSlots(week.plan).filter((s) => s.freezerItemId === mine)).toHaveLength(1);
 	});
 
 	it('generateDraft lets a Mealie failure propagate and stores nothing', async () => {

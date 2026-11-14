@@ -194,9 +194,13 @@ async function generateInput(
 			s.kind === 'recipe' && s.freezerItemId !== null ? [s.freezerItemId] : []
 		)
 	);
-	// R3: only unreserved items; one already pinned in this draft can't be placed twice.
+	// R3 (amended): items frozen before this week, unreserved or reserved for this week (re-confirming
+	// releases those). This week's own extras are excluded, and a pinned item can't be placed twice.
 	const freezer = listFreezer(deps.db, deps.today).filter(
-		(i) => i.reservedFor === null && !pinnedItems.has(i.id)
+		(i) =>
+			i.frozenOn < weekStart &&
+			(i.reservedFor === null || i.reservedFor.weekStart === weekStart) &&
+			!pinnedItems.has(i.id)
 	);
 	return {
 		weekStart,
