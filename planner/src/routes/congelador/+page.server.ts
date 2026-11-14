@@ -1,0 +1,72 @@
+import { fail } from '@sveltejs/kit';
+import { plannerDeps } from '#lib/server/context.ts';
+import { MealieError } from '#lib/server/mealie/client.ts';
+import {
+	addToFreezer,
+	loadFreezer,
+	removeFromFreezer,
+	setFreezerPortions
+} from '#lib/server/planner-service.ts';
+import { MEALIE_UNREACHABLE } from '#lib/ui/labels.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+/** "3,1" and "3.1" are both accepted; an empty or non-numeric value is NaN. */
+function parsePortions(raw: FormDataEntryValue | null): number {
+	const text = String(raw ?? '')
+		.trim()
+		.replace(',', '.');
+	return text === '' ? NaN : Number(text);
+}
+
+const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim();
+
+export const load: PageServerLoad = async () => {
+	const deps = plannerDeps();
+	const view = await loadFreezer(deps);
+	return {
+		today: deps.today,
+		items: view.items,
+		recipes: view.recipes?.map((r) => ({ id: r.id, name: r.name })) ?? null,
+		mealieError: view.mealieError === null ? null : MEALIE_UNREACHABLE
+	};
+};
+
+export const actions: Actions = {
+	add: async ({ request }) => {
+		const data = await request.formData();
+		const values = {
+			recipeId: text(data, 'recipeId'),
+			name: text(data, 'name'),
+			portions: String(data.get('portions') ?? ''),
+			frozenOn: text(data, 'frozenOn')
+		};
+		try {
+			const result = await addToFreezer(plannerDeps(), {
+				...values,
+				portions: parsePortions(values.portions)
+			});
+			if (!result.ok) return fail(400, { action: 'add' as const, errors: result.errors, values });
+		} catch (e) {
+			// Only a selected recipe needs Mealie; anything else is a bug and stays a 500.
+			if (e instanceof MealieError) return fail(502, { error: MEALIE_UNREACHABLE });
+			throw e;
+		}
+		return null;
+	},
+	portions: async ({ request }) => {
+		const data = await request.formData();
+		const id = Number(text(data, 'id'));
+		const raw = String(data.get('portions') ?? '');
+		if (!Number.isInteger(id)) return fail(400, { error: 'Elemento no válido' });
+		const result = setFreezerPortions(plannerDeps(), id, parsePortions(raw));
+		if (!result.ok)
+			return fail(400, { action: 'portions' as const, id, errors: result.errors, raw });
+		return null;
+	},
+	remove: async ({ request }) => {
+		const id = Number(text(await request.formData(), 'id'));
+		if (!Number.isInteger(id)) return fail(400, { error: 'Elemento no válido' });
+		removeFromFreezer(plannerDeps(), id);
+		return null;
+	}
+};

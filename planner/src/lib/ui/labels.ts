@@ -70,3 +70,28 @@ export function forecastLineText(l: {
 	const quantity = l.quantity === null ? 'al gusto' : portionFormat.format(l.quantity);
 	return [quantity, l.unit, l.food].filter(Boolean).join(' ');
 }
+
+/** "15/11/2026" from "2026-11-15". */
+export function dateText(date: string): string {
+	const [y, m, d] = date.split('-');
+	return `${d}/${m}/${y}`;
+}
+
+const dayNumber = (date: string) => {
+	const [y, m, d] = date.split('-').map(Number);
+	return Date.UTC(y, m - 1, d) / 86_400_000;
+};
+
+/** True when the item's best-before is within 14 days of today (or already past). */
+export const expiresSoon = (bestBefore: string, today: string) =>
+	dayNumber(bestBefore) - dayNumber(today) <= 14;
+
+/** "Semana del 15/11 · Cena del lunes", or "—" when not reserved. */
+export function reservedText(
+	reservedFor: { weekStart: string; slot: { day: Day; meal: Meal } } | null
+): string {
+	if (!reservedFor) return '—';
+	const [, m, d] = reservedFor.weekStart.split('-');
+	const { day, meal } = reservedFor.slot;
+	return `Semana del ${d}/${m} · ${MEAL_LABELS[meal]} del ${dayName(day).toLowerCase()}`;
+}

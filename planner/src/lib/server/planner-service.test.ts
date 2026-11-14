@@ -10,7 +10,11 @@ import {
 	confirmWeek,
 	generateDraft,
 	NoWeekError,
+	loadFreezer,
 	loadSessions,
+	addToFreezer,
+	removeFromFreezer,
+	setFreezerPortions,
 	loadWeek,
 	swapDraftSlot,
 	toggleCookDouble,
@@ -570,5 +574,108 @@ describe('sessions page service', () => {
 		await expect(toggleCookDouble(d, WEEK, 'r1')).rejects.toThrow(NoWeekError);
 		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: [] });
 		expect((await toggleCookDouble(d, WEEK, 'zzz')).cookDouble).toEqual([]);
+	});
+});
+
+describe('freezer', () => {
+	const deps = (db: DatabaseSync, opts: FakeOptions = {}) => ({
+		db,
+		client: fakeClient(opts).client,
+		today: TODAY
+	});
+
+	it('loadFreezer lists items and recipes', async () => {
+		const { db } = setup();
+		const v = await loadFreezer(deps(db));
+		expect(v.items).toHaveLength(1);
+		expect(v.recipes?.[0]).toEqual({ id: 'r1', name: 'Receta r1', freezerMonths: 3 });
+		expect(v.mealieError).toBeNull();
+	});
+
+	it('loadFreezer reports a Mealie failure with recipes null', async () => {
+		const { db } = setup();
+		const v = await loadFreezer(deps(db, { listError: new MealieError('boom', 401) }));
+		expect(v.items).toHaveLength(1);
+		expect(v.recipes).toBeNull();
+		expect(v.mealieError).toBe('boom');
+	});
+
+	it('addToFreezer adds a recipe using its freezer months and today', async () => {
+		const db = openDb(':memory:');
+		const r = await addToFreezer(deps(db), { recipeId: 'r4', portions: 2.5 });
+		expect(r).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY)[0]).toMatchObject({
+			recipeId: 'r4',
+			recipeName: 'Receta r4',
+			portions: 2.5,
+			frozenOn: TODAY,
+			bestBefore: '2027-02-14',
+			reservedFor: null
+		});
+	});
+
+	it('addToFreezer defaults to 3 months when the recipe has none', async () => {
+		const db = openDb(':memory:');
+		await addToFreezer(deps(db), { recipeId: 'r5', portions: 1, frozenOn: '2026-01-31' });
+		expect(listFreezer(db, TODAY)[0].bestBefore).toBe('2026-04-30');
+	});
+
+	it('addToFreezer stores free text without a recipe id and works without Mealie', async () => {
+		const db = openDb(':memory:');
+		const down = deps(db, { listError: new MealieError('boom', 500) });
+		const r = await addToFreezer(down, { name: ' Boloñesa ', portions: 3.1 });
+		expect(r).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY)[0]).toMatchObject({
+			recipeId: '',
+			recipeName: 'Boloñesa',
+			bestBefore: '2027-02-14'
+		});
+	});
+
+	it('addToFreezer returns field errors without throwing', async () => {
+		const db = openDb(':memory:');
+		const d = deps(db);
+		const errors = async (input: Parameters<typeof addToFreezer>[1]) =>
+			(await addToFreezer(d, input)) as { ok: false; errors: Record<string, string> };
+		expect((await errors({ portions: 1 })).errors).toEqual({ dish: 'Indica el plato' });
+		expect((await errors({ name: 'a', portions: -1 })).errors).toEqual({
+			portions: 'Las raciones no pueden ser negativas'
+		});
+		expect((await errors({ name: 'a', portions: 0 })).errors.portions).toBe('Indica las raciones');
+		expect((await errors({ name: 'a', portions: NaN })).errors.portions).toBe(
+			'Indica las raciones'
+		);
+		expect((await errors({ name: 'a', portions: 1, frozenOn: '2026-02-30' })).errors).toEqual({
+			frozenOn: 'Fecha no válida'
+		});
+		expect((await errors({ name: 'a', portions: 1, frozenOn: 'mañana' })).errors.frozenOn).toBe(
+			'Fecha no válida'
+		);
+		expect((await errors({ recipeId: 'nope', portions: 1 })).errors.dish).toBe('Indica el plato');
+		expect(listFreezer(db, TODAY)).toHaveLength(0);
+	});
+
+	it('setFreezerPortions updates, removes at 0 and validates', () => {
+		const { db, frozenId } = setup();
+		const d = deps(db);
+		expect(setFreezerPortions(d, frozenId, 4.5)).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY)[0].portions).toBe(4.5);
+		expect(setFreezerPortions(d, frozenId, -1)).toEqual({
+			ok: false,
+			errors: { portions: 'Las raciones no pueden ser negativas' }
+		});
+		expect(setFreezerPortions(d, frozenId, NaN)).toEqual({
+			ok: false,
+			errors: { portions: 'Indica las raciones' }
+		});
+		expect(listFreezer(db, TODAY)[0].portions).toBe(4.5);
+		expect(setFreezerPortions(d, frozenId, 0)).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY)).toHaveLength(0);
+	});
+
+	it('removeFromFreezer deletes the item', () => {
+		const { db, frozenId } = setup();
+		removeFromFreezer(deps(db), frozenId);
+		expect(listFreezer(db, TODAY)).toHaveLength(0);
 	});
 });

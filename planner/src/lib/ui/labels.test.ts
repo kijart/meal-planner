@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+	dateText,
+	expiresSoon,
 	forecastLineText,
 	portionsText,
+	reservedText,
 	sessionHeading,
 	TAG_LABELS,
 	unmetMessage,
@@ -44,5 +47,17 @@ describe('labels', () => {
 			'1,5 zanahoria'
 		);
 		expect(forecastLineText({ food: 'sal', unit: null, quantity: null })).toBe('al gusto sal');
+	});
+});
+
+describe('freezer labels', () => {
+	it('formats dates, expiry and reservations', () => {
+		expect(dateText('2026-11-05')).toBe('05/11/2026');
+		expect(expiresSoon('2026-11-28', '2026-11-14')).toBe(true);
+		expect(expiresSoon('2026-11-29', '2026-11-14')).toBe(false);
+		expect(reservedText(null)).toBe('—');
+		expect(reservedText({ weekStart: '2026-11-15', slot: { day: 1, meal: 'dinner' } })).toBe(
+			'Semana del 15/11 · Cena del lunes'
+		);
 	});
 });

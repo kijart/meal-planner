@@ -1,14 +1,29 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
 import { addDays, addMonths } from '../core/dates';
 import { householdFactor } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
 import { buildForecast, type Forecast } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
-import type { HouseholdConfig, Recipe, RecipeIssue, Slot, WeekPlan } from '../core/types';
+import type {
+	FreezerItem,
+	HouseholdConfig,
+	Recipe,
+	RecipeIssue,
+	Slot,
+	WeekPlan
+} from '../core/types';
 import { transaction } from './db/db';
 import { getConfig } from './db/config-repo';
-import { addFreezerItem, listFreezer, releaseWeek, reserveItem } from './db/freezer-repo';
+import {
+	addFreezerItem,
+	listFreezer,
+	releaseWeek,
+	removeFreezerItem,
+	reserveItem,
+	updatePortions
+} from './db/freezer-repo';
 import {
 	getWeek,
 	markConfirmed,
@@ -299,4 +314,117 @@ export async function toggleCookDouble(
 		? week.cookDouble.filter((id) => id !== recipeId)
 		: [...week.cookDouble, recipeId];
 	return saveAndGet(deps, weekStart, week.plan, cookDouble);
+}
+
+export interface FreezerView {
+	items: FreezerItem[];
+	recipes: { id: string; name: string; freezerMonths: number | null }[] | null; // null when Mealie failed
+	mealieError: string | null;
+}
+
+/** The freezer inventory plus the recipes the add form offers. Mealie failures are reported, never thrown. */
+export async function loadFreezer(deps: PlannerDeps): Promise<FreezerView> {
+	const items = listFreezer(deps.db, deps.today);
+	try {
+		const { recipes } = await deps.client.listRecipes();
+		return {
+			items,
+			recipes: recipes.map((r) => ({ id: r.id, name: r.name, freezerMonths: r.freezerMonths })),
+			mealieError: null
+		};
+	} catch (e) {
+		if (!(e instanceof MealieError)) throw e;
+		return { items, recipes: null, mealieError: e.message };
+	}
+}
+
+export type FreezerErrors = Partial<Record<'dish' | 'portions' | 'frozenOn', string>>;
+export type FreezerResult = { ok: true } | { ok: false; errors: FreezerErrors };
+
+const MISSING_PORTIONS = 'Indica las raciones';
+const NEGATIVE_PORTIONS = 'Las raciones no pueden ser negativas';
+
+/** NaN (not a number) and negatives are rejected; `allowZero` lets zero through (it removes an item). */
+const portionsSchema = (allowZero: boolean) =>
+	z
+		.number({ error: MISSING_PORTIONS })
+		.refine((n) => !Number.isNaN(n) && Number.isFinite(n), MISSING_PORTIONS)
+		.refine((n) => Number.isNaN(n) || n >= 0, NEGATIVE_PORTIONS)
+		.refine((n) => allowZero || n !== 0, MISSING_PORTIONS);
+
+const isoDate = z
+	.string()
+	.regex(/^\d{4}-\d{2}-\d{2}$/)
+	.refine((d) => {
+		const [y, m, day] = d.split('-').map(Number);
+		const t = new Date(Date.UTC(y, m - 1, day));
+		return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === day;
+	});
+
+const addSchema = z
+	.object({
+		recipeId: z.string().trim().optional(),
+		name: z.string().trim().optional(),
+		portions: portionsSchema(false),
+		frozenOn: z.union([z.literal(''), isoDate]).optional()
+	})
+	.superRefine((v, ctx) => {
+		if (!v.recipeId && !v.name)
+			ctx.addIssue({ code: 'custom', path: ['dish'], message: 'Indica el plato' });
+	});
+
+function firstErrors(error: z.ZodError): FreezerErrors {
+	const errors: FreezerErrors = {};
+	for (const issue of error.issues) {
+		const key = issue.path[0] === 'name' || issue.path[0] === 'recipeId' ? 'dish' : issue.path[0];
+		if (key !== 'dish' && key !== 'portions' && key !== 'frozenOn') continue;
+		errors[key] ??= key === 'frozenOn' ? 'Fecha no válida' : issue.message;
+	}
+	return errors;
+}
+
+export interface FreezerInput {
+	recipeId?: string;
+	name?: string;
+	portions: number;
+	frozenOn?: string;
+}
+
+/** Adds a freezer item for a Mealie recipe or a free-text dish. Invalid input returns field errors. */
+export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Promise<FreezerResult> {
+	const parsed = addSchema.safeParse(input);
+	if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error) };
+	const { recipeId, name, portions } = parsed.data;
+	const frozenOn = parsed.data.frozenOn || deps.today;
+	let recipeName = name ?? '';
+	let months = 3; // R7: free text gets the default
+	let id = ''; // R17: free text has no recipe id
+	if (recipeId) {
+		const recipe = (await deps.client.listRecipes()).recipes.find((r) => r.id === recipeId);
+		if (!recipe) return { ok: false, errors: { dish: 'Indica el plato' } };
+		id = recipe.id;
+		recipeName = recipe.name;
+		months = recipe.freezerMonths ?? 3;
+	}
+	addFreezerItem(deps.db, {
+		recipeId: id,
+		recipeName,
+		portions,
+		frozenOn,
+		bestBefore: addMonths(frozenOn, months),
+		reservedFor: null
+	});
+	return { ok: true };
+}
+
+/** Sets an item's portions; zero removes it. Invalid input returns field errors. */
+export function setFreezerPortions(deps: PlannerDeps, id: number, portions: number): FreezerResult {
+	const parsed = portionsSchema(true).safeParse(portions);
+	if (!parsed.success) return { ok: false, errors: { portions: parsed.error.issues[0].message } };
+	updatePortions(deps.db, id, portions);
+	return { ok: true };
+}
+
+export function removeFromFreezer(deps: PlannerDeps, id: number): void {
+	removeFreezerItem(deps.db, id);
 }
