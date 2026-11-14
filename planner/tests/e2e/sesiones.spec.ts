@@ -76,13 +76,37 @@ test('toggling "Cocinar doble" changes the portions', async ({ page, request }) 
 	const li = page.locator(`[data-recipe="${LENTEJAS}"]`);
 	await expect(page.locator(`[data-recipe="${HUMMUS}"]`).getByRole('button')).toHaveCount(0);
 	const before = await li.locator('.portions').textContent();
-	const button = li.getByRole('button', { name: new RegExp(`^${TOGGLE}`) });
+	const button = li.getByRole('button');
+	await expect(button).toHaveAccessibleName(new RegExp(`^${TOGGLE}\\s*: Lentejas estofadas$`));
 	await expect(button).toHaveAttribute('aria-pressed', 'false');
 	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
 	await button.click();
 	await reloaded;
 	await expect(button).toHaveAttribute('aria-pressed', 'true');
+	await expect(button).toHaveAccessibleName(/^Se cocinará doble\s*: Lentejas estofadas$/);
 	await expect(li.locator('.portions')).not.toHaveText(before!);
+});
+
+test('toggling "Cocinar doble" on a confirmed week shows the unconfirmed notice', async ({
+	page,
+	request
+}) => {
+	await seedWeek(request);
+	await page.goto('/semana', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'Confirmar semana' }).click();
+	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
+
+	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	const notice = page.getByText('Borrador sin confirmar: confirma la semana en Semana');
+	await expect(notice).toHaveCount(0);
+	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
+	await page.locator(`[data-recipe="${LENTEJAS}"]`).getByRole('button').click();
+	await reloaded;
+	await expect(notice).toBeVisible();
+	await expect(notice.getByRole('link', { name: 'Semana' })).toHaveAttribute(
+		'href',
+		`/semana?semana=${CURRENT_WEEK}`
+	);
 });
 
 test('unparsed ingredients appear under "Revisar a mano"', async ({ page, request }) => {

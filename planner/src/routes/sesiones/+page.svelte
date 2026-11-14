@@ -47,6 +47,14 @@
 	<ErrorBanner message={form.error} />
 {/if}
 
+{#if data.hasWeek && !data.confirmed}
+	<p class="notice">
+		Borrador sin confirmar: confirma la semana en
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
+		<a href={semanaHref}>Semana</a>
+	</p>
+{/if}
+
 {#if !data.hasWeek}
 	<p>{data.noWeek}</p>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
@@ -61,6 +69,7 @@
 		<ul class="dishes">
 			{#each session.items as item (item.recipeId)}
 				{@const recipe = data.recipesById[item.recipeId]}
+				{@const doubled = data.cookDouble.includes(item.recipeId)}
 				<li data-recipe={item.recipeId}>
 					<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
 					<p class="portions">{portionsText(item.portions)}</p>
@@ -73,9 +82,9 @@
 					{#if recipe?.freezable}
 						<form method="POST" action="?/cookDouble&semana={data.weekStart}" use:enhance>
 							<input type="hidden" name="recipeId" value={item.recipeId} />
-							<button aria-pressed={data.cookDouble.includes(item.recipeId)}
-								>Cocinar doble para congelar<span class="visually-hidden">
-									: {recipe.name}</span
+							<button aria-pressed={doubled}
+								>{doubled ? 'Se cocinará doble' : 'Cocinar doble para congelar'}<span
+									class="visually-hidden">: {recipe.name}</span
 								></button
 							>
 						</form>
@@ -121,6 +130,13 @@
 <style>
 	.week {
 		font-weight: 600;
+	}
+
+	.notice {
+		margin: 0 0 var(--space);
+		padding: 0.5rem var(--space);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
 	}
 
 	h2 {

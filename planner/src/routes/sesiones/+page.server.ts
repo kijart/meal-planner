@@ -19,6 +19,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	return {
 		weekStart,
 		hasWeek: view.week !== null,
+		confirmed: view.week?.confirmedAt != null,
 		noWeek: noWeekText(weekStart, deps.today),
 		sessions: failed ? null : view.sessions,
 		forecasts: failed ? null : view.forecasts,
