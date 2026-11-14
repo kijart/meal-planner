@@ -1,13 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
+import { weekHeading } from '../../src/lib/ui/labels';
 
 const MOCK = 'http://localhost:9926';
 const MONDAY_DINNER = '1-dinner';
 
+const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
+
 interface Call {
 	method: string;
 	path: string;
-	body: { entryType?: string } | null;
+	body: { entryType?: string; date?: string } | null;
 }
 
 async function mockCalls(request: APIRequestContext): Promise<Call[]> {
@@ -162,4 +166,46 @@ test('keyboard only: Tab reaches "Cambiar" and Enter swaps the recipe', async ({
 	const name = await recipeName(page, key).textContent();
 	await page.keyboard.press('Enter');
 	await expect(recipeName(page, key)).not.toHaveText(name!);
+});
+
+test('previous and next week links change the heading', async ({ page }) => {
+	await open(page);
+	const h1 = page.getByRole('heading', { level: 1 });
+	await expect(h1).toHaveText(weekHeading(CURRENT_WEEK));
+	await page.getByRole('link', { name: 'Semana siguiente' }).click();
+	await expect(h1).toHaveText(weekHeading(addDays(CURRENT_WEEK, 7)));
+	await expect(page).toHaveURL(new RegExp(`semana=${addDays(CURRENT_WEEK, 7)}$`));
+	await page.getByRole('link', { name: 'Semana anterior' }).click();
+	await page.getByRole('link', { name: 'Semana anterior' }).click();
+	await expect(h1).toHaveText(weekHeading(addDays(CURRENT_WEEK, -7)));
+});
+
+test('an invalid week param falls back to the current week', async ({ page }) => {
+	for (const bad of [addDays(CURRENT_WEEK, 1), '2026-02-30', 'hoy']) {
+		await page.goto(`/semana?semana=${bad}`);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(weekHeading(CURRENT_WEEK));
+	}
+});
+
+test('actions on a non-default week act on that week', async ({ page, request }) => {
+	const week = addDays(CURRENT_WEEK, 28);
+	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
+	await expect(page.getByText(/^Aún no hay plan para la semana del/)).toBeVisible();
+	await submit(page, page.getByRole('button', { name: 'Generar semana' }));
+	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(weekHeading(week));
+	await expect(page).toHaveURL(new RegExp(`semana=${week}$`));
+
+	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Fijar/ }));
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(card(page, MONDAY_DINNER).getByRole('button', { name: /^Fijado/ })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Confirmar semana' }).click();
+	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
+	const dates = slotEntries(await mockCalls(request)).map((c) => c.body?.date ?? '');
+	expect(dates).toHaveLength(9);
+	for (const d of dates) expect(d >= week && d <= addDays(week, 6)).toBe(true);
+
+	await page.goto(`/semana?semana=${addDays(week, 7)}`);
+	await expect(page.locator('[data-slot]')).toHaveCount(0);
 });

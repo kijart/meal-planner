@@ -3,11 +3,15 @@
 	import { dayName } from '#lib/core/dates.ts';
 	import type { Forecast } from '#lib/core/forecast.ts';
 	import type { Session } from '#lib/core/sessions.ts';
+	import { resolve } from '$app/paths';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
-	import { forecastLineText, portionsText, sessionHeading } from '#lib/ui/labels.ts';
+	import WeekNav from '#lib/ui/WeekNav.svelte';
+	import { forecastLineText, portionsText, sessionHeading, weekHeading } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	const semanaHref = $derived(`${resolve('/semana')}?semana=${data.weekStart}`);
 
 	const blocks = $derived.by(() => {
 		const list: { key: string; session: Session; forecast: Forecast }[] = [];
@@ -34,6 +38,8 @@
 </svelte:head>
 
 <h1>Sesiones de cocina</h1>
+<p class="week">{weekHeading(data.weekStart)}</p>
+<WeekNav path="/sesiones" weekStart={data.weekStart} />
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -42,9 +48,9 @@
 {/if}
 
 {#if !data.hasWeek}
-	<p>Aún no hay semana planificada</p>
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- internal link -->
-	<p><a href="/semana">Ir a Semana</a></p>
+	<p>{data.noWeek}</p>
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
+	<p><a href={semanaHref}>Ir a Semana</a></p>
 {/if}
 
 {#each blocks as { key, session, forecast } (key)}
@@ -65,7 +71,7 @@
 						<p>Para el bebé: {recipe.toddlerNotes}</p>
 					{/if}
 					{#if recipe?.freezable}
-						<form method="POST" action="?/cookDouble" use:enhance>
+						<form method="POST" action="?/cookDouble&semana={data.weekStart}" use:enhance>
 							<input type="hidden" name="recipeId" value={item.recipeId} />
 							<button aria-pressed={data.cookDouble.includes(item.recipeId)}
 								>Cocinar doble para congelar<span class="visually-hidden">
@@ -113,6 +119,10 @@
 {/each}
 
 <style>
+	.week {
+		font-weight: 600;
+	}
+
 	h2 {
 		margin: 1.5rem 0 0.5rem;
 		font-size: 1.25rem;

@@ -3,6 +3,7 @@ import {
 	dateText,
 	expiresSoon,
 	forecastLineText,
+	noWeekText,
 	portionsText,
 	reservedText,
 	sessionHeading,
@@ -19,6 +20,16 @@ describe('labels', () => {
 	it('formats the week heading across months and years', () => {
 		expect(weekHeading('2026-11-29')).toBe('Semana del 29 de noviembre al 5 de diciembre');
 		expect(weekHeading('2026-12-27')).toBe('Semana del 27 de diciembre al 2 de enero');
+	});
+
+	it('says "esta semana" only for the current week', () => {
+		expect(noWeekText('2026-11-08', '2026-11-14')).toBe('Aún no hay plan para esta semana');
+		expect(noWeekText('2026-11-15', '2026-11-14')).toBe(
+			'Aún no hay plan para la semana del 15 al 21 de noviembre'
+		);
+		expect(noWeekText('2026-11-01', '2026-11-14')).toBe(
+			'Aún no hay plan para la semana del 1 al 7 de noviembre'
+		);
 	});
 
 	it('labels every protein tag in Spanish', () => {

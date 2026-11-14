@@ -2,7 +2,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { todayIn, upcomingWeekStart } from '../../src/lib/core/dates';
+import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
+import { weekHeading } from '../../src/lib/ui/labels';
 
 const MOCK = 'http://localhost:9926';
 
@@ -15,11 +16,13 @@ const LENTEJAS = 'bcc6d2de-2d68-4bb7-a365-88636ad74bf4'; // freezable, has toddl
 const HUMMUS = '9d6311ac-cc25-4694-ab35-f2a27fa5fb66'; // has the "Sal y comino al gusto" free-text ingredient
 const TOGGLE = 'Cocinar doble para congelar';
 
-/** Stores a deterministic draft for the upcoming week straight in the shared e2e database. */
+const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
+
+/** Stores a deterministic draft for the current week straight in the shared e2e database. */
 async function seedWeek(request: APIRequestContext, weeks = true) {
 	// The app opens (and migrates) its database lazily: touch a page first.
 	await request.get('/sesiones');
-	const weekStart = upcomingWeekStart(todayIn('Europe/Madrid'));
+	const weekStart = CURRENT_WEEK;
 	const recipe = (day: number, meal: string, recipeId: string) => ({
 		slot: { day, meal },
 		kind: 'recipe',
@@ -95,8 +98,31 @@ test('unparsed ingredients appear under "Revisar a mano"', async ({ page, reques
 test('without a week the empty state links to /semana', async ({ page, request }) => {
 	await seedWeek(request, false);
 	await page.goto('/sesiones');
-	await expect(page.getByText('Aún no hay semana planificada')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Ir a Semana' })).toHaveAttribute('href', '/semana');
+	await expect(page.getByText('Aún no hay plan para esta semana')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Ir a Semana' })).toHaveAttribute(
+		'href',
+		`/semana?semana=${CURRENT_WEEK}`
+	);
+});
+
+test('previous and next week links change the week shown', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	const week = page.locator('p.week');
+	await expect(week).toHaveText(weekHeading(CURRENT_WEEK));
+	await page.getByRole('link', { name: 'Semana siguiente' }).click();
+	const next = addDays(CURRENT_WEEK, 7);
+	await expect(week).toHaveText(weekHeading(next));
+	await expect(page).toHaveURL(new RegExp(`semana=${next}$`));
+	await expect(page.locator('section')).toHaveCount(0);
+	await expect(page.getByText(/^Aún no hay plan para la semana del/)).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Ir a Semana' })).toHaveAttribute(
+		'href',
+		`/semana?semana=${next}`
+	);
+	await page.getByRole('link', { name: 'Semana anterior' }).click();
+	await expect(week).toHaveText(weekHeading(CURRENT_WEEK));
+	await expect(page.getByRole('region', { name: /^Domingo/ })).toBeVisible();
 });
 
 test('an unauthorized Mealie shows the banner with status 200', async ({ page, request }) => {

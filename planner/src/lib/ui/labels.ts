@@ -1,5 +1,5 @@
 import type { Meal, ProteinTag, UnmetQuota } from '../core/types';
-import { addDays, dayName } from '../core/dates';
+import { addDays, currentWeekStart, dayName } from '../core/dates';
 import type { Day } from '../core/types';
 
 export const TAG_LABELS: Record<ProteinTag, string> = {
@@ -48,7 +48,13 @@ export function unmetMessage(u: UnmetQuota): string {
 
 export const MEALIE_UNREACHABLE =
 	'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.';
-export const NO_WEEK = 'Aún no hay plan para esta semana';
+
+/** The no-plan notice: "esta semana" only when the week shown is the current one. */
+export function noWeekText(weekStart: string, today: string): string {
+	return weekStart === currentWeekStart(today)
+		? 'Aún no hay plan para esta semana'
+		: `Aún no hay plan para la ${weekHeading(weekStart).replace(/^S/, 's')}`;
+}
 
 /** "Domingo 15/11": the session's day name and date. */
 export function sessionHeading(weekStart: string, day: Day): string {

@@ -9,8 +9,9 @@
 		planned: PlannedSlot;
 		recipe: { name: string; slug: string } | undefined;
 		recipeBaseUrl: string | null;
+		weekStart: string;
 	}
-	let { planned, recipe, recipeBaseUrl }: Props = $props();
+	let { planned, recipe, recipeBaseUrl, weekStart }: Props = $props();
 
 	const key = $derived(slotKey(planned.slot));
 	const meal = $derived(MEAL_LABELS[planned.slot.meal]);
@@ -41,13 +42,13 @@
 			{/if}
 		</p>
 		<div class="buttons">
-			<form method="POST" action="?/swap" use:enhance>
+			<form method="POST" action="?/swap&semana={weekStart}" use:enhance>
 				<input type="hidden" name="slot" value={key} />
 				<button disabled={planned.pinned}
 					>Cambiar<span class="visually-hidden"> {where}</span></button
 				>
 			</form>
-			<form method="POST" action="?/pin" use:enhance>
+			<form method="POST" action="?/pin&semana={weekStart}" use:enhance>
 				<input type="hidden" name="slot" value={key} />
 				<button aria-pressed={planned.pinned}
 					>{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden">

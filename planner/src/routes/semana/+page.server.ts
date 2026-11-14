@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { upcomingWeekStart } from '#lib/core/dates.ts';
+import { selectedWeekStart } from '#lib/core/dates.ts';
 import { parseSlotKey } from '#lib/core/slot-key.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { plannerDeps } from '#lib/server/context.ts';
@@ -12,23 +12,25 @@ import {
 	swapDraftSlot,
 	togglePin
 } from '#lib/server/planner-service.ts';
-import { MEALIE_UNREACHABLE, NO_WEEK } from '#lib/ui/labels.ts';
+import { MEALIE_UNREACHABLE, noWeekText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-function context() {
+/** The week shown (and acted on): `?semana=` when it is a valid Sunday, else the current week. */
+function context(url: URL) {
 	const deps = plannerDeps();
-	return { deps, weekStart: upcomingWeekStart(deps.today) };
+	return { deps, weekStart: selectedWeekStart(url.searchParams.get('semana'), deps.today) };
 }
 
 /** Maps expected failures to a 4xx/5xx form result; anything else is a bug and stays a 500. */
-async function run(fn: () => Promise<unknown>) {
+async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) {
 	try {
 		await fn();
 	} catch (e) {
 		if (e instanceof MealieError) return fail(502, { error: MEALIE_UNREACHABLE });
-		if (e instanceof NoWeekError) return fail(409, { error: NO_WEEK });
+		if (e instanceof NoWeekError)
+			return fail(409, { error: noWeekText(ctx.weekStart, ctx.deps.today) });
 		throw e;
 	}
 	return null;
@@ -38,11 +40,12 @@ async function slotFrom(request: Request) {
 	return parseSlotKey(String((await request.formData()).get('slot') ?? ''));
 }
 
-export const load: PageServerLoad = async () => {
-	const { deps, weekStart } = context();
+export const load: PageServerLoad = async ({ url }) => {
+	const { deps, weekStart } = context(url);
 	const view = await loadWeek(deps, weekStart);
 	return {
 		weekStart,
+		noWeek: noWeekText(weekStart, deps.today),
 		plan: view.week?.plan ?? null,
 		recipesById: Object.fromEntries(
 			view.recipes.map((r) => [r.id, { name: r.name, slug: r.slug }])
@@ -58,24 +61,24 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	generate: async () => {
-		const { deps, weekStart } = context();
-		return run(() => generateDraft(deps, weekStart, randomSeed()));
+	generate: async ({ url }) => {
+		const ctx = context(url);
+		return run(ctx, () => generateDraft(ctx.deps, ctx.weekStart, randomSeed()));
 	},
-	swap: async ({ request }) => {
+	swap: async ({ request, url }) => {
 		const slot = await slotFrom(request);
 		if (!slot) return fail(400, { error: 'Hueco no válido' });
-		const { deps, weekStart } = context();
-		return run(() => swapDraftSlot(deps, weekStart, slot, randomSeed()));
+		const ctx = context(url);
+		return run(ctx, () => swapDraftSlot(ctx.deps, ctx.weekStart, slot, randomSeed()));
 	},
-	pin: async ({ request }) => {
+	pin: async ({ request, url }) => {
 		const slot = await slotFrom(request);
 		if (!slot) return fail(400, { error: 'Hueco no válido' });
-		const { deps, weekStart } = context();
-		return run(() => togglePin(deps, weekStart, slot));
+		const ctx = context(url);
+		return run(ctx, () => togglePin(ctx.deps, ctx.weekStart, slot));
 	},
-	confirm: async () => {
-		const { deps, weekStart } = context();
-		return (await run(() => confirmWeek(deps, weekStart))) ?? { confirmed: true };
+	confirm: async ({ url }) => {
+		const ctx = context(url);
+		return (await run(ctx, () => confirmWeek(ctx.deps, ctx.weekStart))) ?? { confirmed: true };
 	}
 };

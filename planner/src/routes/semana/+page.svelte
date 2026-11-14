@@ -4,10 +4,14 @@
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import SlotCard from '#lib/ui/SlotCard.svelte';
-	import { NO_WEEK, unmetMessage, weekHeading } from '#lib/ui/labels.ts';
+	import WeekNav from '#lib/ui/WeekNav.svelte';
+	import { unmetMessage, weekHeading } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	// Every action carries the week shown, so it never acts on another week.
+	const action = (name: string) => `?/${name}&semana=${data.weekStart}`;
 
 	// Slots come ordered by day, so each day's group keeps lunch before dinner.
 	const days = $derived.by(() => {
@@ -35,6 +39,7 @@
 </svelte:head>
 
 <h1>{weekHeading(data.weekStart)}</h1>
+<WeekNav path="/semana" weekStart={data.weekStart} />
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -50,10 +55,10 @@
 {#if data.plan}
 	<p>{data.confirmed ? 'Semana confirmada en Mealie.' : 'Borrador sin confirmar.'}</p>
 	<div class="actions">
-		<form method="POST" action="?/generate" use:enhance>
+		<form method="POST" action={action('generate')} use:enhance>
 			<button>Generar de nuevo</button>
 		</form>
-		<form method="POST" action="?/confirm" use:enhance={confirmSubmit}>
+		<form method="POST" action={action('confirm')} use:enhance={confirmSubmit}>
 			<button class="primary" disabled={confirming}>Confirmar semana</button>
 		</form>
 	</div>
@@ -68,6 +73,7 @@
 							{planned}
 							recipe={planned.kind === 'recipe' ? data.recipesById[planned.recipeId] : undefined}
 							recipeBaseUrl={data.recipeBaseUrl}
+							weekStart={data.weekStart}
 						/>
 					</li>
 				{/each}
@@ -75,8 +81,8 @@
 		</section>
 	{/each}
 {:else}
-	<p>{NO_WEEK}</p>
-	<form method="POST" action="?/generate" use:enhance>
+	<p>{data.noWeek}</p>
+	<form method="POST" action={action('generate')} use:enhance>
 		<button class="primary">Generar semana</button>
 	</form>
 {/if}
