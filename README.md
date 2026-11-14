@@ -99,4 +99,4 @@ cd planner
 npm run recipes:export
 ```
 
-This writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), so an AI assistant can search the library. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` to write somewhere else.
+This writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), so an AI assistant can search the library. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` to write somewhere else. Each file it writes carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only `.md` files with that marker and leaves your other files alone.

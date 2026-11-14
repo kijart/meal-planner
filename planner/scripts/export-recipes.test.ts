@@ -24,7 +24,7 @@ const raw = (slug: string, over: Partial<MealieRecipeOut> = {}): MealieRecipeOut
 describe('toMarkdown', () => {
 	it('writes front matter and Spanish sections', () => {
 		const md = toMarkdown(raw('a'), true);
-		expect(md.startsWith('---\nid: ')).toBe(true);
+		expect(md.startsWith('---\nsource_app: "mealie-export"\nid: ')).toBe(true);
 		expect(md).toContain('fridge_days: 4');
 		expect(md).toContain('freezable: true');
 		expect(md).toContain('category: "plato-principal"');
@@ -77,11 +77,19 @@ describe('exportRecipes', () => {
 		favoriteRecipeIds: async () => new Set(['id-a'])
 	} as unknown as MealieClient;
 
-	it('writes one file per recipe and removes stale .md files only', async () => {
-		await writeFile(path.join(dir, 'old.md'), 'stale');
+	it('writes one file per recipe and removes only stale files it marked', async () => {
+		await writeFile(path.join(dir, 'old.md'), toMarkdown(raw('old')));
+		await writeFile(path.join(dir, 'notes.md'), '# My notes\n');
+		await writeFile(path.join(dir, 'fake.md'), '---\ntitle: x\n---\nsource_app: "mealie-export"\n');
 		await writeFile(path.join(dir, 'keep.txt'), 'keep');
 		expect(await exportRecipes(client, dir)).toBe(2);
-		expect((await readdir(dir)).sort()).toEqual(['a.md', 'b.md', 'keep.txt']);
+		expect((await readdir(dir)).sort()).toEqual([
+			'a.md',
+			'b.md',
+			'fake.md',
+			'keep.txt',
+			'notes.md'
+		]);
 		expect(await readFile(path.join(dir, 'a.md'), 'utf8')).toContain('favorite: true');
 		expect(await readFile(path.join(dir, 'b.md'), 'utf8')).toContain('favorite: false');
 	});

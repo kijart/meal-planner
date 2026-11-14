@@ -3,7 +3,7 @@
  * git-ignored) so an AI assistant can search the library. Run with `npm run recipes:export`
  * (loads ../.env when present) and optionally `-- --out <dir>`.
  */
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseEnv } from '../src/lib/server/env';
 import {
@@ -19,6 +19,16 @@ import {
 } from '../src/lib/server/mealie/map';
 
 type Scalar = string | number | boolean | null;
+
+/** Front-matter line that marks a file as written by this exporter; cleanup deletes only these. */
+const MARKER = 'source_app: "mealie-export"';
+
+export function isExportedFile(content: string): boolean {
+	const lines = content.split('\n');
+	if (lines[0] !== '---') return false;
+	const end = lines.indexOf('---', 1);
+	return end > 0 && lines.slice(1, end).includes(MARKER);
+}
 
 function scalar(v: Scalar): string {
 	return typeof v === 'string' ? JSON.stringify(v) : String(v);
@@ -45,7 +55,7 @@ export function toMarkdown(raw: MealieRecipeOut, favorite = false): string {
 		['favorite', favorite],
 		['source', raw.orgURL || null]
 	];
-	const lines = ['---', ...front.map(([k, v]) => `${k}: ${yamlValue(v)}`), '---', ''];
+	const lines = ['---', MARKER, ...front.map(([k, v]) => `${k}: ${yamlValue(v)}`), '---', ''];
 	const description = raw.description?.trim();
 	if (description) lines.push(description, '');
 	lines.push('## Ingredientes', '');
@@ -71,8 +81,11 @@ export async function exportRecipes(
 		await writeFile(path.join(outDir, file), toMarkdown(raw, favorites.has(raw.id)));
 		files.add(file);
 	}
-	for (const f of await readdir(outDir)) {
-		if (f.endsWith('.md') && !files.has(f)) await rm(path.join(outDir, f));
+	for (const entry of await readdir(outDir, { withFileTypes: true })) {
+		const f = entry.name;
+		if (!entry.isFile() || !f.endsWith('.md') || files.has(f)) continue;
+		const file = path.join(outDir, f);
+		if (isExportedFile(await readFile(file, 'utf8'))) await rm(file);
 	}
 	return files.size;
 }
