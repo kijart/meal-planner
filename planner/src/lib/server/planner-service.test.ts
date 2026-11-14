@@ -542,7 +542,8 @@ describe('week page service', () => {
 		const before = await generateDraft(deps, WEEK, 11);
 		markConfirmed(deps.db, WEEK, { planEntryIds: [], shoppingListIds: [] }, 'now');
 		const target = { day: 1, meal: 'dinner' } as const;
-		const after = await swapDraftSlot(deps, WEEK, target, 12);
+		const { week: after, swapped } = await swapDraftSlot(deps, WEEK, target, 12);
+		expect(swapped).toBe(true);
 
 		const at = (w: typeof before) =>
 			w.plan.slots.find((s) => s.slot.day === 1 && s.slot.meal === 'dinner');
@@ -552,6 +553,16 @@ describe('week page service', () => {
 		);
 		expect(getWeek(deps.db, WEEK)).toEqual(after);
 		expect(after.confirmedAt).toBeNull();
+	});
+
+	it('swapDraftSlot reports when no other recipe fits and keeps the week', async () => {
+		const deps = { db: openDb(':memory:'), client: fakeClient().client, today: TODAY };
+		const plan = { weekStart: WEEK, slots: [rs(1, 'dinner', 'r1')], unmet: [] };
+		saveDraft(deps.db, { weekStart: WEEK, plan, cookDouble: [] });
+		const before = getWeek(deps.db, WEEK)!;
+		const deps1 = { ...deps, client: fakeClient({ recipes: [recipe('r1')] }).client };
+		const result = await swapDraftSlot(deps1, WEEK, { day: 1, meal: 'dinner' }, 1);
+		expect(result).toEqual({ week: before, swapped: false });
 	});
 
 	it('swapDraftSlot and togglePin throw without a stored week', async () => {

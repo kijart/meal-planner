@@ -27,6 +27,14 @@
 		}));
 	});
 
+	const statusText = $derived(
+		form?.confirmed
+			? 'Semana guardada en Mealie'
+			: form?.noAlternative
+				? 'No hay otra receta que encaje para este hueco.'
+				: ''
+	);
+
 	let confirming = $state(false);
 	const confirmSubmit: SubmitFunction = ({ cancel }) => {
 		if (confirming) return cancel();
@@ -57,7 +65,7 @@
 	<ErrorBanner message={unmetMessage(u)} />
 {/each}
 
-<p class="status" role="status">{form?.confirmed ? 'Semana guardada en Mealie' : ''}</p>
+<p class="status" role="status">{statusText}</p>
 
 {#if data.plan}
 	<p>{data.confirmed ? 'Semana confirmada en Mealie.' : 'Borrador sin confirmar.'}</p>

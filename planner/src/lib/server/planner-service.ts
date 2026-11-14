@@ -252,18 +252,21 @@ export async function generateDraft(
 	return saveAndGet(deps, weekStart, plan, existing?.cookDouble ?? []);
 }
 
-/** Re-picks the recipe of one unpinned slot and stores the draft (unchanged if nothing fits). */
+/**
+ * Re-picks the recipe of one unpinned slot and stores the draft. When nothing else fits the week is
+ * kept as it is and `swapped` is false.
+ */
 export async function swapDraftSlot(
 	deps: PlannerDeps,
 	weekStart: string,
 	slot: Slot,
 	seed: number
-): Promise<StoredWeek> {
+): Promise<{ week: StoredWeek; swapped: boolean }> {
 	const week = requireWeek(deps, weekStart);
 	const input = await generateInput(deps, weekStart, []);
 	const plan = swapSlot(week.plan, slot, input, createRng(seed));
-	if (plan === week.plan) return week; // nothing else fits: keep the week as it is
-	return saveAndGet(deps, weekStart, plan, week.cookDouble);
+	if (plan === week.plan) return { week, swapped: false };
+	return { week: saveAndGet(deps, weekStart, plan, week.cookDouble), swapped: true };
 }
 
 /** Pins or unpins a recipe slot so regenerating keeps it. Free slots are left alone. */

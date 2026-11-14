@@ -29,25 +29,41 @@ const slotEntries = (calls: Call[]) =>
 	);
 
 const LENTEJAS = 'bcc6d2de-2d68-4bb7-a365-88636ad74bf4';
+const ALL_LEGUMBRES = [
+	LENTEJAS,
+	'274b30a9-0028-4778-aa68-2b8c27592e88',
+	'e2613d8d-3ac2-4762-a560-bae4f2351ebf',
+	'9d6311ac-cc25-4694-ab35-f2a27fa5fb66',
+	'ac510878-411a-44c4-a382-a2ca08977981',
+	'7f37a365-838c-4754-a1ad-408c877429b0'
+];
 
-/** Stores a draft for `weekStart` with every slot but `missing` (Lentejas, or free on Saturday). */
-async function seedWeekMissing(request: APIRequestContext, weekStart: string, missing: string) {
+/**
+ * Stores a plan for `weekStart` straight in the shared e2e database: legumbre recipes (cycling
+ * `recipeIds`) in every Sunday-to-Friday slot except `missing`, and Saturday free.
+ */
+async function seedPlan(
+	request: APIRequestContext,
+	weekStart: string,
+	{ missing = '', recipeIds = [LENTEJAS], confirmed = false } = {}
+) {
 	// The app opens (and migrates) its database lazily: touch a page first.
 	await request.get('/semana');
-	const all = ['0-lunch', '0-dinner', '1-dinner', '2-dinner', '3-dinner', '4-dinner', '5-dinner'];
-	const slots: unknown[] = all
-		.filter((k) => k !== missing)
-		.map((k) => {
-			const [day, meal] = k.split('-');
-			return {
+	const keys = ['0-lunch', '0-dinner', '1-dinner', '2-dinner', '3-dinner', '4-dinner', '5-dinner'];
+	const slots: unknown[] = keys.flatMap((k, i) => {
+		if (k === missing) return [];
+		const [day, meal] = k.split('-');
+		return [
+			{
 				slot: { day: Number(day), meal },
 				kind: 'recipe',
-				recipeId: LENTEJAS,
+				recipeId: recipeIds[i % recipeIds.length],
 				quotaTag: 'legumbre',
 				pinned: false,
 				freezerItemId: null
-			};
-		});
+			}
+		];
+	});
 	slots.push(
 		{ slot: { day: 6, meal: 'lunch' }, kind: 'free', pinned: false },
 		{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
@@ -57,8 +73,8 @@ async function seedWeekMissing(request: APIRequestContext, weekStart: string, mi
 	db.prepare('DELETE FROM weeks WHERE week_start = ?').run(weekStart);
 	db.prepare(
 		`INSERT INTO weeks (week_start, plan_json, cook_double_json, mealie_json, confirmed_at)
-		 VALUES (?, ?, '[]', NULL, NULL)`
-	).run(weekStart, JSON.stringify(plan));
+		 VALUES (?, ?, '[]', NULL, ?)`
+	).run(weekStart, JSON.stringify(plan), confirmed ? '2026-01-01T00:00:00.000Z' : null);
 	db.close();
 }
 
@@ -183,6 +199,20 @@ test('a Mealie 4xx on confirm shows the "rechazó" copy, not the .env one', asyn
 	await expect(page.getByText('Borrador sin confirmar.')).toBeVisible();
 });
 
+test('"Cambiar" with no alternative says so politely', async ({ page, request }) => {
+	const week = addDays(CURRENT_WEEK, 63);
+	// The week before used every legumbre recipe, so the variety rule leaves none for Monday.
+	await seedPlan(request, addDays(week, -7), { recipeIds: ALL_LEGUMBRES, confirmed: true });
+	await seedPlan(request, week);
+	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
+	const name = await recipeName(page, MONDAY_DINNER).textContent();
+	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Cambiar/ }));
+	await expect(page.getByRole('status')).toHaveText(
+		'No hay otra receta que encaje para este hueco.'
+	);
+	await expect(recipeName(page, MONDAY_DINNER)).toHaveText(name!);
+});
+
 test('lists the incomplete recipe under "Recetas incompletas"', async ({ page }) => {
 	await open(page);
 	const details = page.locator('details', { hasText: 'Recetas incompletas (1)' });
@@ -265,7 +295,7 @@ test('a slot missing from the plan shows "Sin plato" without buttons', async ({
 	request
 }) => {
 	const week = addDays(CURRENT_WEEK, 56);
-	await seedWeekMissing(request, week, MONDAY_DINNER);
+	await seedPlan(request, week, { missing: MONDAY_DINNER });
 	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText('Sin plato');

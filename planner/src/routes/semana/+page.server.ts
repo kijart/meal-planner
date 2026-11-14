@@ -69,7 +69,11 @@ export const actions: Actions = {
 		const slot = await slotFrom(request);
 		if (!slot) return fail(400, { error: 'Hueco no válido' });
 		const ctx = context(url);
-		return run(ctx, () => swapDraftSlot(ctx.deps, ctx.weekStart, slot, randomSeed()));
+		let swapped = true;
+		const failed = await run(ctx, async () => {
+			({ swapped } = await swapDraftSlot(ctx.deps, ctx.weekStart, slot, randomSeed()));
+		});
+		return failed ?? (swapped ? null : { noAlternative: true });
 	},
 	pin: async ({ request, url }) => {
 		const slot = await slotFrom(request);
