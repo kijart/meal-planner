@@ -51,6 +51,11 @@ export function saveDraft(db: DatabaseSync, w: Omit<StoredWeek, 'mealie' | 'conf
 	).run(w.weekStart, JSON.stringify(w.plan), JSON.stringify(w.cookDouble));
 }
 
+/** Marks the week unconfirmed, keeping its Mealie refs so a later confirmation can replace them. */
+export function markUnconfirmed(db: DatabaseSync, weekStart: string): void {
+	db.prepare('UPDATE weeks SET confirmed_at = NULL WHERE week_start = ?').run(weekStart);
+}
+
 export function markConfirmed(
 	db: DatabaseSync,
 	weekStart: string,

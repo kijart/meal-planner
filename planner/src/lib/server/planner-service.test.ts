@@ -86,6 +86,7 @@ function weekPlan(freezerItemId: number): WeekPlan {
 
 interface FakeOptions {
 	failPlanEntryAt?: number; // 1-based create call that fails
+	failDelete?: boolean; // every delete fails with a 500
 	recipes?: Recipe[];
 	listError?: Error;
 	pingError?: Error;
@@ -129,6 +130,7 @@ function fakeClient(opts: FakeOptions = {}) {
 		},
 		async deletePlanEntry(id) {
 			log.push(`delete-entry ${id}`);
+			if (opts.failDelete) throw new MealieError('delete failed', 500);
 			if (id === 'gone') throw new MealieError('not found', 404);
 		},
 		async createShoppingList(name, items) {
@@ -309,6 +311,16 @@ describe('confirmWeek', () => {
 		for (const id of old.mealie!.planEntryIds) expect(fake.log).toContain(`delete-entry ${id}`);
 		for (const id of old.mealie!.shoppingListIds) expect(fake.log).toContain(`delete-list ${id}`);
 		expect(getWeek(db, WEEK)!.confirmedAt).not.toBeNull();
+	});
+
+	it('a failed re-confirm leaves the week unconfirmed', async () => {
+		const { db } = setup();
+		await confirmWeek({ db, client: fakeClient().client, today: TODAY }, WEEK);
+		const fake = fakeClient({ failDelete: true });
+		await expect(confirmWeek({ db, client: fake.client, today: TODAY }, WEEK)).rejects.toThrow(
+			'delete failed'
+		);
+		expect(getWeek(db, WEEK)!.confirmedAt).toBeNull();
 	});
 
 	it('ignores 404s when deleting old refs', async () => {

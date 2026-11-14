@@ -34,6 +34,7 @@ import {
 import {
 	getWeek,
 	markConfirmed,
+	markUnconfirmed,
 	recentRecipeIds,
 	saveDraft,
 	type MealieRefs,
@@ -126,7 +127,12 @@ async function doConfirm(deps: PlannerDeps, weekStart: string): Promise<StoredWe
 	const recipesById = new Map(recipes.map((r) => [r.id, r]));
 	const sessions = buildSessions(week.plan, recipesById, config, new Set(week.cookDouble));
 
-	if (week.mealie) await deleteRefs(client, week.mealie);
+	if (week.mealie) {
+		// From here on Mealie no longer matches the stored week: if anything below fails, the week
+		// must show as unconfirmed rather than keep a stale confirmation.
+		markUnconfirmed(db, weekStart);
+		await deleteRefs(client, week.mealie);
+	}
 	const refs = await pushWeek(client, week, sessions, recipesById, config);
 
 	const confirmedAt = new Date().toISOString();
