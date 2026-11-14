@@ -778,6 +778,35 @@ describe('settings', () => {
 		...over
 	});
 
+	it('importSettings and saveSettings reject duplicate quota tags or free slots', async () => {
+		const d = deps();
+		const dupTags = config({
+			quotas: [
+				...DEFAULT_CONFIG.quotas.filter((q) => q.tag !== 'huevo'),
+				{ tag: 'huevo', count: 1 },
+				{ tag: 'huevo', count: 1 }
+			]
+		});
+		const dupSlots = config({
+			quotas: DEFAULT_CONFIG.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: 2 } : q)),
+			freeSlots: [
+				{ day: 6, meal: 'dinner' },
+				{ day: 6, meal: 'dinner' }
+			]
+		});
+		expect(importSettings(d, JSON.stringify(dupTags)).ok).toBe(false);
+		expect(importSettings(d, JSON.stringify(dupSlots)).ok).toBe(false);
+		expect(saveSettings(d, dupTags)).toEqual({
+			ok: false,
+			errors: { total: 'Hay etiquetas repetidas en el reparto' }
+		});
+		expect(saveSettings(d, dupSlots)).toEqual({
+			ok: false,
+			errors: { freeSlots: 'Hueco repetido' }
+		});
+		expect((await loadSettings(d)).config).toEqual(DEFAULT_CONFIG);
+	});
+
 	it('loadSettings returns the config and the group slug', async () => {
 		expect(await loadSettings(deps())).toEqual({
 			config: DEFAULT_CONFIG,

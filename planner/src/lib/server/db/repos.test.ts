@@ -71,6 +71,30 @@ describe('config-repo', () => {
 		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
 	});
 
+	it('rejects duplicate free slots', () => {
+		const db = openDb(':memory:');
+		const freeSlots = [
+			{ day: 6 as const, meal: 'dinner' as const },
+			{ day: 6 as const, meal: 'dinner' as const }
+		];
+		const quotas = DEFAULT_CONFIG.quotas.map((q) =>
+			q.tag === 'legumbre' ? { ...q, count: 2 } : q
+		);
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas, freeSlots })).toThrow();
+		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
+	});
+
+	it('rejects duplicate quota tags', () => {
+		const db = openDb(':memory:');
+		const quotas = [
+			...DEFAULT_CONFIG.quotas.filter((q) => q.tag !== 'huevo'),
+			{ tag: 'huevo' as const, count: 1 },
+			{ tag: 'huevo' as const, count: 1 }
+		];
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas })).toThrow();
+		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
+	});
+
 	it('rejects a member with a non-positive factor', () => {
 		const db = openDb(':memory:');
 		const members = [{ name: 'Adulto', factor: 0 }];

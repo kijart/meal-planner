@@ -16,7 +16,13 @@ import type {
 	WeekPlan
 } from '../core/types';
 import { transaction } from './db/db';
-import { getConfig, householdConfigSchema, saveConfig } from './db/config-repo';
+import {
+	DUPLICATE_SLOT,
+	DUPLICATE_TAG,
+	getConfig,
+	householdConfigSchema,
+	saveConfig
+} from './db/config-repo';
 import {
 	addFreezerItem,
 	listFreezer,
@@ -457,9 +463,14 @@ export type SettingsResult =
 const INTEGER_ERROR = 'Indica un número entero (0 o más)';
 const POSITIVE_ERROR = 'Indica un número mayor que 0';
 
-/** Maps a zod issue path to the form field key and its Spanish message. */
-function settingsIssue(path: PropertyKey[], quotaTags: string[]): [string, string] | null {
+/** Maps a zod issue to the form field key and its Spanish message. */
+function settingsIssue(
+	{ path, message }: { path: PropertyKey[]; message: string },
+	quotaTags: string[]
+): [string, string] | null {
 	const [head, index, leaf] = path;
+	if (message === DUPLICATE_TAG) return ['total', DUPLICATE_TAG];
+	if (message === DUPLICATE_SLOT) return ['freeSlots', DUPLICATE_SLOT];
 	switch (head) {
 		case 'members':
 			if (leaf === 'name') return [`members.${String(index)}.name`, 'Indica el nombre'];
@@ -489,7 +500,7 @@ export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): Setting
 	const parsed = householdConfigSchema.safeParse(input);
 	if (!parsed.success)
 		for (const issue of parsed.error.issues) {
-			const mapped = settingsIssue(issue.path, tags);
+			const mapped = settingsIssue(issue, tags);
 			if (mapped) errors[mapped[0]] ??= mapped[1];
 		}
 	const total =

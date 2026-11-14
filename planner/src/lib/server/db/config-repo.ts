@@ -8,22 +8,33 @@ const TOTAL_SLOTS = ALL_SLOTS.length; // 9
 const isPlannerSlot = (s: { day: number; meal: string }) =>
 	ALL_SLOTS.some((a) => a.day === s.day && a.meal === s.meal);
 
+const allDistinct = (keys: string[]) => new Set(keys).size === keys.length;
+export const DUPLICATE_TAG = 'Hay etiquetas repetidas en el reparto';
+export const DUPLICATE_SLOT = 'Hueco repetido';
+
 export const householdConfigSchema = z
 	.object({
 		members: z
 			.array(z.object({ name: z.string().trim().min(1), factor: z.number().positive() }))
 			.min(1),
-		quotas: z.array(
-			z.object({
-				tag: z.enum(['legumbre', 'pescado', 'pescado-azul', 'huevo', 'carne', 'carne-blanca']),
-				count: z.number().int().min(0)
-			})
-		),
-		freeSlots: z.array(
-			z
-				.object({ day: z.number().int().min(0).max(6), meal: z.enum(['lunch', 'dinner']) })
-				.refine(isPlannerSlot, { message: 'Hueco no válido' })
-		),
+		// Duplicates would render as duplicate Svelte keys (a 500), so they are rejected here.
+		quotas: z
+			.array(
+				z.object({
+					tag: z.enum(['legumbre', 'pescado', 'pescado-azul', 'huevo', 'carne', 'carne-blanca']),
+					count: z.number().int().min(0)
+				})
+			)
+			.refine((qs) => allDistinct(qs.map((q) => q.tag)), { message: DUPLICATE_TAG }),
+		freeSlots: z
+			.array(
+				z
+					.object({ day: z.number().int().min(0).max(6), meal: z.enum(['lunch', 'dinner']) })
+					.refine(isPlannerSlot, { message: 'Hueco no válido' })
+			)
+			.refine((ss) => allDistinct(ss.map((s) => `${s.day}-${s.meal}`)), {
+				message: DUPLICATE_SLOT
+			}),
 		varietyWeeks: z.number().int().min(0),
 		favoriteWeight: z.number().positive(),
 		repeatWeight: z.number().positive(),
