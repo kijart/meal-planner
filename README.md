@@ -36,7 +36,7 @@ Both run with Docker Compose: `mealie` on port 9925 and `planner` on port 3000.
 
    Then open <http://localhost:3000>.
 
-`docker compose ps` should show both services as `healthy`. If you open the planner at another address (another host name or port), set `PLANNER_PUBLIC_URL` in `.env` to that address. Otherwise form submissions are rejected. The **Ajustes** page shows whether the planner can reach Mealie.
+`docker compose ps` should show both services as `healthy`. If you open the planner at another address (another host name or port), set `PLANNER_PUBLIC_URL` in `.env` to that address. Otherwise form submissions are rejected. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one you open on the phone. The **Ajustes** page shows whether the planner can reach Mealie.
 
 ## Recipe conventions in Mealie
 
