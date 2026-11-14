@@ -1,0 +1,158 @@
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+const MOCK = 'http://localhost:9926';
+
+test.beforeEach(async ({ request }) => {
+	await request.post(`${MOCK}/__reset`);
+	await request.post(`${MOCK}/__mode`, { data: { mode: 'ok' } });
+	// The app opens (and migrates) its database lazily: touch a page first.
+	await request.get('/ajustes');
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	db.prepare('DELETE FROM config').run();
+	db.close();
+});
+
+const open = (page: Page) => page.goto('/ajustes', { waitUntil: 'networkidle' });
+const save = (page: Page) => page.getByRole('button', { name: 'Guardar configuración' }).click();
+const member = (page: Page, n: number) =>
+	page.getByRole('group', { name: `Miembro ${n}`, exact: true });
+const exported = async (request: APIRequestContext) =>
+	(await request.get('/ajustes/export')).text();
+
+test('changing a portion factor updates the total and persists', async ({ page }) => {
+	await open(page);
+	await expect(page.getByText('Total: 3,1 raciones')).toBeVisible();
+	await member(page, 2).getByLabel('Factor de ración').fill('1.5');
+	await expect(page.getByText('Total: 3,3 raciones')).toBeVisible();
+	await save(page);
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(member(page, 2).getByLabel('Factor de ración')).toHaveValue('1.5');
+	await expect(page.getByText('Total: 3,3 raciones')).toBeVisible();
+});
+
+test('members can be added and removed, keeping at least one', async ({ page }) => {
+	await open(page);
+	await page.getByRole('button', { name: 'Añadir miembro' }).click();
+	await expect(member(page, 5).getByLabel('Nombre')).toBeFocused();
+	await member(page, 5).getByLabel('Nombre').fill('Abuela');
+	await expect(page.getByText('Total: 4,1 raciones')).toBeVisible();
+	await save(page);
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(member(page, 5).getByLabel('Nombre')).toHaveValue('Abuela');
+	for (let i = 5; i > 1; i--)
+		await member(page, i)
+			.getByRole('button', { name: /^Quitar/ })
+			.click();
+	await expect(member(page, 1).getByRole('button', { name: /^Quitar/ })).toBeDisabled();
+});
+
+test('quotas that do not add up to 9 show the error and save nothing', async ({
+	page,
+	request
+}) => {
+	const before = await exported(request);
+	await open(page);
+	const reparto = page.getByRole('group', { name: 'Reparto semanal', exact: true });
+	await reparto.getByLabel('Legumbre').fill('2');
+	await expect(reparto.getByText('El reparto debe sumar 9 comidas (ahora 8)')).toBeVisible();
+	await save(page);
+	await expect(page.getByRole('alert')).toContainText('El reparto debe sumar 9 comidas (ahora 8)');
+	await expect(page.getByRole('status')).toHaveText('');
+	expect(await exported(request)).toBe(before);
+	await reparto.getByLabel('Legumbre').fill('3');
+	await expect(reparto.getByText('El reparto debe sumar 9 comidas')).toHaveCount(0);
+});
+
+test('free slots count towards the total and zero quotas are dropped', async ({
+	page,
+	request
+}) => {
+	await open(page);
+	const reparto = page.getByRole('group', { name: 'Reparto semanal', exact: true });
+	await reparto.getByLabel('Huevo').fill('0');
+	await reparto.getByLabel('Cena del lunes').check();
+	await reparto.getByLabel('Cena del martes').check();
+	await save(page);
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	const config = JSON.parse(await exported(request));
+	expect(config.quotas.map((q: { tag: string }) => q.tag)).not.toContain('huevo');
+	expect(config.freeSlots).toHaveLength(3);
+});
+
+test('an invalid field shows an inline error linked to the input', async ({ page }) => {
+	await open(page);
+	await page.getByLabel('Peso de favoritas').fill('0');
+	await save(page);
+	const input = page.getByLabel('Peso de favoritas');
+	await expect(input).toHaveAttribute('aria-invalid', 'true');
+	const error = page.locator('p.error', { hasText: 'Indica un número mayor que 0' });
+	await expect(input).toHaveAttribute('aria-describedby', (await error.getAttribute('id'))!);
+});
+
+test('export then import round-trips identically', async ({ page, request }) => {
+	const original = await exported(request);
+	const res = await request.get('/ajustes/export');
+	expect(res.headers()['content-type']).toContain('application/json');
+	expect(res.headers()['content-disposition']).toBe('attachment; filename="config.json"');
+	await open(page);
+	await page.getByLabel('Semanas sin repetir').fill('7');
+	await save(page);
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	expect(await exported(request)).not.toBe(original);
+	await page.getByLabel('Archivo de configuración').setInputFiles({
+		name: 'config.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from(original)
+	});
+	await page.getByRole('button', { name: 'Importar' }).click();
+	await expect(page.getByRole('status')).toHaveText('Configuración importada');
+	await expect(page.getByLabel('Semanas sin repetir')).toHaveValue('3');
+	expect(await exported(request)).toBe(original);
+});
+
+test('importing invalid JSON shows an error', async ({ page, request }) => {
+	const before = await exported(request);
+	await open(page);
+	await page.getByLabel('Archivo de configuración').setInputFiles({
+		name: 'config.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from('{no es json')
+	});
+	await page.getByRole('button', { name: 'Importar' }).click();
+	await expect(page.getByRole('alert')).toContainText('Archivo de configuración no válido');
+	expect(await exported(request)).toBe(before);
+});
+
+test('shows the Mealie status and never the token', async ({ page, request }) => {
+	await open(page);
+	await expect(page.getByText('Conectado (grupo casa)')).toBeVisible();
+	expect(await page.content()).not.toContain('test-token');
+	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
+	await open(page);
+	await expect(page.getByRole('alert')).toContainText('No se puede conectar con Mealie');
+	expect(await page.content()).not.toContain('test-token');
+});
+
+test('has no axe violations', async ({ page }) => {
+	await open(page);
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+		.analyze();
+	expect(results.violations).toEqual([]);
+});
+
+test('has no axe violations with errors shown', async ({ page }) => {
+	await open(page);
+	await page.getByLabel('Legumbre').fill('2');
+	await save(page);
+	await expect(page.getByRole('alert')).toBeVisible();
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+		.analyze();
+	expect(results.violations).toEqual([]);
+});

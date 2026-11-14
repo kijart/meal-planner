@@ -1,0 +1,95 @@
+import { fail } from '@sveltejs/kit';
+import { plannerDeps } from '#lib/server/context.ts';
+import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
+import type { HouseholdConfig, ProteinTag, Slot } from '#lib/core/types.ts';
+import { MEALIE_UNREACHABLE } from '#lib/ui/labels.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+const TAGS: ProteinTag[] = [
+	'legumbre',
+	'pescado',
+	'pescado-azul',
+	'huevo',
+	'carne',
+	'carne-blanca'
+];
+
+/** "1,5" and "1.5" are both accepted; an empty or non-numeric value is NaN. */
+function num(raw: string): number {
+	const text = raw.trim().replace(',', '.');
+	return text === '' ? NaN : Number(text);
+}
+
+/** The form's raw text values, kept as strings so a failed save can refill the inputs as typed. */
+export interface SettingsValues {
+	members: { name: string; factor: string }[];
+	quotas: Record<string, string>;
+	freeSlots: string[]; // "day-meal", e.g. "6-dinner"
+	varietyWeeks: string;
+	favoriteWeight: string;
+	repeatWeight: string;
+	midweekSessionDay: string;
+}
+
+function readValues(data: FormData): SettingsValues {
+	const text = (key: string) => String(data.get(key) ?? '');
+	const indexes = [...data.keys()]
+		.map((k) => /^members\.(\d+)\.name$/.exec(k)?.[1])
+		.filter((i): i is string => i !== undefined)
+		.map(Number)
+		.sort((a, b) => a - b);
+	return {
+		members: indexes.map((i) => ({
+			name: text(`members.${i}.name`),
+			factor: text(`members.${i}.factor`)
+		})),
+		quotas: Object.fromEntries(TAGS.map((t) => [t, text(`quota.${t}`)])),
+		freeSlots: data.getAll('freeSlot').map(String),
+		varietyWeeks: text('varietyWeeks'),
+		favoriteWeight: text('favoriteWeight'),
+		repeatWeight: text('repeatWeight'),
+		midweekSessionDay: text('midweekSessionDay')
+	};
+}
+
+function toConfig(v: SettingsValues): HouseholdConfig {
+	return {
+		members: v.members.map((m) => ({ name: m.name, factor: num(m.factor) })),
+		quotas: TAGS.map((tag) => ({ tag, count: num(v.quotas[tag]) })),
+		freeSlots: v.freeSlots.map((s) => {
+			const [day, meal] = s.split('-');
+			return { day: Number(day), meal } as Slot;
+		}),
+		varietyWeeks: num(v.varietyWeeks),
+		favoriteWeight: num(v.favoriteWeight),
+		repeatWeight: num(v.repeatWeight),
+		midweekSessionDay: num(v.midweekSessionDay) as HouseholdConfig['midweekSessionDay']
+	};
+}
+
+export const load: PageServerLoad = async () => {
+	const { config, mealie } = await loadSettings(plannerDeps());
+	return {
+		config,
+		mealie: mealie.ok ? { ok: true as const, groupSlug: mealie.groupSlug } : { ok: false as const },
+		mealieError: mealie.ok ? null : MEALIE_UNREACHABLE
+	};
+};
+
+export const actions: Actions = {
+	save: async ({ request }) => {
+		const values = readValues(await request.formData());
+		const result = saveSettings(plannerDeps(), toConfig(values));
+		if (!result.ok) return fail(400, { action: 'save' as const, errors: result.errors, values });
+		return { action: 'save' as const, saved: true as const };
+	},
+	import: async ({ request }) => {
+		const file = (await request.formData()).get('file');
+		const result =
+			file instanceof File
+				? importSettings(plannerDeps(), await file.text())
+				: ({ ok: false, errors: {}, formError: 'Archivo de configuración no válido' } as const);
+		if (!result.ok) return fail(400, { action: 'import' as const, formError: result.formError });
+		return { action: 'import' as const, saved: true as const };
+	}
+};

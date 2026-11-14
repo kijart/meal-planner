@@ -3,6 +3,9 @@ import type { DatabaseSync } from 'node:sqlite';
 import { LIBRARY } from '../core/generate.fixtures';
 import type { Day, Meal, PlannedSlot, Recipe, WeekPlan } from '../core/types';
 import { openDb } from './db/db';
+import { getConfig } from './db/config-repo';
+import { DEFAULT_CONFIG } from '../core/types';
+import type { HouseholdConfig } from '../core/types';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
 import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './db/weeks-repo';
 import { MealieError, type MealieClient, type PlanEntryInput } from './mealie/client';
@@ -12,6 +15,9 @@ import {
 	NoWeekError,
 	loadFreezer,
 	loadSessions,
+	loadSettings,
+	saveSettings,
+	importSettings,
 	addToFreezer,
 	removeFromFreezer,
 	setFreezerPortions,
@@ -694,5 +700,102 @@ describe('freezer', () => {
 		const { db, frozenId } = setup();
 		removeFromFreezer(deps(db), frozenId);
 		expect(listFreezer(db, TODAY)).toHaveLength(0);
+	});
+});
+
+describe('settings', () => {
+	const deps = (opts: FakeOptions = {}) => ({
+		db: openDb(':memory:'),
+		client: fakeClient(opts).client,
+		today: TODAY
+	});
+	const config = (over: Partial<HouseholdConfig> = {}): HouseholdConfig => ({
+		...structuredClone(DEFAULT_CONFIG),
+		...over
+	});
+
+	it('loadSettings returns the config and the group slug', async () => {
+		expect(await loadSettings(deps())).toEqual({
+			config: DEFAULT_CONFIG,
+			mealie: { ok: true, groupSlug: 'home' }
+		});
+	});
+
+	it('loadSettings reports a Mealie failure without throwing, other errors propagate', async () => {
+		const v = await loadSettings(deps({ pingError: new MealieError('x', 401) }));
+		expect(v.mealie).toEqual({ ok: false });
+		await expect(loadSettings(deps({ pingError: new Error('bug') }))).rejects.toThrow('bug');
+	});
+
+	it('saveSettings stores a valid config and drops zero quotas', () => {
+		const d = deps();
+		const c = config({
+			quotas: [
+				{ tag: 'legumbre', count: 4 },
+				{ tag: 'carne', count: 0 },
+				{ tag: 'huevo', count: 4 }
+			]
+		});
+		expect(saveSettings(d, c)).toEqual({ ok: true });
+		expect(getConfig(d.db).quotas).toEqual([
+			{ tag: 'legumbre', count: 4 },
+			{ tag: 'huevo', count: 4 }
+		]);
+	});
+
+	it('saveSettings reports the total when it is not 9 and saves nothing', () => {
+		const d = deps();
+		const c = config();
+		c.quotas[0].count = 2;
+		expect(saveSettings(d, c)).toEqual({
+			ok: false,
+			errors: { total: 'El reparto debe sumar 9 comidas (ahora 8)' }
+		});
+		expect(getConfig(d.db)).toEqual(DEFAULT_CONFIG);
+	});
+
+	it('saveSettings maps field errors, including NaN, to field keys', () => {
+		const c = config({
+			members: [{ name: ' ', factor: NaN }],
+			varietyWeeks: -1,
+			favoriteWeight: 0
+		});
+		c.quotas[1].count = NaN;
+		const r = saveSettings(deps(), c);
+		expect(r.ok).toBe(false);
+		if (r.ok) return;
+		expect(Object.keys(r.errors).sort()).toEqual(
+			[
+				'favoriteWeight',
+				'members.0.factor',
+				'members.0.name',
+				'quota.pescado-azul',
+				'total',
+				'varietyWeeks'
+			].sort()
+		);
+	});
+
+	it('saveSettings rejects an empty member list and a non-planner slot', () => {
+		expect(saveSettings(deps(), config({ members: [] }))).toMatchObject({
+			ok: false,
+			errors: { members: 'Añade al menos un miembro' }
+		});
+		const c = config({ freeSlots: [{ day: 1, meal: 'lunch' }] });
+		expect(saveSettings(deps(), c)).toMatchObject({
+			ok: false,
+			errors: { freeSlots: 'Hueco no válido' }
+		});
+	});
+
+	it('importSettings stores a valid file and rejects invalid JSON or schema', () => {
+		const d = deps();
+		const c = config({ varietyWeeks: 5 });
+		expect(importSettings(d, JSON.stringify(c))).toEqual({ ok: true });
+		expect(getConfig(d.db).varietyWeeks).toBe(5);
+		const bad = { ok: false, errors: {}, formError: 'Archivo de configuración no válido' };
+		expect(importSettings(d, '{nope')).toEqual(bad);
+		expect(importSettings(d, JSON.stringify({ members: [] }))).toEqual(bad);
+		expect(getConfig(d.db).varietyWeeks).toBe(5);
 	});
 });

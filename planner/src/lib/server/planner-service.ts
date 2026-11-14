@@ -6,6 +6,7 @@ import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
 import { buildForecast, type Forecast } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
+import { ALL_SLOTS } from '../core/types';
 import type {
 	FreezerItem,
 	HouseholdConfig,
@@ -15,7 +16,7 @@ import type {
 	WeekPlan
 } from '../core/types';
 import { transaction } from './db/db';
-import { getConfig } from './db/config-repo';
+import { getConfig, householdConfigSchema, saveConfig } from './db/config-repo';
 import {
 	addFreezerItem,
 	listFreezer,
@@ -427,4 +428,92 @@ export function setFreezerPortions(deps: PlannerDeps, id: number, portions: numb
 
 export function removeFromFreezer(deps: PlannerDeps, id: number): void {
 	removeFreezerItem(deps.db, id);
+}
+
+export interface SettingsView {
+	config: HouseholdConfig;
+	mealie: { ok: true; groupSlug: string } | { ok: false };
+}
+
+/** The stored config plus the Mealie connection status. A Mealie failure is reported, never thrown. */
+export async function loadSettings(deps: PlannerDeps): Promise<SettingsView> {
+	const config = getConfig(deps.db);
+	try {
+		const { groupSlug } = await deps.client.ping();
+		return { config, mealie: { ok: true, groupSlug } };
+	} catch (e) {
+		if (!(e instanceof MealieError)) throw e;
+		return { config, mealie: { ok: false } };
+	}
+}
+
+export type SettingsResult =
+	{ ok: true } | { ok: false; errors: Record<string, string>; formError?: string };
+
+const INTEGER_ERROR = 'Indica un número entero (0 o más)';
+const POSITIVE_ERROR = 'Indica un número mayor que 0';
+
+/** Maps a zod issue path to the form field key and its Spanish message. */
+function settingsIssue(path: PropertyKey[], quotaTags: string[]): [string, string] | null {
+	const [head, index, leaf] = path;
+	switch (head) {
+		case 'members':
+			if (leaf === 'name') return [`members.${String(index)}.name`, 'Indica el nombre'];
+			if (leaf === 'factor') return [`members.${String(index)}.factor`, POSITIVE_ERROR];
+			return ['members', 'Añade al menos un miembro'];
+		case 'quotas':
+			if (typeof index === 'number') return [`quota.${quotaTags[index]}`, INTEGER_ERROR];
+			return null; // the total is computed separately
+		case 'freeSlots':
+			return ['freeSlots', 'Hueco no válido'];
+		case 'varietyWeeks':
+			return ['varietyWeeks', INTEGER_ERROR];
+		case 'favoriteWeight':
+		case 'repeatWeight':
+			return [head, POSITIVE_ERROR];
+		case 'midweekSessionDay':
+			return ['midweekSessionDay', 'Elige un día de lunes a viernes'];
+		default:
+			return null;
+	}
+}
+
+/** Validates and stores the config. Zero-count quotas are dropped. Invalid input returns field errors. */
+export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): SettingsResult {
+	const errors: Record<string, string> = {};
+	const tags = input.quotas.map((q) => q.tag);
+	const parsed = householdConfigSchema.safeParse(input);
+	if (!parsed.success)
+		for (const issue of parsed.error.issues) {
+			const mapped = settingsIssue(issue.path, tags);
+			if (mapped) errors[mapped[0]] ??= mapped[1];
+		}
+	const total =
+		input.quotas.reduce((sum, q) => sum + (Number.isFinite(q.count) ? q.count : 0), 0) +
+		input.freeSlots.length;
+	if (total !== ALL_SLOTS.length)
+		errors.total = `El reparto debe sumar ${ALL_SLOTS.length} comidas (ahora ${total})`;
+	if (!parsed.success || errors.total) return { ok: false, errors };
+	const valid = parsed.data as HouseholdConfig;
+	saveConfig(deps.db, { ...valid, quotas: valid.quotas.filter((q) => q.count > 0) });
+	return { ok: true };
+}
+
+/** Replaces the config with an exported file's content. */
+export function importSettings(deps: PlannerDeps, jsonText: string): SettingsResult {
+	const invalid = {
+		ok: false as const,
+		errors: {},
+		formError: 'Archivo de configuración no válido'
+	};
+	let raw: unknown;
+	try {
+		raw = JSON.parse(jsonText);
+	} catch {
+		return invalid;
+	}
+	const parsed = householdConfigSchema.safeParse(raw);
+	if (!parsed.success) return invalid;
+	saveConfig(deps.db, parsed.data as HouseholdConfig);
+	return { ok: true };
 }
