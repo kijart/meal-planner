@@ -22,6 +22,9 @@ export interface PlanEntryInput {
 export interface MealieClient {
 	ping(): Promise<{ groupSlug: string }>;
 	listRecipes(): Promise<{ recipes: Recipe[]; issues: RecipeIssue[] }>;
+	listAllRecipeSlugs(): Promise<string[]>;
+	getRecipeRaw(slug: string): Promise<MealieRecipeOut>;
+	favoriteRecipeIds(): Promise<Set<string>>;
 	createPlanEntry(e: PlanEntryInput): Promise<string>;
 	deletePlanEntry(id: string): Promise<void>;
 	createShoppingList(name: string, items: { recipeId: string; scale: number }[]): Promise<string>;
@@ -138,6 +141,17 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 			cache = { at: Date.now(), value };
 			return value;
 		},
+
+		async listAllRecipeSlugs() {
+			const list = await required<{ items: { slug: string }[] }>('GET', '/api/recipes?perPage=-1');
+			return list.items.map((i) => i.slug);
+		},
+
+		getRecipeRaw(slug) {
+			return required<MealieRecipeOut>('GET', `/api/recipes/${encodeURIComponent(slug)}`);
+		},
+
+		favoriteRecipeIds: favoriteIds,
 
 		async createPlanEntry(e) {
 			const created = await required<{ id: number | string }>('POST', '/api/households/mealplans', {

@@ -108,6 +108,15 @@ function fakeClient(opts: FakeOptions = {}) {
 				issues: [{ slug: 'rota', name: 'Receta rota', problems: ['Falta fridge_days'] }]
 			};
 		},
+		async listAllRecipeSlugs() {
+			return [];
+		},
+		async getRecipeRaw() {
+			throw new Error('not used');
+		},
+		async favoriteRecipeIds() {
+			return new Set<string>();
+		},
 		async createPlanEntry(e) {
 			await Promise.resolve();
 			creates++;

@@ -20,6 +20,7 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test": "vitest run",
+		"recipes:export": "tsx --env-file-if-exists=../.env scripts/export-recipes.ts",
 		"test:e2e": "playwright test"
 	},
 	"devDependencies": {

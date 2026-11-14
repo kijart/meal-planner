@@ -197,4 +197,27 @@ describe('MealieClient', () => {
 		await client.deleteShoppingList('L1');
 		expect(calls.at(-1)).toEqual(['DELETE', '/api/households/shopping/lists/L1', undefined]);
 	});
+
+	it('listAllRecipeSlugs returns every slug without filtering', async () => {
+		const fetch = router(listRoutes);
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		expect(await client.listAllRecipeSlugs()).toEqual(['a', 'b', 'c', 'd']);
+		expect(String(fetch.mock.calls[0][0])).toBe('http://m/api/recipes?perPage=-1');
+	});
+
+	it('getRecipeRaw fetches one recipe by encoded slug and surfaces errors', async () => {
+		const fetch = router({
+			'GET /api/recipes/a': () => json(full('a')),
+			'GET /api/recipes/gone': () => json({}, 404)
+		});
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		expect((await client.getRecipeRaw('a')).slug).toBe('a');
+		await expect(client.getRecipeRaw('gone')).rejects.toMatchObject({ status: 404 });
+	});
+
+	it('favoriteRecipeIds returns the favourite recipe ids', async () => {
+		const fetch = router(listRoutes);
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		expect([...(await client.favoriteRecipeIds())]).toEqual(['id-a']);
+	});
 });

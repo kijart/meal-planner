@@ -25,6 +25,9 @@ export interface MealieRecipeOut extends MealieRecipeSummary {
 	recipeYieldQuantity?: number | null;
 	extras?: Record<string, unknown> | null;
 	recipeIngredient?: MealieIngredient[] | null;
+	description?: string | null;
+	orgURL?: string | null;
+	recipeInstructions?: { text?: string | null }[] | null;
 }
 
 const PROTEIN_TAGS: readonly ProteinTag[] = [
@@ -46,13 +49,13 @@ export function isEligible(r: Pick<MealieRecipeSummary, 'recipeCategory' | 'tags
 	);
 }
 
-function parseNonNegInt(v: unknown): number | null {
+export function parseNonNegInt(v: unknown): number | null {
 	if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : null;
 	if (typeof v === 'string' && /^\s*\d+\s*$/.test(v)) return parseInt(v, 10);
 	return null;
 }
 
-function parseBool(v: unknown): boolean | null {
+export function parseBool(v: unknown): boolean | null {
 	if (typeof v === 'boolean') return v;
 	if (typeof v === 'string') {
 		const s = v.trim().toLowerCase();
@@ -71,6 +74,16 @@ function mapIngredient(i: MealieIngredient): Ingredient {
 	};
 }
 
+export function recipeServingsOf(
+	raw: Pick<MealieRecipeOut, 'recipeServings' | 'recipeYieldQuantity'>
+): number | null {
+	return (
+		[raw.recipeServings, raw.recipeYieldQuantity].find(
+			(n): n is number => typeof n === 'number' && n > 0
+		) ?? null
+	);
+}
+
 export function mapRecipe(
 	raw: MealieRecipeOut,
 	favoriteIds: Set<string>
@@ -80,10 +93,7 @@ export function mapRecipe(
 	const extras = raw.extras ?? {};
 	const fridgeDays = parseNonNegInt(extras.fridge_days);
 	const freezable = parseBool(extras.freezable);
-	const servings =
-		[raw.recipeServings, raw.recipeYieldQuantity].find(
-			(n): n is number => typeof n === 'number' && n > 0
-		) ?? null;
+	const servings = recipeServingsOf(raw);
 	const slugs = new Set(raw.tags.map((t) => t.slug));
 	const tags = PROTEIN_TAGS.filter((t) => slugs.has(t));
 
