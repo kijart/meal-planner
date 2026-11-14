@@ -275,6 +275,35 @@ describe('confirmWeek', () => {
 		expect(freezerSnapshot(db)).toEqual(before);
 	});
 
+	it('re-confirm mid-week does not consume a past freezer slot twice', async () => {
+		const { db, frozenId } = setup();
+		db.prepare('UPDATE freezer_items SET portions = 7 WHERE id = ?').run(frozenId);
+		const plan = weekPlan(frozenId);
+		plan.slots = plan.slots.map((s) =>
+			s.kind === 'recipe' && s.freezerItemId === frozenId ? { ...s, freezerItemId: null } : s
+		);
+		plan.slots[0] = { ...plan.slots[0], freezerItemId: frozenId } as PlannedSlot; // day 0 lunch
+		saveDraft(db, { weekStart: WEEK, plan, cookDouble: ['r2'] });
+		const portionsOf = (today: string) =>
+			listFreezer(db, today, FACTOR).find((i) => i.id === frozenId)?.portions;
+
+		await confirmWeek({ db, client: fakeClient().client, today: TODAY }, WEEK);
+		expect(portionsOf('2026-11-17')).toBe(3.9); // day 0 has passed: consumed once
+
+		await confirmWeek({ db, client: fakeClient().client, today: '2026-11-18' }, WEEK);
+		expect(portionsOf('2026-11-18')).toBe(3.9);
+	});
+
+	it('re-confirm does not re-create reserved items for freeze slots that have passed', async () => {
+		const { db } = setup();
+		await confirmWeek({ db, client: fakeClient().client, today: TODAY }, WEEK);
+		listFreezer(db, '2026-11-20', FACTOR); // r5 was frozen for day 4 (2026-11-19): consumed
+		expect(listFreezer(db, TODAY, FACTOR).some((i) => i.recipeId === 'r5')).toBe(false);
+
+		await confirmWeek({ db, client: fakeClient().client, today: '2026-11-20' }, WEEK);
+		expect(listFreezer(db, TODAY, FACTOR).some((i) => i.recipeId === 'r5')).toBe(false);
+	});
+
 	it('re-confirm keeps an extra item another week reserved, with no duplicate', async () => {
 		const { db } = setup();
 		const deps = { db, client: fakeClient().client, today: TODAY };

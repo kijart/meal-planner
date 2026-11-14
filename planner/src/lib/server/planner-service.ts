@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { addDays, addMonths } from '../core/dates';
+import { addDays, addMonths, slotDate } from '../core/dates';
 import { householdFactor } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
@@ -78,12 +78,15 @@ function applyFreezer(
 	week: StoredWeek,
 	sessions: WeekSessions,
 	recipesById: Map<string, Recipe>,
-	config: HouseholdConfig
+	config: HouseholdConfig,
+	today: string
 ): void {
 	const { weekStart } = week;
+	// Slots before today were already consumed (or are consumed by the next listing): don't reserve them again.
+	const isPast = (slot: Slot) => slotDate(weekStart, slot) < today;
 	const keptExtras = releaseWeek(db, weekStart);
 	for (const p of week.plan.slots) {
-		if (p.kind === 'recipe' && p.freezerItemId !== null) {
+		if (p.kind === 'recipe' && p.freezerItemId !== null && !isPast(p.slot)) {
 			reserveItem(db, p.freezerItemId, { weekStart, slot: p.slot });
 		}
 	}
@@ -100,6 +103,7 @@ function applyFreezer(
 				bestBefore: addMonths(frozenOn, recipe.freezerMonths ?? 3)
 			};
 			for (const slot of item.freezeSlots) {
+				if (isPast(slot)) continue; // eaten already: a reserved item would only be consumed again
 				addFreezerItem(
 					db,
 					{ ...base, portions: factor, reservedFor: { weekStart, slot } },
@@ -138,7 +142,7 @@ async function doConfirm(deps: PlannerDeps, weekStart: string): Promise<StoredWe
 	const confirmedAt = new Date().toISOString();
 	try {
 		transaction(db, () => {
-			applyFreezer(db, week, sessions, recipesById, config);
+			applyFreezer(db, week, sessions, recipesById, config, deps.today);
 			markConfirmed(db, weekStart, refs, confirmedAt);
 		});
 	} catch (e) {
