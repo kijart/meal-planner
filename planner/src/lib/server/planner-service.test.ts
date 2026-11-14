@@ -614,6 +614,23 @@ describe('freezer', () => {
 		});
 	});
 
+	it('addToFreezer uses a non-default freezerMonths of the recipe', async () => {
+		const db = openDb(':memory:');
+		const recipes = [recipe('r2m', { freezerMonths: 2 }), recipe('r4m', { freezerMonths: 4 })];
+		await addToFreezer(deps(db, { recipes }), {
+			recipeId: 'r2m',
+			portions: 1,
+			frozenOn: '2026-10-31'
+		});
+		await addToFreezer(deps(db, { recipes }), {
+			recipeId: 'r4m',
+			portions: 1,
+			frozenOn: '2026-10-31'
+		});
+		const byId = Object.fromEntries(listFreezer(db, TODAY).map((i) => [i.recipeId, i.bestBefore]));
+		expect(byId).toEqual({ r2m: '2026-12-31', r4m: '2027-02-28' });
+	});
+
 	it('addToFreezer defaults to 3 months when the recipe has none', async () => {
 		const db = openDb(':memory:');
 		await addToFreezer(deps(db), { recipeId: 'r5', portions: 1, frozenOn: '2026-01-31' });

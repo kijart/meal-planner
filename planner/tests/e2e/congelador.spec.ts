@@ -41,17 +41,17 @@ test.beforeEach(async ({ request }) => {
 	await seedFreezer(request);
 });
 
-test('adds a Mealie recipe with best-before = frozenOn + freezer months', async ({ page }) => {
+test('adds a Mealie recipe with best-before = frozenOn + freezer months (4)', async ({ page }) => {
 	await page.goto('/congelador', { waitUntil: 'networkidle' });
-	await page.getByLabel('Plato').selectOption({ label: 'Lentejas estofadas' });
+	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
 	await page.getByLabel('Raciones').fill('3.1');
 	await page.getByLabel(/^Congelado el/).fill('2026-01-31');
 	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
-	const row = page.getByRole('row', { name: /Lentejas estofadas/ });
+	const row = page.getByRole('row', { name: /Alubias blancas con verduras/ });
 	await expect(row).toBeVisible();
 	await expect(row.getByRole('spinbutton')).toHaveValue('3.1');
 	await expect(row).toContainText('31/01/2026');
-	await expect(row).toContainText(dmy(addMonths('2026-01-31', 3)));
+	await expect(row).toContainText(dmy(addMonths('2026-01-31', 4)));
 	await expect(row).toContainText('—');
 });
 
@@ -66,7 +66,7 @@ test('editing portions to 0 removes the item', async ({ page, request }) => {
 
 test('negative portions show an inline error linked to the field', async ({ page }) => {
 	await page.goto('/congelador', { waitUntil: 'networkidle' });
-	await page.getByLabel('Plato').selectOption({ label: 'Lentejas estofadas' });
+	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
 	await page.getByLabel('Raciones').fill('-2');
 	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
 	const input = page.getByLabel('Raciones');
