@@ -3,11 +3,11 @@
 	import { page } from '$app/state';
 
 	const links = [
-		{ href: '/semana', label: 'Semana' },
-		{ href: '/sesiones', label: 'Sesiones' },
-		{ href: '/congelador', label: 'Congelador' },
-		{ href: '/ajustes', label: 'Ajustes' },
-		{ href: '/ayuda', label: 'Ayuda' }
+		{ href: '/week', label: 'Semana' },
+		{ href: '/sessions', label: 'Sesiones' },
+		{ href: '/freezer', label: 'Congelador' },
+		{ href: '/settings', label: 'Ajustes' },
+		{ href: '/help', label: 'Ayuda' }
 	] as const;
 </script>
 

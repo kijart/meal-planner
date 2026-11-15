@@ -11,7 +11,7 @@
 
 	let { data, form }: PageProps = $props();
 
-	const semanaHref = $derived(`${resolve('/semana')}?semana=${data.weekStart}`);
+	const weekHref = $derived(`${resolve('/week')}?week=${data.weekStart}`);
 
 	const blocks = $derived.by(() => {
 		const list: { key: string; session: Session; forecast: Forecast }[] = [];
@@ -39,7 +39,7 @@
 
 <h1>Sesiones de cocina</h1>
 <p class="week">{weekHeading(data.weekStart)}</p>
-<WeekNav path="/sesiones" weekStart={data.weekStart} />
+<WeekNav path="/sessions" weekStart={data.weekStart} />
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -51,14 +51,14 @@
 	<p class="notice">
 		Borrador sin confirmar: confirma la semana en
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
-		<a href={semanaHref}>Semana</a>
+		<a href={weekHref}>Semana</a>
 	</p>
 {/if}
 
 {#if !data.hasWeek}
 	<p>{data.noWeek}</p>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
-	<p><a href={semanaHref}>Ir a Semana</a></p>
+	<p><a href={weekHref}>Ir a Semana</a></p>
 {/if}
 
 {#each blocks as { key, session, forecast } (key)}
@@ -80,7 +80,7 @@
 						<p>Para el bebé: {recipe.toddlerNotes}</p>
 					{/if}
 					{#if recipe?.freezable}
-						<form method="POST" action="?/cookDouble&semana={data.weekStart}" use:enhance>
+						<form method="POST" action="?/cookDouble&week={data.weekStart}" use:enhance>
 							<input type="hidden" name="recipeId" value={item.recipeId} />
 							<button aria-pressed={doubled}
 								>{doubled ? 'Se cocinará doble' : 'Cocinar doble para congelar'}<span

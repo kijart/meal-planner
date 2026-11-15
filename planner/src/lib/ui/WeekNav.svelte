@@ -3,12 +3,12 @@
 	import { addDays } from '#lib/core/dates.ts';
 
 	interface Props {
-		path: '/semana' | '/sesiones';
+		path: '/week' | '/sessions';
 		weekStart: string;
 	}
 	let { path, weekStart }: Props = $props();
 
-	const href = (week: string) => `${resolve(path)}?semana=${week}`;
+	const href = (week: string) => `${resolve(path)}?week=${week}`;
 </script>
 
 <nav aria-label="Cambiar de semana">

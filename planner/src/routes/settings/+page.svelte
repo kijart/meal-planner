@@ -327,7 +327,7 @@
 
 <section aria-labelledby="export-heading">
 	<h2 id="export-heading">Exportar configuración</h2>
-	<p><a href={resolve('/ajustes/export')} download="config.json">Descargar config.json</a></p>
+	<p><a href={resolve('/settings/export')} download="config.json">Descargar config.json</a></p>
 </section>
 
 <section aria-labelledby="import-heading">

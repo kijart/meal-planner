@@ -19,7 +19,7 @@ const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 function context(url: URL) {
 	const deps = plannerDeps();
-	return { deps, weekStart: selectedWeekStart(url.searchParams.get('semana'), deps.today) };
+	return { deps, weekStart: selectedWeekStart(url.searchParams.get('week'), deps.today) };
 }
 
 async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) {

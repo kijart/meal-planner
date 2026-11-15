@@ -20,7 +20,7 @@ const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
 
 async function seedWeek(request: APIRequestContext, weeks = true) {
 	// The app opens (and migrates) its database lazily: touch a page first.
-	await request.get('/sesiones');
+	await request.get('/sessions');
 	const weekStart = CURRENT_WEEK;
 	const recipe = (day: number, meal: string, recipeId: string) => ({
 		slot: { day, meal },
@@ -48,7 +48,7 @@ async function seedWeek(request: APIRequestContext, weeks = true) {
 
 test('the Sunday section lists dishes and ingredients', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const sunday = page.getByRole('region', { name: /^Domingo \d\d\/\d\d$/ });
 	await expect(sunday.getByRole('heading', { name: 'Qué cocinar' })).toBeVisible();
 	await expect(sunday.locator('.name')).toHaveText([
@@ -63,7 +63,7 @@ test('the Sunday section lists dishes and ingredients', async ({ page, request }
 
 test('an ingredient checkbox can be ticked', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const box = page.getByRole('checkbox').first();
 	await box.check();
 	await expect(box).toBeChecked();
@@ -71,7 +71,7 @@ test('an ingredient checkbox can be ticked', async ({ page, request }) => {
 
 test('toggling "Cocinar doble" changes the portions', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const li = page.locator(`[data-recipe="${LENTEJAS}"]`);
 	await expect(page.locator(`[data-recipe="${HUMMUS}"]`).getByRole('button')).toHaveCount(0);
 	const before = await li.locator('.portions').textContent();
@@ -91,11 +91,11 @@ test('toggling "Cocinar doble" on a confirmed week shows the unconfirmed notice'
 	request
 }) => {
 	await seedWeek(request);
-	await page.goto('/semana', { waitUntil: 'networkidle' });
+	await page.goto('/week', { waitUntil: 'networkidle' });
 	await page.getByRole('button', { name: 'Confirmar semana' }).click();
 	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
 
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const notice = page.getByText('Borrador sin confirmar: confirma la semana en Semana');
 	await expect(notice).toHaveCount(0);
 	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
@@ -104,13 +104,13 @@ test('toggling "Cocinar doble" on a confirmed week shows the unconfirmed notice'
 	await expect(notice).toBeVisible();
 	await expect(notice.getByRole('link', { name: 'Semana' })).toHaveAttribute(
 		'href',
-		`/semana?semana=${CURRENT_WEEK}`
+		`/week?week=${CURRENT_WEEK}`
 	);
 });
 
 test('unparsed ingredients appear under "Revisar a mano"', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const heading = page.getByRole('heading', { name: 'Revisar a mano' });
 	await expect(heading).toHaveCount(1);
 	// Listed twice on purpose: identical lines must not break the page (duplicate keys).
@@ -120,30 +120,30 @@ test('unparsed ingredients appear under "Revisar a mano"', async ({ page, reques
 	]);
 });
 
-test('without a week the empty state links to /semana', async ({ page, request }) => {
+test('without a week the empty state links to /week', async ({ page, request }) => {
 	await seedWeek(request, false);
-	await page.goto('/sesiones');
+	await page.goto('/sessions');
 	await expect(page.getByText('Aún no hay plan para esta semana')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Ir a Semana' })).toHaveAttribute(
 		'href',
-		`/semana?semana=${CURRENT_WEEK}`
+		`/week?week=${CURRENT_WEEK}`
 	);
 });
 
 test('previous and next week links change the week shown', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const week = page.locator('p.week');
 	await expect(week).toHaveText(weekHeading(CURRENT_WEEK));
 	await page.getByRole('link', { name: 'Semana siguiente' }).click();
 	const next = addDays(CURRENT_WEEK, 7);
 	await expect(week).toHaveText(weekHeading(next));
-	await expect(page).toHaveURL(new RegExp(`semana=${next}$`));
+	await expect(page).toHaveURL(new RegExp(`week=${next}$`));
 	await expect(page.locator('section')).toHaveCount(0);
 	await expect(page.getByText(/^Aún no hay plan para la semana del/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Ir a Semana' })).toHaveAttribute(
 		'href',
-		`/semana?semana=${next}`
+		`/week?week=${next}`
 	);
 	await page.getByRole('link', { name: 'Semana anterior' }).click();
 	await expect(week).toHaveText(weekHeading(CURRENT_WEEK));
@@ -153,7 +153,7 @@ test('previous and next week links change the week shown', async ({ page, reques
 test('an unauthorized Mealie shows the banner with status 200', async ({ page, request }) => {
 	await seedWeek(request);
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
-	const res = await page.goto('/sesiones');
+	const res = await page.goto('/sessions');
 	expect(res?.status()).toBe(200);
 	await expect(page.getByRole('alert')).toContainText('No se puede conectar con Mealie');
 	await expect(page.locator('section')).toHaveCount(0);
@@ -161,7 +161,7 @@ test('an unauthorized Mealie shows the banner with status 200', async ({ page, r
 
 test('has no axe violations with a week', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sesiones', { waitUntil: 'networkidle' });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const results = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 		.analyze();

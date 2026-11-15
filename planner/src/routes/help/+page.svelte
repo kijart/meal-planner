@@ -14,8 +14,8 @@
 	lista de la compra viven en Mealie.
 </p>
 
-<section aria-labelledby="ayuda-inicio">
-	<h2 id="ayuda-inicio">Una vez al principio: <a href={resolve('/ajustes')}>Ajustes</a></h2>
+<section aria-labelledby="help-start">
+	<h2 id="help-start">Una vez al principio: <a href={resolve('/settings')}>Ajustes</a></h2>
 	<ul>
 		<li>
 			<strong>Familia:</strong> cada miembro con su factor de ración. Cuando los niños coman más, sube
@@ -32,8 +32,8 @@
 	</ul>
 </section>
 
-<section aria-labelledby="ayuda-planificar">
-	<h2 id="ayuda-planificar">El fin de semana: <a href={resolve('/semana')}>Semana</a></h2>
+<section aria-labelledby="help-plan">
+	<h2 id="help-plan">El fin de semana: <a href={resolve('/week')}>Semana</a></h2>
 	<ol>
 		<li>Ve a «Semana siguiente» y pulsa <strong>Generar semana</strong>.</li>
 		<li>
@@ -51,8 +51,8 @@
 	</ol>
 </section>
 
-<section aria-labelledby="ayuda-cocinar">
-	<h2 id="ayuda-cocinar">Antes de cocinar: <a href={resolve('/sesiones')}>Sesiones</a></h2>
+<section aria-labelledby="help-cook">
+	<h2 id="help-cook">Antes de cocinar: <a href={resolve('/sessions')}>Sesiones</a></h2>
 	<ul>
 		<li>
 			Qué cocinar en cada sesión, cuántas raciones, qué va al congelador y las notas para el bebé.
@@ -65,12 +65,12 @@
 	</ul>
 </section>
 
-<section aria-labelledby="ayuda-dia">
-	<h2 id="ayuda-dia">Día a día</h2>
+<section aria-labelledby="help-daily">
+	<h2 id="help-daily">Día a día</h2>
 	<ul>
 		<li>
-			<a href={resolve('/congelador')}>Congelador</a>: lo que hay congelado. El planificador lo
-			propone en semanas siguientes y descuenta las raciones cuando pasa el día en que se comen.
+			<a href={resolve('/freezer')}>Congelador</a>: lo que hay congelado. El planificador lo propone
+			en semanas siguientes y descuenta las raciones cuando pasa el día en que se comen.
 		</li>
 		<li>
 			Para cocinar, abre la receta en Mealie. Su calendario se puede suscribir desde el móvil.

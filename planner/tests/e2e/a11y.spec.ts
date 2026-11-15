@@ -2,11 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const pages = [
-	{ path: '/semana', link: 'Semana' },
-	{ path: '/sesiones', link: 'Sesiones' },
-	{ path: '/congelador', link: 'Congelador' },
-	{ path: '/ajustes', link: 'Ajustes' },
-	{ path: '/ayuda', link: 'Ayuda' }
+	{ path: '/week', link: 'Semana' },
+	{ path: '/sessions', link: 'Sesiones' },
+	{ path: '/freezer', link: 'Congelador' },
+	{ path: '/settings', link: 'Ajustes' },
+	{ path: '/help', link: 'Ayuda' }
 ];
 
 for (const { path, link } of pages) {
@@ -23,19 +23,19 @@ for (const { path, link } of pages) {
 	});
 }
 
-test('GET / redirects to /semana', async ({ page }) => {
+test('GET / redirects to /week', async ({ page }) => {
 	await page.goto('/');
-	await expect(page).toHaveURL(/\/semana$/);
+	await expect(page).toHaveURL(/\/week$/);
 });
 
 test('first Tab focuses the skip link', async ({ page }) => {
-	await page.goto('/semana');
+	await page.goto('/week');
 	await page.keyboard.press('Tab');
 	await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
 });
 
 test('help page explains the weekly flow and links to each page', async ({ page }) => {
-	await page.goto('/ayuda');
+	await page.goto('/help');
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'Cómo usar el planificador' })
 	).toBeVisible();

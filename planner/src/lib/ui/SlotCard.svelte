@@ -46,13 +46,13 @@
 			{/if}
 		</p>
 		<div class="buttons">
-			<form method="POST" action="?/swap&semana={weekStart}" use:enhance>
+			<form method="POST" action="?/swap&week={weekStart}" use:enhance>
 				<input type="hidden" name="slot" value={key} />
 				<button disabled={planned.pinned}
 					>Cambiar<span class="visually-hidden"> {where}</span></button
 				>
 			</form>
-			<form method="POST" action="?/pin&semana={weekStart}" use:enhance>
+			<form method="POST" action="?/pin&week={weekStart}" use:enhance>
 				<input type="hidden" name="slot" value={key} />
 				<button aria-pressed={planned.pinned}
 					>{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden">

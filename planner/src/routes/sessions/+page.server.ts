@@ -8,7 +8,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 function context(url: URL) {
 	const deps = plannerDeps();
-	return { deps, weekStart: selectedWeekStart(url.searchParams.get('semana'), deps.today) };
+	return { deps, weekStart: selectedWeekStart(url.searchParams.get('week'), deps.today) };
 }
 
 export const load: PageServerLoad = async ({ url }) => {

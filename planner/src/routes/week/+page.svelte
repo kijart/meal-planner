@@ -12,7 +12,7 @@
 	let { data, form }: PageProps = $props();
 
 	// Every action carries the week shown, so it never acts on another week.
-	const action = (name: string) => `?/${name}&semana=${data.weekStart}`;
+	const action = (name: string) => `?/${name}&week=${data.weekStart}`;
 
 	const days = $derived.by(() => {
 		const planned = data.plan?.slots ?? [];
@@ -62,7 +62,7 @@
 </svelte:head>
 
 <h1 tabindex="-1" bind:this={heading}>{weekHeading(data.weekStart)}</h1>
-<WeekNav path="/semana" weekStart={data.weekStart} />
+<WeekNav path="/week" weekStart={data.weekStart} />
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />

@@ -44,7 +44,7 @@ async function seedPlan(
 	{ missing = '', recipeIds = [LENTEJAS], confirmed = false } = {}
 ) {
 	// The app opens (and migrates) its database lazily: touch a page first.
-	await request.get('/semana');
+	await request.get('/week');
 	const keys = ['0-lunch', '0-dinner', '1-dinner', '2-dinner', '3-dinner', '4-dinner', '5-dinner'];
 	const slots: unknown[] = keys.flatMap((k, i) => {
 		if (k === missing) return [];
@@ -85,7 +85,7 @@ async function submit(page: Page, button: Locator) {
 
 async function open(page: Page) {
 	// networkidle: the page is hydrated, so forms submit through use:enhance.
-	await page.goto('/semana', { waitUntil: 'networkidle' });
+	await page.goto('/week', { waitUntil: 'networkidle' });
 }
 
 async function freshWeek(page: Page) {
@@ -169,7 +169,7 @@ test('double-clicking confirm pushes one set of entries', async ({ page, request
 
 test('an unauthorized Mealie shows the error banner, not a 500', async ({ page, request }) => {
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
-	const res = await page.goto('/semana');
+	const res = await page.goto('/week');
 	expect(res?.status()).toBe(200);
 	await expect(page.getByRole('alert')).toContainText(
 		'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.'
@@ -199,7 +199,7 @@ test('"Cambiar" with no alternative says so politely', async ({ page, request })
 	// The week before used every legumbre recipe, so the variety rule leaves none for Monday.
 	await seedPlan(request, addDays(week, -7), { recipeIds: ALL_LEGUMBRES, confirmed: true });
 	await seedPlan(request, week);
-	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
+	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
 	const name = await recipeName(page, MONDAY_DINNER).textContent();
 	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Cambiar/ }));
 	await expect(page.getByRole('status')).toHaveText(
@@ -249,7 +249,7 @@ test('previous and next week links change the heading', async ({ page }) => {
 	await expect(h1).toHaveText(weekHeading(CURRENT_WEEK));
 	await page.getByRole('link', { name: 'Semana siguiente' }).click();
 	await expect(h1).toHaveText(weekHeading(addDays(CURRENT_WEEK, 7)));
-	await expect(page).toHaveURL(new RegExp(`semana=${addDays(CURRENT_WEEK, 7)}$`));
+	await expect(page).toHaveURL(new RegExp(`week=${addDays(CURRENT_WEEK, 7)}$`));
 	await page.getByRole('link', { name: 'Semana anterior' }).click();
 	await page.getByRole('link', { name: 'Semana anterior' }).click();
 	await expect(h1).toHaveText(weekHeading(addDays(CURRENT_WEEK, -7)));
@@ -257,20 +257,20 @@ test('previous and next week links change the heading', async ({ page }) => {
 
 test('an invalid week param falls back to the current week', async ({ page }) => {
 	for (const bad of [addDays(CURRENT_WEEK, 1), '2026-02-30', 'hoy']) {
-		await page.goto(`/semana?semana=${bad}`);
+		await page.goto(`/week?week=${bad}`);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(weekHeading(CURRENT_WEEK));
 	}
 });
 
 test('actions on a non-default week act on that week', async ({ page, request }) => {
 	const week = addDays(CURRENT_WEEK, 28);
-	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
+	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
 	await expect(page.getByText(/^Aún no hay plan para la semana del/)).toBeVisible();
 	await submit(page, page.getByRole('button', { name: 'Generar semana' }));
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(weekHeading(week));
-	await expect(page).toHaveURL(new RegExp(`semana=${week}$`));
+	await expect(page).toHaveURL(new RegExp(`week=${week}$`));
 
 	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Fijar/ }));
 	await page.reload({ waitUntil: 'networkidle' });
@@ -282,7 +282,7 @@ test('actions on a non-default week act on that week', async ({ page, request })
 	expect(dates).toHaveLength(9);
 	for (const d of dates) expect(d >= week && d <= addDays(week, 6)).toBe(true);
 
-	await page.goto(`/semana?semana=${addDays(week, 7)}`);
+	await page.goto(`/week?week=${addDays(week, 7)}`);
 	await expect(page.locator('[data-slot]')).toHaveCount(0);
 });
 
@@ -292,7 +292,7 @@ test('a slot missing from the plan shows "Sin plato" without buttons', async ({
 }) => {
 	const week = addDays(CURRENT_WEEK, 56);
 	await seedPlan(request, week, { missing: MONDAY_DINNER });
-	await page.goto(`/semana?semana=${week}`, { waitUntil: 'networkidle' });
+	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText('Sin plato');
 	await expect(card(page, MONDAY_DINNER).getByRole('heading', { name: 'Cena' })).toBeVisible();

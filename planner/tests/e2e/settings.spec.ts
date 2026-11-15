@@ -9,18 +9,18 @@ test.beforeEach(async ({ request }) => {
 	await request.post(`${MOCK}/__reset`);
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'ok' } });
 	// The app opens (and migrates) its database lazily: touch a page first.
-	await request.get('/ajustes');
+	await request.get('/settings');
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	db.prepare('DELETE FROM config').run();
 	db.close();
 });
 
-const open = (page: Page) => page.goto('/ajustes', { waitUntil: 'networkidle' });
+const open = (page: Page) => page.goto('/settings', { waitUntil: 'networkidle' });
 const save = (page: Page) => page.getByRole('button', { name: 'Guardar configuración' }).click();
 const member = (page: Page, n: number) =>
 	page.getByRole('group', { name: `Miembro ${n}`, exact: true });
 const exported = async (request: APIRequestContext) =>
-	(await request.get('/ajustes/export')).text();
+	(await request.get('/settings/export')).text();
 
 test('changing a portion factor updates the total and persists', async ({ page }) => {
 	await open(page);
@@ -96,7 +96,7 @@ test('an invalid field shows an inline error linked to the input', async ({ page
 
 test('export then import round-trips identically', async ({ page, request }) => {
 	const original = await exported(request);
-	const res = await request.get('/ajustes/export');
+	const res = await request.get('/settings/export');
 	expect(res.headers()['content-type']).toContain('application/json');
 	expect(res.headers()['content-disposition']).toBe('attachment; filename="config.json"');
 	await open(page);
