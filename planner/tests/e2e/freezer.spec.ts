@@ -131,3 +131,60 @@ test('has no axe violations', async ({ page, request }) => {
 		.analyze();
 	expect(results.violations).toEqual([]);
 });
+
+test.describe('on a phone', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('items are cards without horizontal scroll and keep the remove flow', async ({
+		page,
+		request
+	}) => {
+		await seedFreezer(request, [
+			{
+				name: 'Crema de calabacín con queso y nueces',
+				portions: 2,
+				bestBefore: addMonths(TODAY, 3)
+			},
+			{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) }
+		]);
+		await page.goto('/freezer', { waitUntil: 'networkidle' });
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			390
+		);
+		const cards = page.locator('[data-item].card');
+		await expect(cards).toHaveCount(2);
+		const card = cards.filter({ hasText: 'Crema de calabacín' });
+		await expect(card).toContainText('Crema de calabacín con queso y nueces');
+		await expect(card.getByRole('spinbutton')).toHaveValue('2');
+		await card.getByRole('button', { name: /^Quitar/ }).click();
+		await expect(card.getByRole('button', { name: /^Confirmar/ })).toBeFocused();
+		await card.getByRole('button', { name: /^Cancelar/ }).click();
+		await expect(card.getByRole('button', { name: /^Quitar/ })).toBeFocused();
+		await card.getByRole('button', { name: /^Quitar/ }).click();
+		await card.getByRole('button', { name: /^Confirmar/ }).click();
+		await expect(cards).toHaveCount(1);
+	});
+
+	test('has no axe violations', async ({ page, request }) => {
+		await seedFreezer(request, [{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) }]);
+		await page.goto('/freezer', { waitUntil: 'networkidle' });
+		const results = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(results.violations).toEqual([]);
+	});
+});
+
+test('the add button shows a spinner while saving', async ({ page }) => {
+	await page.route('**/freezer?/add*', (r) => setTimeout(() => r.continue(), 800));
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
+	await page.getByLabel('Raciones').fill('3');
+	const button = page.getByRole('button', { name: /^Añad/ });
+	await button.click();
+	await expect(button).toBeDisabled();
+	await expect(button).toContainText('Añadiendo…');
+	await expect(button.locator('.spinner')).toBeVisible();
+	await expect(button).toBeEnabled();
+	await expect(button.locator('.spinner')).toHaveCount(0);
+});

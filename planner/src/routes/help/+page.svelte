@@ -14,7 +14,24 @@
 	lista de la compra viven en Mealie.
 </p>
 
-<section aria-labelledby="help-start">
+<section class="card" aria-labelledby="help-nav">
+	<h2 id="help-nav">Moverse por la aplicación</h2>
+	<ul>
+		<li>
+			En el móvil, las pestañas están abajo: Semana, Sesiones, Congelador y Ajustes. En el ordenador
+			forman la barra de arriba.
+		</li>
+		<li>
+			El botón <strong>?</strong> abre esta ayuda desde cualquier página.
+		</li>
+		<li>
+			Los botones indican cuándo están trabajando: se desactivan y muestran un círculo girando hasta
+			que termina la acción.
+		</li>
+	</ul>
+</section>
+
+<section class="card" aria-labelledby="help-start">
 	<h2 id="help-start">Una vez al principio: <a href={resolve('/settings')}>Ajustes</a></h2>
 	<ul>
 		<li>
@@ -32,30 +49,36 @@
 	</ul>
 </section>
 
-<section aria-labelledby="help-plan">
+<section class="card" aria-labelledby="help-plan">
 	<h2 id="help-plan">El fin de semana: <a href={resolve('/week')}>Semana</a></h2>
 	<ol>
 		<li>Ve a «Semana siguiente» y pulsa <strong>Generar semana</strong>.</li>
 		<li>
-			Pulsa el nombre de un plato para ver su ficha: cuándo se cocina, cuánto aguanta, la nota para
-			el bebé y el enlace a la receta en Mealie.
+			Pulsa el nombre de un plato para ver su ficha: la foto, cuándo se cocina, cuánto aguanta, la
+			nota para el bebé, los botones <strong>Cambiar</strong> y <strong>Fijar</strong> y el enlace
+			<strong>Abrir en Mealie</strong>.
 		</li>
 		<li>
-			Si un plato no convence, pulsa <strong>Cambiar</strong>. Para conservar uno al volver a
-			generar, pulsa <strong>Fijar</strong>.
+			Si un plato no convence, pulsa el icono <strong>↻ Cambiar</strong>. Para conservar uno al
+			volver a generar, pulsa el icono <strong>📌 Fijar</strong>.
+		</li>
+		<li>
+			En el ordenador, el panel de resumen del lateral muestra el reparto de la semana por tipo de
+			plato y las sesiones de cocina.
 		</li>
 		<li>
 			Si avisa de que faltan recetas de un tipo, añade recetas en Mealie o ajusta el reparto en
 			Ajustes.
 		</li>
 		<li>
-			Pulsa <strong>Confirmar semana</strong>: el plan pasa al calendario de Mealie y se crean las
-			listas de la compra de cada sesión.
+			Pulsa <strong>Confirmar semana</strong>, fijo en la parte inferior en el móvil y en el panel
+			lateral en el ordenador: el plan pasa al calendario de Mealie y se crean las listas de la
+			compra de cada sesión.
 		</li>
 	</ol>
 </section>
 
-<section aria-labelledby="help-cook">
+<section class="card" aria-labelledby="help-cook">
 	<h2 id="help-cook">Antes de cocinar: <a href={resolve('/sessions')}>Sesiones</a></h2>
 	<ul>
 		<li>
@@ -69,7 +92,7 @@
 	</ul>
 </section>
 
-<section aria-labelledby="help-daily">
+<section class="card" aria-labelledby="help-daily">
 	<h2 id="help-daily">Día a día</h2>
 	<ul>
 		<li>
@@ -89,7 +112,11 @@
 
 <style>
 	section {
-		margin-block: 1.5rem;
+		margin-block: var(--space);
+	}
+
+	h2 {
+		margin-top: 0;
 	}
 
 	li + li {

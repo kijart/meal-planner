@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
+	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { dateText, expiresSoon, portionsText, reservedText } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
@@ -12,6 +14,8 @@
 	const generalError = $derived(
 		!data.mealieError && form && 'error' in form ? (form.error as string) : null
 	);
+
+	const adding = createPending();
 
 	let confirmingId = $state<number | null>(null);
 	const confirmButtons: Record<number, HTMLButtonElement | undefined> = {};
@@ -40,9 +44,9 @@
 	<ErrorBanner message={generalError} />
 {/if}
 
-<section aria-labelledby="add-heading">
+<section class="card" aria-labelledby="add-heading">
 	<h2 id="add-heading">Añadir al congelador</h2>
-	<form method="POST" action="?/add" use:enhance novalidate>
+	<form method="POST" action="?/add" use:enhance={adding.submit} novalidate>
 		<div class="field">
 			{#if data.recipes}
 				<label for="dish">Plato</label>
@@ -98,11 +102,13 @@
 			/>
 			{#if addErrors.frozenOn}<p class="error" id="frozen-on-error">{addErrors.frozenOn}</p>{/if}
 		</div>
-		<button type="submit" class="primary">Añadir</button>
+		<button type="submit" class="primary" disabled={adding.active}
+			><BusyLabel busy={adding.active} idle="Añadir" working="Añadiendo…" /></button
+		>
 	</form>
 </section>
 
-<h2>Inventario</h2>
+<h2 class="inventory">Inventario</h2>
 {#if data.items.length === 0}
 	<p>El congelador está vacío</p>
 {:else}
@@ -122,9 +128,9 @@
 			<tbody>
 				{#each data.items as item (item.id)}
 					{@const err = rowForm?.id === item.id ? rowForm.errors.portions : undefined}
-					<tr data-item={item.id}>
+					<tr class="card" data-item={item.id}>
 						<th scope="row">{item.recipeName}</th>
-						<td>
+						<td class="portions">
 							<form method="POST" action="?/portions" use:enhance novalidate class="inline">
 								<input type="hidden" name="id" value={item.id} />
 								<label class="visually-hidden" for="portions-{item.id}"
@@ -150,15 +156,15 @@
 							<p class="hint" id="portions-hint-{item.id}">{portionsText(item.portions)}</p>
 							{#if err}<p class="error" id="portions-error-{item.id}">{err}</p>{/if}
 						</td>
-						<td>{dateText(item.frozenOn)}</td>
-						<td>
+						<td data-label="Congelado">{dateText(item.frozenOn)}</td>
+						<td data-label="Consumir antes de">
 							{dateText(item.bestBefore)}
 							{#if expiresSoon(item.bestBefore, data.today)}
 								<strong class="soon">Caduca pronto</strong>
 							{/if}
 						</td>
-						<td>{reservedText(item.reservedFor)}</td>
-						<td>
+						<td data-label="Reservado para">{reservedText(item.reservedFor)}</td>
+						<td class="actions">
 							{#if confirmingId === item.id}
 								<form
 									method="POST"
@@ -195,6 +201,12 @@
 {/if}
 
 <style>
+	section {
+		margin-bottom: var(--space);
+	}
+	.inventory {
+		margin-top: calc(var(--space) * 1.5);
+	}
 	.field {
 		margin-bottom: var(--space);
 	}
@@ -253,5 +265,55 @@
 	.soon {
 		display: block;
 		color: var(--danger);
+	}
+	tr.card {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+	}
+
+	@media (max-width: 47.99rem) {
+		.scroll {
+			overflow-x: visible;
+		}
+		table,
+		caption,
+		tbody,
+		tr,
+		th,
+		td {
+			display: block;
+		}
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		tr.card {
+			margin-bottom: var(--space);
+			padding: var(--space);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-card);
+			background: var(--surface);
+		}
+		th,
+		td {
+			padding: 0.25rem 0;
+			border: 0;
+		}
+		th[scope='row'] {
+			font-size: 1.125rem;
+			overflow-wrap: anywhere;
+		}
+		td[data-label]::before {
+			content: attr(data-label) ': ';
+			font-weight: 600;
+		}
+		td.actions {
+			padding-top: 0.5rem;
+		}
 	}
 </style>

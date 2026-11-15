@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { ALL_SLOTS } from '#lib/core/types.ts';
 	import type { HouseholdConfig, ProteinTag } from '#lib/core/types.ts';
 	import { dayName } from '#lib/core/dates.ts';
+	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
+	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { MEAL_LABELS, TAG_LABELS, portionsText } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
@@ -101,6 +103,14 @@
 		}))
 	);
 
+	const saving = createPending();
+	const importing = createPending();
+	// Keep what the user typed after a save: only the import should refresh the fields.
+	const saveSubmit: SubmitFunction = async (input) => {
+		const done = await saving.submit(input);
+		return done && ((opts) => done({ ...opts, update: () => opts.update({ reset: false }) }));
+	};
+
 	let addButton: HTMLButtonElement | undefined;
 	function addMember() {
 		const key = nextKey++;
@@ -121,7 +131,7 @@
 
 <h1>Ajustes</h1>
 
-<section aria-labelledby="mealie-heading">
+<section class="card" aria-labelledby="mealie-heading">
 	<h2 id="mealie-heading">Mealie</h2>
 	{#if data.mealie.ok}
 		<p>Conectado (grupo {data.mealie.groupSlug})</p>
@@ -130,15 +140,7 @@
 	{/if}
 </section>
 
-<form
-	method="POST"
-	action="?/save"
-	use:enhance={() =>
-		async ({ update }) => {
-			await update({ reset: false });
-		}}
-	novalidate
->
+<form method="POST" action="?/save" use:enhance={saveSubmit} novalidate>
 	{#if summary.length > 0}
 		<div class="summary" role="alert">
 			<p><strong>Revisa los campos con errores:</strong></p>
@@ -151,7 +153,12 @@
 		</div>
 	{/if}
 
-	<fieldset id="familia" tabindex="-1" aria-describedby={describedBy('members', 'members-total')}>
+	<fieldset
+		class="card"
+		id="familia"
+		tabindex="-1"
+		aria-describedby={describedBy('members', 'members-total')}
+	>
 		<legend>Familia</legend>
 		{#if errors.members}<p class="error" id={errId('members')}>{errors.members}</p>{/if}
 		{#each members as m, i (m.key)}
@@ -200,7 +207,12 @@
 		<p class="total" id="members-total">Total: {portionsText(memberTotal)}</p>
 	</fieldset>
 
-	<fieldset id="reparto" tabindex="-1" aria-describedby={totalError ? 'quota-error' : undefined}>
+	<fieldset
+		class="card"
+		id="reparto"
+		tabindex="-1"
+		aria-describedby={totalError ? 'quota-error' : undefined}
+	>
 		<legend>Reparto semanal</legend>
 		<div class="grid">
 			{#each TAGS as tag (tag)}
@@ -242,7 +254,7 @@
 		</div>
 	</fieldset>
 
-	<fieldset>
+	<fieldset class="card">
 		<legend>Variedad</legend>
 		<div class="grid">
 			<div class="field">
@@ -316,25 +328,34 @@
 		</div>
 	</fieldset>
 
-	<button type="submit" class="primary">Guardar configuración</button>
+	<button type="submit" class="primary" disabled={saving.active}
+		><BusyLabel busy={saving.active} idle="Guardar configuración" working="Guardando…" /></button
+	>
 </form>
 
-<section aria-labelledby="export-heading">
+<section class="card" aria-labelledby="export-heading">
 	<h2 id="export-heading">Exportar configuración</h2>
 	<p><a href={resolve('/settings/export')} download="config.json">Descargar config.json</a></p>
 </section>
 
-<section aria-labelledby="import-heading">
+<section class="card" aria-labelledby="import-heading">
 	<h2 id="import-heading">Importar configuración</h2>
 	{#if importForm && 'formError' in importForm && importForm.formError}
 		<ErrorBanner message={importForm.formError} />
 	{/if}
-	<form method="POST" action="?/import" enctype="multipart/form-data" use:enhance>
+	<form
+		method="POST"
+		action="?/import"
+		enctype="multipart/form-data"
+		use:enhance={importing.submit}
+	>
 		<div class="field">
 			<label for="import-file">Archivo de configuración</label>
 			<input id="import-file" name="file" type="file" accept="application/json,.json" />
 		</div>
-		<button type="submit">Importar</button>
+		<button type="submit" disabled={importing.active}
+			><BusyLabel busy={importing.active} idle="Importar" working="Importando…" /></button
+		>
 	</form>
 </section>
 
@@ -372,11 +393,21 @@
 		border-color: var(--danger);
 		border-width: 2px;
 	}
+	section,
+	fieldset.card {
+		margin: 0 0 var(--space);
+	}
 	fieldset {
+		min-width: 0;
+	}
+	fieldset:not(.card) {
 		margin: 0 0 var(--space);
 		padding: var(--space);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
+	}
+	form button.primary {
+		margin-bottom: var(--space);
 	}
 	legend {
 		padding: 0 0.25rem;

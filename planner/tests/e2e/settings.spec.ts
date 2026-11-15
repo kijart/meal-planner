@@ -157,6 +157,30 @@ test('has no axe violations with errors shown', async ({ page }) => {
 	expect(results.violations).toEqual([]);
 });
 
+test('save and import buttons show a spinner while working', async ({ page, request }) => {
+	const original = await exported(request);
+	await page.route('**/settings?/*', (r) => setTimeout(() => r.continue(), 800));
+	await open(page);
+	const saveButton = page.getByRole('button', { name: /^Guard/ });
+	await saveButton.click();
+	await expect(saveButton).toBeDisabled();
+	await expect(saveButton).toContainText('Guardando…');
+	await expect(saveButton.locator('.spinner')).toBeVisible();
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	await expect(saveButton).toBeEnabled();
+	await page.getByLabel('Archivo de configuración').setInputFiles({
+		name: 'config.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from(original)
+	});
+	const importButton = page.getByRole('button', { name: /^Import/ });
+	await importButton.click();
+	await expect(importButton).toBeDisabled();
+	await expect(importButton).toContainText('Importando…');
+	await expect(importButton.locator('.spinner')).toBeVisible();
+	await expect(page.getByRole('status')).toHaveText('Configuración importada');
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
