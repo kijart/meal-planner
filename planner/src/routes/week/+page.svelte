@@ -7,8 +7,9 @@
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { announce, liveStatus } from '#lib/ui/live-status.svelte.ts';
-	import SlotCard from '#lib/ui/SlotCard.svelte';
-	import WeekNav from '#lib/ui/WeekNav.svelte';
+	import SlotRow from '#lib/ui/SlotRow.svelte';
+	import WeekHeader from '#lib/ui/WeekHeader.svelte';
+	import WeekSummary from '#lib/ui/WeekSummary.svelte';
 	import { unmetMessage, weekHeading } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
@@ -59,8 +60,12 @@
 	<title>Semana · Meal Planner</title>
 </svelte:head>
 
-<h1 tabindex="-1" bind:this={heading}>{weekHeading(data.weekStart)}</h1>
-<WeekNav path="/week" weekStart={data.weekStart} />
+<WeekHeader
+	path="/week"
+	weekStart={data.weekStart}
+	heading={weekHeading(data.weekStart)}
+	bind:headingEl={heading}
+/>
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -72,38 +77,43 @@
 {/each}
 
 {#if data.plan}
-	<p>{data.confirmed ? 'Semana confirmada en Mealie.' : 'Borrador sin confirmar.'}</p>
-	<div class="actions">
-		<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
-			<button disabled={generating.active}>
-				<BusyLabel busy={generating.active} idle="Generar de nuevo" working="Generando…" />
-			</button>
-		</form>
-		<form method="POST" action={action('confirm')} use:enhance={confirmSubmit}>
-			<button class="primary" disabled={confirming.active}>
-				<BusyLabel busy={confirming.active} idle="Confirmar semana" working="Confirmando…" />
-			</button>
-		</form>
+	<div class="layout">
+		<WeekSummary
+			confirmed={data.confirmed}
+			quotaSummary={data.quotaSummary ?? []}
+			sessionCounts={data.sessionCounts}
+			generate={{
+				action: action('generate'),
+				submit: generateSubmit,
+				active: generating.active,
+				disabled: confirming.active
+			}}
+			confirm={{ action: action('confirm'), submit: confirmSubmit, active: confirming.active }}
+		/>
+		<div class="days">
+			{#each days as { day, slots } (day)}
+				<section class="card" aria-labelledby="day-{day}">
+					<h2 id="day-{day}">{dayName(day)}</h2>
+					<ul>
+						{#each slots as { slot, planned } (slotKey(slot))}
+							<li>
+								<SlotRow
+									{slot}
+									{planned}
+									recipe={planned?.kind === 'recipe'
+										? data.recipesById[planned.recipeId]
+										: undefined}
+									recipeBaseUrl={data.recipeBaseUrl}
+									weekStart={data.weekStart}
+									locked={confirming.active}
+								/>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
+		</div>
 	</div>
-
-	{#each days as { day, slots } (day)}
-		<section aria-labelledby="day-{day}">
-			<h2 id="day-{day}">{dayName(day)}</h2>
-			<ul>
-				{#each slots as { slot, planned } (slotKey(slot))}
-					<li>
-						<SlotCard
-							{slot}
-							{planned}
-							recipe={planned?.kind === 'recipe' ? data.recipesById[planned.recipeId] : undefined}
-							recipeBaseUrl={data.recipeBaseUrl}
-							weekStart={data.weekStart}
-						/>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/each}
 {:else}
 	<p>{data.noWeek}</p>
 	<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
@@ -125,30 +135,46 @@
 {/if}
 
 <style>
-	.actions {
+	.layout {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: var(--space);
+		flex-direction: column;
+		gap: 0.75rem;
 	}
 
-	section ul {
+	.days {
 		display: grid;
-		gap: 0.5rem;
+		gap: 0.75rem;
+		align-content: start;
+	}
+
+	section {
+		padding-block: 0.75rem 0.25rem;
+	}
+
+	h2 {
+		margin: 0 0 0.25rem;
+		font-size: 1.125rem;
+	}
+
+	ul {
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	@media (min-width: 40rem) {
-		section ul {
+	@media (min-width: 64rem) {
+		.layout {
+			display: grid;
+			grid-template-columns: 1fr 18rem;
+			align-items: start;
+			gap: var(--space);
+		}
+
+		.days {
+			grid-column: 1;
+			grid-row: 1;
 			grid-template-columns: repeat(2, 1fr);
 		}
-	}
-
-	h2 {
-		margin: 1.5rem 0 0.5rem;
-		font-size: 1.25rem;
 	}
 
 	details {

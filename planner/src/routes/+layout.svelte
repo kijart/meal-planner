@@ -45,7 +45,7 @@
 
 <style>
 	.status {
-		max-width: 60rem;
+		max-width: 72rem;
 		margin: 0 auto;
 		padding: var(--space) var(--space) 0;
 		font-weight: 600;

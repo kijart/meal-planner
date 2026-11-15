@@ -107,8 +107,9 @@ test('shows the week heading and generates 9 slots with one free slot', async ({
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 		/^Semana del \d+ (de \S+ )?al \d+ de \S+$/
 	);
-	await expect(page.getByRole('heading', { level: 2 })).toHaveCount(7);
+	await expect(page.locator('[aria-labelledby^="day-"] h2')).toHaveCount(7);
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.locator('.pill')).toHaveText('Borrador');
 	await expect(page.getByText('Libre', { exact: true })).toHaveCount(1);
 	await expect(page.getByRole('button', { name: 'Generar de nuevo' })).toBeVisible();
 });
@@ -150,6 +151,7 @@ test('confirming pushes the week to Mealie and announces it', async ({ page, req
 	await freshWeek(page);
 	await page.getByRole('button', { name: 'Confirmar semana' }).click();
 	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
+	await expect(page.locator('.pill')).toHaveText('Confirmada');
 	const entries = (await mockCalls(request)).filter(
 		(c) => c.method === 'POST' && c.path === '/api/households/mealplans'
 	);
@@ -191,7 +193,7 @@ test('a Mealie 4xx on confirm shows the "rechazó" copy, not the .env one', asyn
 	await expect(page.getByRole('alert')).toHaveText(
 		'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.'
 	);
-	await expect(page.getByText('Borrador sin confirmar.')).toBeVisible();
+	await expect(page.locator('.pill')).toHaveText('Borrador');
 });
 
 test('"Cambiar" with no alternative says so politely', async ({ page, request }) => {
@@ -297,11 +299,71 @@ test('a slot missing from the plan shows "Sin plato" without buttons', async ({
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText('Sin plato');
 	await expect(card(page, MONDAY_DINNER).getByRole('heading', { name: 'Cena' })).toBeVisible();
 	await expect(card(page, MONDAY_DINNER).getByRole('button')).toHaveCount(0);
+	await expect(card(page, MONDAY_DINNER).locator('button.name')).toHaveCount(0);
 	await expect(page.getByRole('alert')).toContainText('huevo');
 	const results = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 		.analyze();
 	expect(results.violations).toEqual([]);
+});
+
+test('desktop shows the summary panel and two day columns', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await freshWeek(page);
+	const summary = page.getByRole('complementary', { name: 'Resumen de la semana' });
+	await expect(summary).toBeVisible();
+	await expect(summary.getByText('Legumbre')).toBeVisible();
+	await expect(summary.getByText(/\d+ \/ \d+/).first()).toBeVisible();
+	const h2s = page.locator('[aria-labelledby^="day-"] h2');
+	const first = await h2s.nth(0).boundingBox();
+	const second = await h2s.nth(1).boundingBox();
+	expect(second!.y).toBe(first!.y);
+	expect(second!.x).toBeGreaterThan(first!.x);
+});
+
+test('phone keeps confirm in view above the tab bar and has no summary region', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await freshWeek(page);
+	await expect(page.getByRole('complementary', { name: 'Resumen de la semana' })).toHaveCount(0);
+	const confirm = await page.getByRole('button', { name: 'Confirmar semana' }).boundingBox();
+	const tabs = await page
+		.getByRole('navigation', { name: 'Principal' })
+		.locator('ul')
+		.boundingBox();
+	expect(confirm!.y).toBeGreaterThanOrEqual(0);
+	expect(confirm!.y + confirm!.height).toBeLessThanOrEqual(tabs!.y);
+});
+
+test('swap busy only on its slot', async ({ page }) => {
+	await freshWeek(page);
+	await page.route('**/week?/swap*', (r) => setTimeout(() => r.continue(), 800));
+	const swaps: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes('?/swap')) swaps.push(r.url());
+	});
+	const swap = card(page, MONDAY_DINNER).getByRole('button', { name: 'Cambiar cena del lunes' });
+	await swap.click();
+	await expect(card(page, MONDAY_DINNER).locator('.skeleton')).toBeVisible();
+	await expect(card(page, '2-dinner').locator('.skeleton')).toHaveCount(0);
+	await expect(
+		card(page, '2-dinner').getByRole('button', { name: 'Cambiar cena del martes' })
+	).toBeEnabled();
+	await swap.click({ force: true });
+	await expect(card(page, MONDAY_DINNER).locator('.skeleton')).toHaveCount(0);
+	expect(swaps).toHaveLength(1);
+});
+
+test('confirm locks week actions', async ({ page }) => {
+	await freshWeek(page);
+	await page.route('**/week?/confirm*', (r) => setTimeout(() => r.continue(), 800));
+	await page.getByRole('button', { name: 'Confirmar semana' }).click();
+	await expect(
+		card(page, MONDAY_DINNER).getByRole('button', { name: 'Cambiar cena del lunes' })
+	).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Generar de nuevo' })).toBeDisabled();
+	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
 });
 
 test('confirm shows busy state', async ({ page }) => {

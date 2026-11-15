@@ -5,7 +5,7 @@
 	import type { Session } from '#lib/core/sessions.ts';
 	import { resolve } from '$app/paths';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
-	import WeekNav from '#lib/ui/WeekNav.svelte';
+	import WeekHeader from '#lib/ui/WeekHeader.svelte';
 	import { forecastLineText, portionsText, sessionHeading, weekHeading } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
@@ -37,9 +37,8 @@
 	<title>Sesiones de cocina · Meal Planner</title>
 </svelte:head>
 
-<h1>Sesiones de cocina</h1>
+<WeekHeader path="/sessions" weekStart={data.weekStart} heading="Sesiones de cocina" />
 <p class="week">{weekHeading(data.weekStart)}</p>
-<WeekNav path="/sessions" weekStart={data.weekStart} />
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
