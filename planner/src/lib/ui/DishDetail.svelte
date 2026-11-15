@@ -57,15 +57,22 @@
 	);
 </script>
 
-<svelte:element this={as} class="detail" aria-labelledby="dish-{key}">
+<!-- The sheet's dialog carries the label; only the side panel labels itself. -->
+<svelte:element
+	this={as}
+	class="detail"
+	aria-labelledby={as === 'aside' ? `dish-${key}` : undefined}
+>
 	<button type="button" class="icon-button close" onclick={onClose}>
 		<Icon name="close" size={20} />
 		<span class="visually-hidden">Cerrar</span>
 	</button>
-	{#if swapping}
-		<div class="skeleton photo" aria-hidden="true"></div>
-	{:else if recipe.imageUrl}
-		<img class="photo" src={recipe.imageUrl} alt="" loading="lazy" />
+	{#if recipe.imageUrl}
+		{#if swapping}
+			<div class="skeleton photo" aria-hidden="true"></div>
+		{:else}
+			<img class="photo" src={recipe.imageUrl} alt="" loading="lazy" />
+		{/if}
 	{/if}
 	<p class="context">{context}</p>
 	<h2 id="dish-{key}" tabindex="-1" bind:this={headingEl}>

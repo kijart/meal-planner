@@ -14,7 +14,6 @@
 		disabled?: boolean;
 	}
 	interface Props {
-		confirmed: boolean;
 		quotaSummary: { tag: ProteinTag; planned: number; target: number }[];
 		sessionCounts: {
 			sunday: number;
@@ -26,17 +25,12 @@
 		/** Shown in place of the summary panel (wide screens only). */
 		detail?: Snippet;
 	}
-	let { confirmed, quotaSummary, sessionCounts, generate, confirm, detail }: Props = $props();
+	let { quotaSummary, sessionCounts, generate, confirm, detail }: Props = $props();
 
 	const platos = (n: number) => `${n} ${n === 1 ? 'plato' : 'platos'}`;
 </script>
 
 <div class="summary">
-	<p class="pill-row">
-		<span class="pill" class:draft={!confirmed} class:ok={confirmed}
-			>{confirmed ? 'Confirmada' : 'Borrador'}</span
-		>
-	</p>
 	{#if detail}
 		<div class="card panel">{@render detail()}</div>
 	{:else}
@@ -85,11 +79,6 @@
 	.summary,
 	.actions {
 		display: contents;
-	}
-
-	.pill-row {
-		order: -1;
-		margin: 0;
 	}
 
 	.panel {
@@ -151,10 +140,6 @@
 			grid-column: 2;
 			grid-row: 1;
 			align-self: start;
-		}
-
-		.pill-row {
-			order: 0;
 		}
 
 		.panel {

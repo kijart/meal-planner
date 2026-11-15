@@ -257,6 +257,15 @@ test('previous and next week links change the heading', async ({ page }) => {
 	await expect(h1).toHaveText(weekHeading(addDays(CURRENT_WEEK, -7)));
 });
 
+test('the "Semana generada" status does not follow to another week', async ({ page }) => {
+	await open(page);
+	await submit(page, page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }));
+	await expect(page.getByRole('status')).toHaveText('Semana generada');
+	await page.getByRole('link', { name: 'Semana siguiente' }).click();
+	await expect(page).toHaveURL(new RegExp(`week=${addDays(CURRENT_WEEK, 7)}$`));
+	await expect(page.getByRole('status')).not.toHaveText('Semana generada');
+});
+
 test('an invalid week param falls back to the current week', async ({ page }) => {
 	for (const bad of [addDays(CURRENT_WEEK, 1), '2026-02-30', 'hoy']) {
 		await page.goto(`/week?week=${bad}`);
@@ -347,6 +356,24 @@ test('phone: a tabbed-to row is not covered by the sticky confirm bar', async ({
 	const row = await last.boundingBox();
 	const confirm = await page.getByRole('button', { name: 'Confirmar semana' }).boundingBox();
 	expect(row!.y + row!.height).toBeLessThanOrEqual(confirm!.y);
+});
+
+test('the status pill comes right after the week header in DOM order at every width', async ({
+	page
+}) => {
+	await freshWeek(page);
+	for (const size of [
+		{ width: 390, height: 844 },
+		{ width: 1280, height: 900 }
+	]) {
+		await page.setViewportSize(size);
+		const before = await page.evaluate(() => {
+			const pill = document.querySelector('.pill')!;
+			const day = document.querySelector('[data-slot]')!;
+			return !!(pill.compareDocumentPosition(day) & Node.DOCUMENT_POSITION_FOLLOWING);
+		});
+		expect(before).toBe(true);
+	}
 });
 
 test('swap busy only on its slot', async ({ page }) => {
@@ -583,8 +610,86 @@ test.describe('dish detail', () => {
 		await expect(page).toHaveURL(new RegExp(`week=${week}$`));
 	});
 
+	test('a swap from the detail shows a photo skeleton only when the dish has a photo', async ({
+		page,
+		request
+	}) => {
+		const week = addDays(CURRENT_WEEK, 91);
+		await seedPlan(request, week, { recipeIds: ALL_LEGUMBRES });
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+		await page.route('**/week?/swap*', (r) => setTimeout(() => r.continue(), 800));
+
+		await recipeName(page, MONDAY_DINNER).click();
+		const panel = page.getByRole('complementary');
+		await expect(panel.locator('img')).toHaveCount(0);
+		await panel.getByRole('button', { name: /^Cambiar/ }).click();
+		await expect(panel.locator('.skeleton.title')).toBeVisible();
+		await expect(panel.locator('.skeleton.photo')).toHaveCount(0);
+		await expect(panel.locator('.skeleton.title')).toHaveCount(0);
+
+		await recipeName(page, '0-lunch').click();
+		await expect(panel.locator('img')).toHaveCount(1);
+		await panel.getByRole('button', { name: /^Cambiar/ }).click();
+		await expect(panel.locator('.skeleton.title')).toBeVisible();
+		await expect(panel.locator('.skeleton.photo')).toBeVisible();
+	});
+
+	test('the detail has a single labelled container in each presentation', async ({
+		page,
+		request
+	}) => {
+		const week = addDays(CURRENT_WEEK, 98);
+		await seedPlan(request, week, { recipeIds: ALL_LEGUMBRES });
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+		await recipeName(page, MONDAY_DINNER).click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await expect(page.locator('dialog [aria-labelledby]')).toHaveCount(0);
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await expect(page.locator('aside[aria-labelledby]')).toHaveCount(1);
+		await expect(page.locator('dialog [aria-labelledby]')).toHaveCount(0);
+	});
+
+	test('resizing with the detail open moves focus to its heading', async ({ page, request }) => {
+		const week = addDays(CURRENT_WEEK, 105);
+		await seedPlan(request, week, { recipeIds: ALL_LEGUMBRES });
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+		const name = (await recipeName(page, MONDAY_DINNER).textContent())!;
+		await recipeName(page, MONDAY_DINNER).click();
+		const heading = page.getByRole('heading', { level: 2, name });
+		await expect(heading).toBeFocused();
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await expect(page.getByRole('complementary', { name })).toBeVisible();
+		await expect(heading).toBeFocused();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await expect(heading).toBeFocused();
+	});
+
 	test.describe('phone', () => {
 		test.use({ viewport: { width: 390, height: 844 } });
+
+		test('Esc closes the sheet and focus returns to the dish', async ({ page }) => {
+			await freshWeek(page);
+			await recipeName(page, MONDAY_DINNER).click();
+			const dialog = page.getByRole('dialog');
+			await expect(dialog).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			await expect(recipeName(page, MONDAY_DINNER)).toBeFocused();
+		});
+
+		test('a backdrop click closes the sheet and focus returns to the dish', async ({ page }) => {
+			await freshWeek(page);
+			await recipeName(page, MONDAY_DINNER).click();
+			const dialog = page.getByRole('dialog');
+			await expect(dialog).toBeVisible();
+			await page.mouse.click(195, 20);
+			await expect(dialog).toHaveCount(0);
+			await expect(recipeName(page, MONDAY_DINNER)).toBeFocused();
+		});
 
 		test('opens as a sheet and Back closes it without leaving the week', async ({
 			page,

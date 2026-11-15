@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { enhance } from '$app/forms';
-	import { pushState, replaceState } from '$app/navigation';
+	import { beforeNavigate, pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { dayName, slotDate } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
@@ -37,6 +37,10 @@
 	});
 
 	$effect(() => () => {
+		liveStatus.text = '';
+	});
+
+	beforeNavigate(() => {
 		liveStatus.text = '';
 	});
 
@@ -95,6 +99,15 @@
 		} else if (dialog.open) dialog.close();
 	});
 
+	// Switching presentation re-mounts the detail, which would drop focus to the body.
+	let wasWide = wide.current;
+	$effect(() => {
+		const isWide = wide.current;
+		if (isWide === wasWide) return;
+		wasWide = isWide;
+		if (untrack(() => detail)) tick().then(() => detailHeading?.focus());
+	});
+
 	let shownKey: string | undefined;
 	$effect(() => {
 		const key = detail?.key;
@@ -116,19 +129,22 @@
 
 {#snippet detailContent(as: 'aside' | 'section')}
 	{#if detail}
-		<DishDetail
-			slot={detail.planned.slot}
-			planned={detail.planned}
-			recipe={detail.recipe}
-			cooking={detail.cooking}
-			recipeBaseUrl={data.recipeBaseUrl}
-			weekStart={data.weekStart}
-			locked={confirming.active}
-			actions={slotActions.get(detail.key)!}
-			onClose={closeDetail}
-			{as}
-			bind:headingEl={detailHeading}
-		/>
+		<!-- `enhance` keeps the first submit handler, so each slot needs its own instance. -->
+		{#key detail.key}
+			<DishDetail
+				slot={detail.planned.slot}
+				planned={detail.planned}
+				recipe={detail.recipe}
+				cooking={detail.cooking}
+				recipeBaseUrl={data.recipeBaseUrl}
+				weekStart={data.weekStart}
+				locked={confirming.active}
+				actions={slotActions.get(detail.key)!}
+				onClose={closeDetail}
+				{as}
+				bind:headingEl={detailHeading}
+			/>
+		{/key}
 	{/if}
 {/snippet}
 
@@ -146,6 +162,14 @@
 	heading={weekHeading(data.weekStart)}
 	bind:headingEl={heading}
 />
+
+{#if data.plan}
+	<p class="pill-row">
+		<span class="pill" class:draft={!data.confirmed} class:ok={data.confirmed}
+			>{data.confirmed ? 'Confirmada' : 'Borrador'}</span
+		>
+	</p>
+{/if}
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -183,7 +207,6 @@
 			{/each}
 		</div>
 		<WeekSummary
-			confirmed={data.confirmed}
 			quotaSummary={data.quotaSummary ?? []}
 			sessionCounts={data.sessionCounts}
 			generate={{
@@ -240,6 +263,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
+	}
+
+	.pill-row {
+		margin: 0 0 0.75rem;
 	}
 
 	.days {
