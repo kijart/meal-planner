@@ -186,3 +186,29 @@ for (const scheme of ['light', 'dark'] as const) {
 		}
 	});
 }
+
+test.describe('phone tab bar', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	for (const { path } of pages) {
+		test(`${path}: the last focusable element in main is not covered by the tab bar`, async ({
+			page
+		}) => {
+			await page.goto(path, { waitUntil: 'networkidle' });
+			const last = page
+				.locator('main')
+				.locator(
+					'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, summary'
+				)
+				.last();
+			await last.focus();
+			await expect(last).toBeFocused();
+			const box = await last.boundingBox();
+			const tabs = await page
+				.getByRole('navigation', { name: 'Principal' })
+				.locator('ul')
+				.boundingBox();
+			expect(box!.y + box!.height).toBeLessThanOrEqual(tabs!.y);
+		});
+	}
+});
