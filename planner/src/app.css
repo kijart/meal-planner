@@ -131,8 +131,13 @@ button[aria-pressed='true'] {
 
 button:disabled {
 	border-color: var(--border);
+	background: var(--skeleton);
 	color: var(--muted);
 	cursor: not-allowed;
+}
+
+button[aria-pressed='true']:disabled {
+	border-color: var(--accent);
 }
 
 .visually-hidden {

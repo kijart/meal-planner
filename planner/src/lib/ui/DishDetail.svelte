@@ -44,6 +44,7 @@
 
 	const key = $derived(slotKey(slot));
 	const swapping = $derived(actions.swapping.active);
+	const pinning = $derived(actions.pinning.active);
 	const context = $derived(
 		[
 			`${dayName(slot.day)} ${Number(slotDate(weekStart, slot).slice(-2))}`,
@@ -103,8 +104,16 @@
 		</form>
 		<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
 			<input type="hidden" name="slot" value={key} />
-			<button aria-pressed={planned.pinned} disabled={locked}>
-				<Icon name="pin" size={20} />
+			<button
+				aria-pressed={planned.pinned}
+				disabled={locked || pinning}
+				aria-busy={pinning ? 'true' : undefined}
+			>
+				{#if pinning}
+					<span class="spinner" aria-hidden="true"></span>
+				{:else}
+					<Icon name="pin" size={20} />
+				{/if}
 				{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {actions.where}</span>
 			</button>
 		</form>

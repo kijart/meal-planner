@@ -21,6 +21,7 @@
 	const meal = $derived(MEAL_LABELS[slot.meal]);
 	const where = $derived(actions.where);
 	const swapping = $derived(actions.swapping);
+	const pinning = $derived(actions.pinning);
 </script>
 
 <article class="slot" data-slot={key} aria-labelledby="slot-{key}">
@@ -66,8 +67,17 @@
 			</form>
 			<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
 				<input type="hidden" name="slot" value={key} />
-				<button class="icon-button" aria-pressed={planned.pinned} disabled={locked}>
-					<Icon name="pin" size={20} />
+				<button
+					class="icon-button"
+					aria-pressed={planned.pinned}
+					disabled={locked || pinning.active}
+					aria-busy={pinning.active ? 'true' : undefined}
+				>
+					{#if pinning.active}
+						<span class="spinner" aria-hidden="true"></span>
+					{:else}
+						<Icon name="pin" size={20} />
+					{/if}
 					<span class="visually-hidden">{planned.pinned ? 'Fijado' : 'Fijar'} {where}</span>
 				</button>
 			</form>

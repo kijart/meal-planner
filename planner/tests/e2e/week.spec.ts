@@ -412,6 +412,103 @@ test('failed confirm resets the busy state', async ({ page, request }) => {
 	await expect(page.locator('main')).not.toHaveAttribute('aria-busy', /.*/);
 });
 
+test('two consecutive swaps leave no stale "Cambiando" status', async ({ page }) => {
+	await freshWeek(page);
+	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Cambiar/ }));
+	await submit(page, card(page, '2-dinner').getByRole('button', { name: /^Cambiar/ }));
+	await expect(page.getByRole('status')).toHaveText('');
+});
+
+test('confirm after a no-alternative result still announces "Confirmando semana…"', async ({
+	page,
+	request
+}) => {
+	const week = addDays(CURRENT_WEEK, 63);
+	await seedPlan(request, addDays(week, -7), { recipeIds: ALL_LEGUMBRES, confirmed: true });
+	await seedPlan(request, week);
+	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Cambiar/ }));
+	await expect(page.getByRole('status')).toHaveText(
+		'No hay otra receta que encaje para este hueco.'
+	);
+	await page.route('**/week?/confirm*', (r) => setTimeout(() => r.continue(), 800));
+	await page.getByRole('button', { name: 'Confirmar semana' }).click();
+	await expect(page.getByRole('status')).toHaveText('Confirmando semana…');
+	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
+});
+
+test('a failed request does not leave the in-flight status behind', async ({ page }) => {
+	await freshWeek(page);
+	await page.route('**/week?/swap*', (r) => r.abort());
+	await card(page, MONDAY_DINNER)
+		.getByRole('button', { name: /^Cambiar/ })
+		.click();
+	await expect(page.getByRole('status')).not.toContainText('Cambiando');
+});
+
+test('phone: Tab reaches the days before the summary actions', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await freshWeek(page);
+	const order = await page.evaluate(() => {
+		const first = document.querySelector('[data-slot] button')!;
+		const before = (name: string) =>
+			[...document.querySelectorAll('main button')].find((b) => b.textContent?.includes(name))!;
+		const follows = (a: Element, b: Element) =>
+			Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+		return [follows(first, before('Generar de nuevo')), follows(first, before('Confirmar semana'))];
+	});
+	expect(order).toEqual([true, true]);
+});
+
+function luminance(rgb: number[]) {
+	const [r, g, b] = rgb.map((v) => {
+		const c = v / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const channels = (css: string) =>
+	css
+		.match(/[\d.]+/g)!
+		.slice(0, 3)
+		.map(Number);
+
+for (const scheme of ['light', 'dark'] as const) {
+	test(`busy "Confirmando…" is readable in ${scheme} mode`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme: scheme });
+		await freshWeek(page);
+		await page.route('**/week?/confirm*', (r) => setTimeout(() => r.continue(), 1500));
+		await page.getByRole('button', { name: 'Confirmar semana' }).click();
+		const busy = page.getByRole('button', { name: 'Confirmando…' });
+		await expect(busy).toBeDisabled();
+		const [fg, bg] = await busy.evaluate((el) => {
+			const s = getComputedStyle(el);
+			return [s.color, s.backgroundColor];
+		});
+		const [hi, lo] = [luminance(channels(fg)), luminance(channels(bg))].sort((x, y) => y - x);
+		expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
+	});
+}
+
+test('pin shows busy state and sends one request', async ({ page }) => {
+	await freshWeek(page);
+	await page.route('**/week?/pin*', (r) => setTimeout(() => r.continue(), 800));
+	const pins: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes('?/pin')) pins.push(r.url());
+	});
+	const pin = card(page, MONDAY_DINNER).getByRole('button', { name: 'Fijar cena del lunes' });
+	await pin.click();
+	await expect(pin).toBeDisabled();
+	await expect(pin).toHaveAttribute('aria-busy', 'true');
+	await expect(pin.locator('.spinner')).toBeVisible();
+	await pin.click({ force: true });
+	await expect(
+		card(page, MONDAY_DINNER).getByRole('button', { name: 'Fijado cena del lunes' })
+	).toBeEnabled();
+	expect(pins).toHaveLength(1);
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
@@ -532,6 +629,7 @@ test.describe('dish detail', () => {
 			await expect(card(page, MONDAY_DINNER).locator('.skeleton')).toBeVisible();
 			await reloaded;
 			await expect(recipeName(page, MONDAY_DINNER)).not.toHaveText(before);
+			await expect(dialog.getByRole('button', { name: 'Cambiar cena del lunes' })).toBeFocused();
 			const after = (await recipeName(page, MONDAY_DINNER).textContent())!;
 			await expect(dialog.getByRole('heading', { level: 2 })).toHaveText(after);
 			await page.goBack();
