@@ -3,6 +3,9 @@ import {
 	dateText,
 	expiresSoon,
 	forecastLineText,
+	cookingText,
+	keepingText,
+	thawText,
 	formStatusText,
 	mealieErrorText,
 	noWeekText,
@@ -105,5 +108,20 @@ describe('formStatusText', () => {
 		expect(formStatusText({ error: 'x' })).toBe('');
 		expect(formStatusText(null)).toBe('');
 		expect(formStatusText(undefined)).toBe('');
+	});
+});
+
+describe('dish detail texts', () => {
+	it('says when a dish is cooked, by session day', () => {
+		expect(cookingText(0)).toBe('Se cocina el domingo');
+		expect(cookingText(3)).toBe('Se cocina el miércoles');
+	});
+	it('dates the thaw reminder with its weekday', () => {
+		expect(thawText('2026-11-21')).toBe('Descongelar el sábado 21');
+		expect(thawText('2026-11-02')).toBe('Descongelar el lunes 2');
+	});
+	it('describes keeping, in singular and plural', () => {
+		expect(keepingText(true, 3)).toBe('Se congela · aguanta 3 días en nevera');
+		expect(keepingText(false, 1)).toBe('No se congela · aguanta 1 día en nevera');
 	});
 });

@@ -44,6 +44,10 @@ export function addMonths(date: string, n: number): string {
 	return format(new Date(Date.UTC(year, month, Math.min(d.getUTCDate(), lastDay))));
 }
 
+export function weekdayOf(date: string): Day {
+	return parse(date).getUTCDay() as Day;
+}
+
 export function dayName(day: Day): string {
 	return DAY_NAMES[day];
 }

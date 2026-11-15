@@ -1,12 +1,18 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { pushState, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { dayName, slotDate } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import { ALL_SLOTS, type Day } from '#lib/core/types.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
+	import DishDetail from '#lib/ui/DishDetail.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { announce, liveStatus } from '#lib/ui/live-status.svelte.ts';
+	import { createSlotActions } from '#lib/ui/slot-actions.svelte.ts';
 	import SlotRow from '#lib/ui/SlotRow.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
 	import WeekSummary from '#lib/ui/WeekSummary.svelte';
@@ -64,7 +70,79 @@
 		};
 	const generateSubmit = withStatus(generating, 'Generando semana…');
 	const confirmSubmit = withStatus(confirming, 'Confirmando semana…');
+
+	const slotActions = new Map(ALL_SLOTS.map((s) => [slotKey(s), createSlotActions(s)]));
+
+	// The open detail lives in shallow-routing state, so Back closes it and a reload drops it.
+	const wide = new MediaQuery('min-width: 64rem');
+	const detail = $derived.by(() => {
+		const key = page.state.dish;
+		const planned = days.flatMap((d) => d.slots).find((s) => slotKey(s.slot) === key)?.planned;
+		if (!key || planned?.kind !== 'recipe') return null;
+		const recipe = data.recipesById[planned.recipeId];
+		if (!recipe) return null;
+		return { key, planned, recipe, cooking: data.slotCooking?.[key] };
+	});
+
+	function openDetail(key: string) {
+		if (page.state.dish) replaceState('', { dish: key });
+		else pushState('', { dish: key });
+	}
+
+	function closeDetail() {
+		if (page.state.dish) history.back();
+	}
+
+	let dialog: HTMLDialogElement | undefined = $state();
+	let detailHeading: HTMLHeadingElement | undefined = $state();
+
+	$effect(() => {
+		if (!dialog) return;
+		if (detail && !wide.current) {
+			if (!dialog.open) dialog.showModal();
+		} else if (dialog.open) dialog.close();
+	});
+
+	let shownKey: string | undefined;
+	$effect(() => {
+		const key = detail?.key;
+		const previous = shownKey;
+		shownKey = key;
+		if (key === previous) return;
+		tick().then(() => {
+			if (key) detailHeading?.focus();
+			else document.querySelector<HTMLElement>(`[data-slot="${previous}"] button.name`)?.focus();
+		});
+	});
 </script>
+
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && wide.current && detail) closeDetail();
+	}}
+/>
+
+{#snippet detailContent(as: 'aside' | 'section')}
+	{#if detail}
+		<DishDetail
+			slot={detail.planned.slot}
+			planned={detail.planned}
+			recipe={detail.recipe}
+			cooking={detail.cooking}
+			recipeBaseUrl={data.recipeBaseUrl}
+			weekStart={data.weekStart}
+			locked={confirming.active}
+			actions={slotActions.get(detail.key)!}
+			onClose={closeDetail}
+			{as}
+			bind:headingEl={detailHeading}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet detailPanel()}
+	{@render detailContent('aside')}
+{/snippet}
 
 <svelte:head>
 	<title>Semana · Meal Planner</title>
@@ -99,6 +177,7 @@
 				disabled: confirming.active
 			}}
 			confirm={{ action: action('confirm'), submit: confirmSubmit, active: confirming.active }}
+			detail={detail && wide.current ? detailPanel : undefined}
 		/>
 		<div class="days">
 			{#each days as { day, slots } (day)}
@@ -113,9 +192,10 @@
 									recipe={planned?.kind === 'recipe'
 										? data.recipesById[planned.recipeId]
 										: undefined}
-									recipeBaseUrl={data.recipeBaseUrl}
+									actions={slotActions.get(slotKey(slot))!}
 									weekStart={data.weekStart}
 									locked={confirming.active}
+									onOpen={openDetail}
 								/>
 							</li>
 						{/each}
@@ -124,6 +204,25 @@
 			{/each}
 		</div>
 	</div>
+	<dialog
+		bind:this={dialog}
+		aria-labelledby={detail ? `dish-${detail.key}` : undefined}
+		oncancel={(e) => {
+			e.preventDefault();
+			closeDetail();
+		}}
+		onclose={() => {
+			// Chrome may skip `cancel` on a repeated Esc and close the dialog directly.
+			if (!wide.current) closeDetail();
+		}}
+		onclick={(e) => {
+			if (e.target === dialog) closeDetail();
+		}}
+	>
+		{#if detail && !wide.current}
+			<div class="sheet">{@render detailContent('section')}</div>
+		{/if}
+	</dialog>
 {:else}
 	<p>{data.noWeek}</p>
 	<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
@@ -188,6 +287,26 @@
 			grid-row: 1;
 			grid-template-columns: repeat(2, 1fr);
 		}
+	}
+
+	dialog {
+		width: 100%;
+		max-width: 40rem;
+		max-height: 90dvh;
+		margin: auto auto 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-card) var(--radius-card) 0 0;
+		background: var(--surface);
+		color: var(--text);
+	}
+
+	dialog::backdrop {
+		background: rgb(0 0 0 / 0.45);
+	}
+
+	.sheet {
+		padding: var(--space) var(--space) calc(var(--space) + env(safe-area-inset-bottom));
 	}
 
 	details {

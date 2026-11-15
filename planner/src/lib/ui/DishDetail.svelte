@@ -1,0 +1,211 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { dayName, slotDate } from '#lib/core/dates.ts';
+	import { slotKey } from '#lib/core/slot-key.ts';
+	import type { Day, PlannedSlot, Slot } from '#lib/core/types.ts';
+	import Icon from './Icon.svelte';
+	import { cookingText, keepingText, MEAL_LABELS, TAG_LABELS, thawText } from './labels';
+	import type { SlotActions } from './slot-actions.svelte.ts';
+
+	interface Props {
+		slot: Slot;
+		planned: Extract<PlannedSlot, { kind: 'recipe' }>;
+		recipe: {
+			name: string;
+			slug: string;
+			fridgeDays: number;
+			freezable: boolean;
+			toddlerNotes: string | null;
+			imageUrl: string | null;
+		};
+		cooking: { cookDay: Day | null; fromFreezer: boolean; thawOn: string | null } | undefined;
+		recipeBaseUrl: string | null;
+		weekStart: string;
+		locked: boolean;
+		actions: SlotActions;
+		onClose: () => void;
+		/** `aside` when it takes the summary's place in the side column. */
+		as?: 'aside' | 'section';
+		headingEl?: HTMLHeadingElement;
+	}
+	let {
+		slot,
+		planned,
+		recipe,
+		cooking,
+		recipeBaseUrl,
+		weekStart,
+		locked,
+		actions,
+		onClose,
+		as = 'section',
+		headingEl = $bindable()
+	}: Props = $props();
+
+	const key = $derived(slotKey(slot));
+	const swapping = $derived(actions.swapping.active);
+	const context = $derived(
+		[
+			`${dayName(slot.day)} ${Number(slotDate(weekStart, slot).slice(-2))}`,
+			MEAL_LABELS[slot.meal],
+			TAG_LABELS[planned.quotaTag]
+		].join(' · ')
+	);
+	const href = $derived(
+		recipeBaseUrl ? `${recipeBaseUrl}${encodeURIComponent(recipe.slug)}` : null
+	);
+</script>
+
+<svelte:element this={as} class="detail" aria-labelledby="dish-{key}">
+	<button type="button" class="icon-button close" onclick={onClose}>
+		<Icon name="close" size={20} />
+		<span class="visually-hidden">Cerrar</span>
+	</button>
+	{#if swapping}
+		<div class="skeleton photo" aria-hidden="true"></div>
+	{:else if recipe.imageUrl}
+		<img class="photo" src={recipe.imageUrl} alt="" loading="lazy" />
+	{/if}
+	<p class="context">{context}</p>
+	<h2 id="dish-{key}" tabindex="-1" bind:this={headingEl}>
+		{#if swapping}
+			<span class="visually-hidden">{recipe.name}</span>
+			<span class="skeleton title" aria-hidden="true"></span>
+		{:else}
+			{recipe.name}
+		{/if}
+	</h2>
+	<ul class="facts">
+		{#if cooking?.fromFreezer}
+			<li>Sale del congelador</li>
+			{#if cooking.thawOn}
+				<li>{thawText(cooking.thawOn)}</li>
+			{/if}
+		{:else if cooking?.cookDay != null}
+			<li>{cookingText(cooking.cookDay)}</li>
+		{/if}
+		<li>{keepingText(recipe.freezable, recipe.fridgeDays)}</li>
+		{#if recipe.toddlerNotes}
+			<li>Para el bebé: {recipe.toddlerNotes}</li>
+		{/if}
+	</ul>
+	<div class="actions">
+		<form method="POST" action="?/swap&week={weekStart}" use:enhance={actions.swap}>
+			<input type="hidden" name="slot" value={key} />
+			<button disabled={planned.pinned || locked} aria-busy={swapping ? 'true' : undefined}>
+				{#if swapping}
+					<span class="spinner" aria-hidden="true"></span>
+				{:else}
+					<Icon name="swap" size={20} />
+				{/if}
+				Cambiar<span class="visually-hidden"> {actions.where}</span>
+			</button>
+		</form>
+		<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
+			<input type="hidden" name="slot" value={key} />
+			<button aria-pressed={planned.pinned} disabled={locked}>
+				<Icon name="pin" size={20} />
+				{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {actions.where}</span>
+			</button>
+		</form>
+	</div>
+	{#if href}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie link -->
+		<a class="mealie" {href} rel="external">
+			Abrir en Mealie <Icon name="external" size={18} />
+		</a>
+	{/if}
+</svelte:element>
+
+<style>
+	.detail {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.close {
+		position: absolute;
+		top: 0;
+		right: 0;
+		z-index: 1;
+	}
+
+	.photo {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border-radius: var(--radius);
+		background: var(--skeleton);
+	}
+
+	.context {
+		margin: 0;
+		padding-right: 3rem;
+		color: var(--muted);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.photo + .context {
+		padding-right: 0;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+		line-height: 1.3;
+	}
+
+	h2:focus {
+		outline: none;
+	}
+
+	h2:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	.title {
+		display: block;
+		height: 1.5rem;
+		width: 80%;
+	}
+
+	.facts {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--muted);
+	}
+
+	.actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+	}
+
+	.actions button,
+	.mealie {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.375rem;
+		width: 100%;
+	}
+
+	.mealie {
+		min-height: 2.75rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		color: var(--text);
+		text-decoration: none;
+	}
+</style>

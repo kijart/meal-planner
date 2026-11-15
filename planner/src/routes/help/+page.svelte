@@ -37,6 +37,10 @@
 	<ol>
 		<li>Ve a «Semana siguiente» y pulsa <strong>Generar semana</strong>.</li>
 		<li>
+			Pulsa el nombre de un plato para ver su ficha: cuándo se cocina, cuánto aguanta, la nota para
+			el bebé y el enlace a la receta en Mealie.
+		</li>
+		<li>
 			Si un plato no convence, pulsa <strong>Cambiar</strong>. Para conservar uno al volver a
 			generar, pulsa <strong>Fijar</strong>.
 		</li>
@@ -73,7 +77,8 @@
 			en semanas siguientes y descuenta las raciones cuando pasa el día en que se comen.
 		</li>
 		<li>
-			Para cocinar, abre la receta en Mealie. Su calendario se puede suscribir desde el móvil.
+			Para cocinar, abre la receta en Mealie desde la ficha del plato. Su calendario se puede
+			suscribir desde el móvil.
 		</li>
 		<li>
 			<strong>Los cambios de la semana se hacen aquí</strong> y se vuelven a confirmar: lo que se edita

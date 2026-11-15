@@ -423,3 +423,120 @@ test.describe('without JavaScript', () => {
 		await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
 	});
 });
+
+test.describe('dish detail', () => {
+	const axe = async (page: Page) =>
+		(
+			await new AxeBuilder({ page })
+				.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+				.analyze()
+		).violations;
+
+	test('desktop: opens in the side panel and Esc returns to the summary', async ({
+		page,
+		request
+	}) => {
+		const week = addDays(CURRENT_WEEK, 77);
+		await seedPlan(request, week, { recipeIds: ALL_LEGUMBRES });
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+		const name = (await recipeName(page, MONDAY_DINNER).textContent())!;
+		await recipeName(page, MONDAY_DINNER).click();
+		const panel = page.getByRole('complementary', { name });
+		await expect(panel.getByRole('heading', { name })).toBeVisible();
+		await expect(panel).toContainText('Se cocina el domingo');
+		await expect(panel).toContainText(/Se congela · aguanta \d+ días? en nevera|No se congela/);
+		await expect(page.getByRole('complementary', { name: 'Resumen de la semana' })).toHaveCount(0);
+		expect(await axe(page)).toEqual([]);
+
+		await page.keyboard.press('Escape');
+		await expect(
+			page
+				.getByRole('complementary', { name: 'Resumen de la semana' })
+				.getByRole('heading', { name: 'Reparto de la semana' })
+		).toBeVisible();
+		await expect(recipeName(page, MONDAY_DINNER)).toBeFocused();
+		await expect(page).toHaveURL(new RegExp(`week=${week}$`));
+	});
+
+	test('desktop: shows the photo only when the recipe has one; Back closes after switching', async ({
+		page,
+		request
+	}) => {
+		const week = addDays(CURRENT_WEEK, 84);
+		await seedPlan(request, week, { recipeIds: ALL_LEGUMBRES });
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+		await recipeName(page, '0-lunch').click();
+		const panel = page.getByRole('complementary', { name: 'Lentejas estofadas' });
+		await expect(panel.locator('img')).toHaveAttribute('src', /\/images\/min-original\.webp$/);
+		await expect(panel.getByRole('link', { name: 'Abrir en Mealie' })).toHaveAttribute(
+			'rel',
+			'external'
+		);
+
+		const other = (await recipeName(page, MONDAY_DINNER).textContent())!;
+		await recipeName(page, MONDAY_DINNER).click();
+		const next = page.getByRole('complementary', { name: other });
+		await expect(next.getByRole('heading', { name: other })).toBeVisible();
+		await expect(next.locator('img')).toHaveCount(0);
+
+		await page.goBack();
+		await expect(page.getByRole('complementary', { name: 'Resumen de la semana' })).toBeVisible();
+		await expect(page).toHaveURL(new RegExp(`week=${week}$`));
+	});
+
+	test.describe('phone', () => {
+		test.use({ viewport: { width: 390, height: 844 } });
+
+		test('opens as a sheet and Back closes it without leaving the week', async ({
+			page,
+			request
+		}) => {
+			const week = addDays(CURRENT_WEEK, 77);
+			await seedPlan(request, week, { recipeIds: ALL_LEGUMBRES });
+			await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
+			const name = (await recipeName(page, MONDAY_DINNER).textContent())!;
+			await recipeName(page, MONDAY_DINNER).click();
+			const dialog = page.getByRole('dialog');
+			await expect(dialog.getByRole('heading', { name })).toBeVisible();
+			await expect(dialog).toContainText('Se cocina el domingo');
+			expect(await axe(page)).toEqual([]);
+
+			await page.goBack();
+			await expect(dialog).toHaveCount(0);
+			await expect(page).toHaveURL(new RegExp(`/week\\?week=${week}$`));
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		});
+
+		test('the close button closes it and focus returns to the dish', async ({ page }) => {
+			await freshWeek(page);
+			await recipeName(page, MONDAY_DINNER).click();
+			const dialog = page.getByRole('dialog');
+			await expect(dialog).toBeVisible();
+			await dialog.getByRole('button', { name: 'Cerrar' }).click();
+			await expect(dialog).toHaveCount(0);
+			await expect(recipeName(page, MONDAY_DINNER)).toBeFocused();
+		});
+
+		test('"Cambiar" in the sheet keeps it open with the new dish', async ({ page }) => {
+			await freshWeek(page);
+			const before = (await recipeName(page, MONDAY_DINNER).textContent())!;
+			const url = page.url();
+			await recipeName(page, MONDAY_DINNER).click();
+			const dialog = page.getByRole('dialog');
+			await page.route('**/week?/swap*', (r) => setTimeout(() => r.continue(), 500));
+			const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
+			await dialog.getByRole('button', { name: 'Cambiar cena del lunes' }).click();
+			await expect(dialog.locator('.skeleton').first()).toBeVisible();
+			await expect(card(page, MONDAY_DINNER).locator('.skeleton')).toBeVisible();
+			await reloaded;
+			await expect(recipeName(page, MONDAY_DINNER)).not.toHaveText(before);
+			const after = (await recipeName(page, MONDAY_DINNER).textContent())!;
+			await expect(dialog.getByRole('heading', { level: 2 })).toHaveText(after);
+			await page.goBack();
+			await expect(dialog).toHaveCount(0);
+			await expect(page).toHaveURL(url);
+		});
+	});
+});

@@ -1,5 +1,5 @@
 import type { Meal, ProteinTag, UnmetQuota } from '../core/types';
-import { addDays, currentWeekStart, dayName } from '../core/dates';
+import { addDays, currentWeekStart, dayName, weekdayOf } from '../core/dates';
 import type { Day } from '../core/types';
 
 export const TAG_LABELS: Record<ProteinTag, string> = {
@@ -115,3 +115,11 @@ export function formStatusText(form: unknown): string {
 	if (f.saved) return f.action === 'import' ? 'Configuración importada' : 'Configuración guardada';
 	return '';
 }
+
+export const cookingText = (day: Day) => `Se cocina el ${dayName(day).toLowerCase()}`;
+
+export const thawText = (date: string) =>
+	`Descongelar el ${dayName(weekdayOf(date)).toLowerCase()} ${Number(date.slice(-2))}`;
+
+export const keepingText = (freezable: boolean, fridgeDays: number) =>
+	`${freezable ? 'Se congela' : 'No se congela'} · aguanta ${fridgeDays} ${fridgeDays === 1 ? 'día' : 'días'} en nevera`;

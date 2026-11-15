@@ -1,34 +1,26 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { dayName } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import type { PlannedSlot, Slot } from '#lib/core/types.ts';
-	import { announce } from './live-status.svelte.ts';
 	import Icon from './Icon.svelte';
 	import { MEAL_LABELS, TAG_LABELS } from './labels';
-	import { createPending } from './pending.svelte.ts';
+	import type { SlotActions } from './slot-actions.svelte.ts';
 
 	interface Props {
 		slot: Slot;
 		planned: PlannedSlot | undefined; // undefined: generation could not fill the slot
-		recipe: { name: string; slug: string } | undefined;
-		recipeBaseUrl?: string | null;
+		recipe: { name: string } | undefined;
+		actions: SlotActions;
 		weekStart: string;
 		locked: boolean;
 		onOpen?: (key: string) => void;
 	}
-	let { slot, planned, recipe, recipeBaseUrl = null, weekStart, locked, onOpen }: Props = $props();
+	let { slot, planned, recipe, actions, weekStart, locked, onOpen }: Props = $props();
 
 	const key = $derived(slotKey(slot));
 	const meal = $derived(MEAL_LABELS[slot.meal]);
-	// Extra screen-reader context so the repeated "Cambiar"/"Fijar" buttons are distinguishable.
-	const where = $derived(`${meal.toLowerCase()} del ${dayName(slot.day).toLowerCase()}`);
-	const href = $derived(
-		recipe && recipeBaseUrl ? `${recipeBaseUrl}${encodeURIComponent(recipe.slug)}` : null
-	);
-
-	const swapping = createPending();
-	const pinning = createPending();
+	const where = $derived(actions.where);
+	const swapping = $derived(actions.swapping);
 </script>
 
 <article class="slot" data-slot={key} aria-labelledby="slot-{key}">
@@ -57,21 +49,7 @@
 	</div>
 	{#if planned?.kind === 'recipe'}
 		<div class="actions">
-			{#if href}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie link -->
-				<a class="icon-button" {href} rel="external" aria-label="Abrir {recipe?.name} en Mealie">
-					<Icon name="external" size={20} />
-				</a>
-			{/if}
-			<form
-				method="POST"
-				action="?/swap&week={weekStart}"
-				use:enhance={(input) => {
-					const done = swapping.submit(input);
-					if (done) announce(`Cambiando ${where}…`);
-					return done;
-				}}
-			>
+			<form method="POST" action="?/swap&week={weekStart}" use:enhance={actions.swap}>
 				<input type="hidden" name="slot" value={key} />
 				<button
 					class="icon-button"
@@ -86,7 +64,7 @@
 					<span class="visually-hidden">Cambiar {where}</span>
 				</button>
 			</form>
-			<form method="POST" action="?/pin&week={weekStart}" use:enhance={pinning.submit}>
+			<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
 				<input type="hidden" name="slot" value={key} />
 				<button class="icon-button" aria-pressed={planned.pinned} disabled={locked}>
 					<Icon name="pin" size={20} />

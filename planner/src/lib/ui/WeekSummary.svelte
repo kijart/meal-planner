@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { SubmitFunction } from '$app/forms';
+	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { dayName } from '#lib/core/dates.ts';
 	import type { Day, ProteinTag } from '#lib/core/types.ts';
@@ -22,8 +23,10 @@
 		} | null;
 		generate: Action;
 		confirm: Action;
+		/** Shown in place of the summary panel (wide screens only). */
+		detail?: Snippet;
 	}
-	let { confirmed, quotaSummary, sessionCounts, generate, confirm }: Props = $props();
+	let { confirmed, quotaSummary, sessionCounts, generate, confirm, detail }: Props = $props();
 
 	const platos = (n: number) => `${n} ${n === 1 ? 'plato' : 'platos'}`;
 </script>
@@ -34,32 +37,36 @@
 			>{confirmed ? 'Confirmada' : 'Borrador'}</span
 		>
 	</p>
-	<aside class="card" aria-label="Resumen de la semana">
-		<h2>Reparto de la semana</h2>
-		<ul>
-			{#each quotaSummary as q (q.tag)}
-				<li class:short={q.planned < q.target}>
-					<span>{TAG_LABELS[q.tag]}</span>
-					<span>{q.planned} / {q.target}</span>
-				</li>
-			{/each}
-		</ul>
-		{#if sessionCounts}
-			<h2>Sesiones</h2>
+	{#if detail}
+		<div class="card panel">{@render detail()}</div>
+	{:else}
+		<aside class="card panel" aria-label="Resumen de la semana">
+			<h2>Reparto de la semana</h2>
 			<ul>
-				<li><span>Domingo</span><span>{platos(sessionCounts.sunday)}</span></li>
-				{#if sessionCounts.midweek}
-					<li>
-						<span>{dayName(sessionCounts.midweek.day)}</span>
-						<span>{platos(sessionCounts.midweek.count)}</span>
+				{#each quotaSummary as q (q.tag)}
+					<li class:short={q.planned < q.target}>
+						<span>{TAG_LABELS[q.tag]}</span>
+						<span>{q.planned} / {q.target}</span>
 					</li>
-				{/if}
-				{#if sessionCounts.fromFreezer > 0}
-					<li><span>Del congelador</span><span>{sessionCounts.fromFreezer}</span></li>
-				{/if}
+				{/each}
 			</ul>
-		{/if}
-	</aside>
+			{#if sessionCounts}
+				<h2>Sesiones</h2>
+				<ul>
+					<li><span>Domingo</span><span>{platos(sessionCounts.sunday)}</span></li>
+					{#if sessionCounts.midweek}
+						<li>
+							<span>{dayName(sessionCounts.midweek.day)}</span>
+							<span>{platos(sessionCounts.midweek.count)}</span>
+						</li>
+					{/if}
+					{#if sessionCounts.fromFreezer > 0}
+						<li><span>Del congelador</span><span>{sessionCounts.fromFreezer}</span></li>
+					{/if}
+				</ul>
+			{/if}
+		</aside>
+	{/if}
 	<div class="actions">
 		<form class="generate" method="POST" action={generate.action} use:enhance={generate.submit}>
 			<button disabled={generate.active || generate.disabled}>
@@ -85,7 +92,7 @@
 		margin: 0;
 	}
 
-	aside {
+	.panel {
 		display: none;
 	}
 
@@ -155,7 +162,7 @@
 			order: 0;
 		}
 
-		aside {
+		.panel {
 			display: block;
 		}
 
