@@ -60,7 +60,17 @@ test('serves the favicon, manifest and icons', async ({ page, request }) => {
 	}
 	const manifest = await (await request.get('/manifest.webmanifest')).json();
 	expect(manifest.name).toBe('Meal Planner');
-	expect(manifest.icons).toHaveLength(2);
+	expect(manifest.icons.map((i: { purpose: string }) => i.purpose)).toEqual([
+		'any',
+		'any',
+		'maskable',
+		'maskable'
+	]);
+	for (const icon of manifest.icons as { src: string }[]) {
+		expect(icon.src).not.toMatch(/^\//);
+		const url = new URL(icon.src, new URL('/manifest.webmanifest', page.url())).pathname;
+		expect((await request.get(url)).status(), url).toBe(200);
+	}
 });
 
 test('header shows the brand linking to the week', async ({ page }) => {
