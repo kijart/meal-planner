@@ -101,3 +101,17 @@ export function reservedText(
 	const { day, meal } = reservedFor.slot;
 	return `Semana del ${d}/${m} · ${MEAL_LABELS[meal]} del ${dayName(day).toLowerCase()}`;
 }
+
+export function formStatusText(form: unknown): string {
+	if (typeof form !== 'object' || form === null) return '';
+	const f = form as {
+		confirmed?: unknown;
+		noAlternative?: unknown;
+		saved?: unknown;
+		action?: unknown;
+	};
+	if (f.confirmed) return 'Semana guardada en Mealie';
+	if (f.noAlternative) return 'No hay otra receta que encaje para este hueco.';
+	if (f.saved) return f.action === 'import' ? 'Configuración importada' : 'Configuración guardada';
+	return '';
+}

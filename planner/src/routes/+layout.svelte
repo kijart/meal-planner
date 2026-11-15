@@ -1,8 +1,9 @@
 <script lang="ts">
 	import '../app.css';
 	import { asset, resolve } from '$app/paths';
-	import { navigating } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import Nav from '#lib/ui/Nav.svelte';
+	import { formStatusText } from '#lib/ui/labels.ts';
 	import { liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import { pageBusy } from '#lib/ui/page-busy.svelte.ts';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
@@ -20,6 +21,9 @@
 			slowNavigation = false;
 		};
 	});
+	const statusText = $derived(
+		liveStatus.text && liveStatus.form === page.form ? liveStatus.text : formStatusText(page.form)
+	);
 	const busy = $derived(pageBusy.active || slowNavigation);
 </script>
 
@@ -31,7 +35,7 @@
 	</a>
 	<Nav />
 </header>
-<p class="status" role="status">{liveStatus.text}</p>
+<p class="status" role="status">{statusText}</p>
 {#if busy}
 	<ProgressBar />
 {/if}

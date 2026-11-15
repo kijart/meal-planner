@@ -1,11 +1,9 @@
-export const liveStatus = $state({ text: '' });
+import { page } from '$app/state';
 
-// Mirrors a page's status text into the layout's live region, which sits outside the inert <main>.
-export function useLiveStatus(text: () => string) {
-	$effect(() => {
-		liveStatus.text = text();
-	});
-	$effect(() => () => {
-		liveStatus.text = '';
-	});
+// Client-only messages for in-flight actions; valid only until the next action result arrives.
+export const liveStatus = $state<{ text: string; form: unknown }>({ text: '', form: null });
+
+export function announce(text: string) {
+	liveStatus.text = text;
+	liveStatus.form = page.form;
 }

@@ -156,3 +156,13 @@ test('has no axe violations with errors shown', async ({ page }) => {
 		.analyze();
 	expect(results.violations).toEqual([]);
 });
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('saving settings shows the saved status', async ({ page }) => {
+		await page.goto('/settings');
+		await page.getByRole('button', { name: /^Guardar/ }).click();
+		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	});
+});

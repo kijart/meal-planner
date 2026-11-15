@@ -6,7 +6,7 @@
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
-	import { useLiveStatus } from '#lib/ui/live-status.svelte.ts';
+	import { announce, liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import SlotCard from '#lib/ui/SlotCard.svelte';
 	import WeekNav from '#lib/ui/WeekNav.svelte';
 	import { unmetMessage, weekHeading } from '#lib/ui/labels.ts';
@@ -29,34 +29,21 @@
 		}));
 	});
 
-	// A pending/done message is only valid for the `form` it was announced with.
-	let announced = $state<{ text: string; form: typeof form }>({ text: '', form: null });
-	const statusText = $derived(
-		announced.text && announced.form === form
-			? announced.text
-			: form?.confirmed
-				? 'Semana guardada en Mealie'
-				: form?.noAlternative
-					? 'No hay otra receta que encaje para este hueco.'
-					: ''
-	);
-	useLiveStatus(() => statusText);
-	const announce = (text: string) => {
-		announced = { text, form };
-	};
+	$effect(() => () => {
+		liveStatus.text = '';
+	});
 
 	// Generating swaps the page content; move focus to the heading so it isn't lost.
 	let heading: HTMLHeadingElement | undefined = $state();
 	const generating = createPending({
 		blockPage: true,
 		after(result) {
-			if (result.type === 'success') {
-				heading?.focus();
-				announce('Semana generada');
-			} else announce('');
+			if (result.type !== 'success') return;
+			heading?.focus();
+			announce('Semana generada');
 		}
 	});
-	const confirming = createPending({ after: () => announce('') });
+	const confirming = createPending();
 	const withStatus =
 		(pending: ReturnType<typeof createPending>, text: string): SubmitFunction =>
 		(input) => {

@@ -5,7 +5,6 @@
 	import { ALL_SLOTS } from '#lib/core/types.ts';
 	import type { HouseholdConfig, ProteinTag } from '#lib/core/types.ts';
 	import { dayName } from '#lib/core/dates.ts';
-	import { useLiveStatus } from '#lib/ui/live-status.svelte.ts';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { MEAL_LABELS, TAG_LABELS, portionsText } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
@@ -114,14 +113,6 @@
 		members = members.filter((m) => m.key !== key);
 		queueMicrotask(() => requestAnimationFrame(() => addButton?.focus()));
 	}
-
-	useLiveStatus(() =>
-		form && 'saved' in form && form.saved
-			? form.action === 'import'
-				? 'Configuración importada'
-				: 'Configuración guardada'
-			: ''
-	);
 </script>
 
 <svelte:head>

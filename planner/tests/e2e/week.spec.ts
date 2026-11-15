@@ -336,3 +336,15 @@ test('failed confirm resets the busy state', async ({ page, request }) => {
 	await expect(page.getByRole('button', { name: 'Confirmar semana' })).toBeEnabled();
 	await expect(page.locator('main')).not.toHaveAttribute('aria-busy', /.*/);
 });
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('confirming still shows the saved status', async ({ page, request }) => {
+		const week = addDays(CURRENT_WEEK, 70);
+		await seedPlan(request, week);
+		await page.goto(`/week?week=${week}`);
+		await page.getByRole('button', { name: 'Confirmar semana' }).click();
+		await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
+	});
+});

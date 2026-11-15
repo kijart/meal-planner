@@ -3,6 +3,7 @@ import {
 	dateText,
 	expiresSoon,
 	forecastLineText,
+	formStatusText,
 	mealieErrorText,
 	noWeekText,
 	portionsText,
@@ -87,5 +88,22 @@ describe('freezer labels', () => {
 		expect(reservedText({ weekStart: '2026-11-15', slot: { day: 1, meal: 'dinner' } })).toBe(
 			'Semana del 15/11 · Cena del lunes'
 		);
+	});
+});
+
+describe('formStatusText', () => {
+	it('maps action results to their status text', () => {
+		expect(formStatusText({ confirmed: true })).toBe('Semana guardada en Mealie');
+		expect(formStatusText({ noAlternative: true })).toBe(
+			'No hay otra receta que encaje para este hueco.'
+		);
+		expect(formStatusText({ saved: true, action: 'save' })).toBe('Configuración guardada');
+		expect(formStatusText({ saved: true, action: 'import' })).toBe('Configuración importada');
+	});
+
+	it('is empty for errors and missing results', () => {
+		expect(formStatusText({ error: 'x' })).toBe('');
+		expect(formStatusText(null)).toBe('');
+		expect(formStatusText(undefined)).toBe('');
 	});
 });
