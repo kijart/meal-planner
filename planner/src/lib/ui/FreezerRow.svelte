@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import type { FreezerItem } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
@@ -18,8 +19,11 @@
 
 	const saving = createPending();
 	const removing = createPending({
-		after: () => {
+		after: async (result) => {
 			confirming = false;
+			if (result.type === 'success') return;
+			await tick();
+			removeButton?.focus();
 		}
 	});
 

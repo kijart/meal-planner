@@ -109,6 +109,26 @@ test('removal asks for confirmation in place and can be cancelled', async ({ pag
 	await expect(page.getByRole('row', { name: /Crema/ })).toHaveCount(0);
 });
 
+test('a failed remove returns focus to that row\'s "Quitar" button', async ({ page, request }) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
+	await page.route('**/freezer?/remove*', (r) =>
+		r.fulfill({
+			contentType: 'application/json',
+			body: JSON.stringify({
+				type: 'failure',
+				status: 400,
+				data: JSON.stringify([{ error: 1 }, 'Elemento no válido'])
+			})
+		})
+	);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	const row = page.getByRole('row', { name: /Crema/ });
+	await row.getByRole('button', { name: /^Quitar/ }).click();
+	await row.getByRole('button', { name: /^Confirmar/ }).click();
+	await expect(page.getByRole('alert')).toContainText('Elemento no válido');
+	await expect(row.getByRole('button', { name: /^Quitar/ })).toBeFocused();
+});
+
 test('shows "Caduca pronto" and the reservation text', async ({ page, request }) => {
 	const week = addDays(TODAY, 7);
 	await seedFreezer(request, [
