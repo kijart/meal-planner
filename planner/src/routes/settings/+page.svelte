@@ -382,7 +382,7 @@
 	select {
 		min-height: 2.75rem;
 		padding: 0 0.5rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--control-border);
 		border-radius: var(--radius);
 		background: var(--surface);
 		color: var(--text);

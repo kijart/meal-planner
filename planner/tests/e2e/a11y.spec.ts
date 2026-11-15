@@ -146,3 +146,43 @@ test.describe('dark mode', () => {
 		});
 	}
 });
+
+function luminance(rgb: number[]) {
+	const [r, g, b] = rgb.map((v) => {
+		const c = v / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const channels = (css: string) =>
+	css
+		.match(/[\d.]+/g)!
+		.slice(0, 3)
+		.map(Number);
+
+for (const scheme of ['light', 'dark'] as const) {
+	test.describe(`${scheme} form control borders`, () => {
+		test.use({ colorScheme: scheme });
+
+		for (const [path, selector] of [
+			['/settings', 'input[name="members.0.name"]'],
+			['/settings', 'select'],
+			['/freezer', 'input[name="portions"]'],
+			['/freezer', 'select']
+		]) {
+			test(`${path} ${selector} border has 3:1 contrast`, async ({ page }) => {
+				await page.goto(path);
+				const { border, bg } = await page
+					.locator(selector)
+					.first()
+					.evaluate((el) => {
+						const cs = getComputedStyle(el);
+						return { border: cs.borderTopColor, bg: cs.backgroundColor };
+					});
+				const [a, b] = [luminance(channels(border)), luminance(channels(bg))].sort((x, y) => y - x);
+				expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(3);
+			});
+		}
+	});
+}

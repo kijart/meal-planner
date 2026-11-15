@@ -4,6 +4,7 @@
 	--text: #1f2421;
 	--muted: #4f5a54;
 	--border: #c9d0cb;
+	--control-border: #737d77;
 	--accent: #1f6b45;
 	--accent-text: #ffffff;
 	--focus: #0b57d0;
@@ -28,6 +29,7 @@
 		--text: #eef1ee;
 		--muted: #b4beb8;
 		--border: #3a443e;
+		--control-border: #7a847e;
 		--accent: #7bd6a2;
 		--accent-text: #0e1a13;
 		--focus: #8ab4f8;
