@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { dayName } from '#lib/core/dates.ts';
+	import { dayName, slotDate } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
-	import { ALL_SLOTS } from '#lib/core/types.ts';
+	import { ALL_SLOTS, type Day } from '#lib/core/types.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
@@ -33,6 +33,16 @@
 	$effect(() => () => {
 		liveStatus.text = '';
 	});
+
+	// Keeps focused rows clear of the sticky confirm bar (WCAG 2.4.11).
+	$effect(() => {
+		if (!data.plan) return;
+		document.documentElement.classList.add('sticky-confirm');
+		return () => document.documentElement.classList.remove('sticky-confirm');
+	});
+
+	const dayLabel = (day: Day) =>
+		`${dayName(day)} ${Number(slotDate(data.weekStart, { day, meal: 'lunch' }).slice(-2))}`;
 
 	// Generating swaps the page content; move focus to the heading so it isn't lost.
 	let heading: HTMLHeadingElement | undefined = $state();
@@ -93,7 +103,7 @@
 		<div class="days">
 			{#each days as { day, slots } (day)}
 				<section class="card" aria-labelledby="day-{day}">
-					<h2 id="day-{day}">{dayName(day)}</h2>
+					<h2 id="day-{day}">{dayLabel(day)}</h2>
 					<ul>
 						{#each slots as { slot, planned } (slotKey(slot))}
 							<li>
@@ -153,7 +163,10 @@
 
 	h2 {
 		margin: 0 0 0.25rem;
-		font-size: 1.125rem;
+		color: var(--muted);
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 	}
 
 	ul {

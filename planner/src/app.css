@@ -46,6 +46,24 @@
 	box-sizing: border-box;
 }
 
+html {
+	scroll-padding-bottom: var(--sticky-extra, 0rem);
+}
+
+@media (max-width: 47.99rem) {
+	html {
+		scroll-padding-bottom: calc(
+			var(--nav-height) + env(safe-area-inset-bottom) + var(--sticky-extra, 0rem)
+		);
+	}
+}
+
+@media (max-width: 63.99rem) {
+	html.sticky-confirm {
+		--sticky-extra: 4rem;
+	}
+}
+
 body {
 	margin: 0;
 	background: var(--bg);

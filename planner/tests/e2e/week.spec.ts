@@ -336,6 +336,19 @@ test('phone keeps confirm in view above the tab bar and has no summary region', 
 	expect(confirm!.y + confirm!.height).toBeLessThanOrEqual(tabs!.y);
 });
 
+test('phone: a tabbed-to row is not covered by the sticky confirm bar', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await freshWeek(page);
+	const last = card(page, '5-dinner').getByRole('button', { name: /^Cambiar/ });
+	await page.locator('body').focus();
+	for (let i = 0; i < 80 && !(await last.evaluate((el) => el === document.activeElement)); i++)
+		await page.keyboard.press('Tab');
+	await expect(last).toBeFocused();
+	const row = await last.boundingBox();
+	const confirm = await page.getByRole('button', { name: 'Confirmar semana' }).boundingBox();
+	expect(row!.y + row!.height).toBeLessThanOrEqual(confirm!.y);
+});
+
 test('swap busy only on its slot', async ({ page }) => {
 	await freshWeek(page);
 	await page.route('**/week?/swap*', (r) => setTimeout(() => r.continue(), 800));
