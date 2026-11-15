@@ -58,7 +58,7 @@
 </script>
 
 <svelte:head>
-	<title>Semana</title>
+	<title>Semana · Meal Planner</title>
 </svelte:head>
 
 <h1 tabindex="-1" bind:this={heading}>{weekHeading(data.weekStart)}</h1>

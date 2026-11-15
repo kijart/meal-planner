@@ -29,7 +29,7 @@
 </script>
 
 <svelte:head>
-	<title>Congelador</title>
+	<title>Congelador · Meal Planner</title>
 </svelte:head>
 
 <h1>Congelador</h1>

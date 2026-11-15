@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-	<title>Sesiones de cocina</title>
+	<title>Sesiones de cocina · Meal Planner</title>
 </svelte:head>
 
 <h1>Sesiones de cocina</h1>

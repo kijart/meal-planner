@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Ayuda</title>
+	<title>Ayuda · Meal Planner</title>
 </svelte:head>
 
 <h1>Cómo usar el planificador</h1>

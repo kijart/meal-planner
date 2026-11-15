@@ -116,7 +116,7 @@
 </script>
 
 <svelte:head>
-	<title>Ajustes</title>
+	<title>Ajustes · Meal Planner</title>
 </svelte:head>
 
 <h1>Ajustes</h1>

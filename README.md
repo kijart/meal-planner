@@ -1,4 +1,6 @@
-# Meal planner
+<p align="center"><img src="planner/static/logo.svg" alt="" width="64" height="64"></p>
+
+# Meal Planner
 
 A small family meal planner that sits next to a self-hosted [Mealie](https://mealie.io).
 Mealie keeps the recipes. The planner (a SvelteKit app, UI in Spanish) builds the week:

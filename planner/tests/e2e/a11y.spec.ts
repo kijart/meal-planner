@@ -62,3 +62,26 @@ test('serves the favicon, manifest and icons', async ({ page, request }) => {
 	expect(manifest.name).toBe('Meal Planner');
 	expect(manifest.icons).toHaveLength(2);
 });
+
+test('header shows the brand linking to the week', async ({ page }) => {
+	await page.goto('/help');
+	const brand = page.getByRole('link', { name: 'Meal Planner', exact: true });
+	await expect(brand).toBeVisible();
+	await expect(brand).toHaveAttribute('href', /\/week$/);
+});
+
+test('page titles carry the app name', async ({ page }) => {
+	await page.goto('/week');
+	await expect(page).toHaveTitle('Semana · Meal Planner');
+	await page.goto('/help');
+	await expect(page).toHaveTitle('Ayuda · Meal Planner');
+});
+
+test('/week has no axe violations in dark mode', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.goto('/week');
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+		.analyze();
+	expect(results.violations).toEqual([]);
+});
