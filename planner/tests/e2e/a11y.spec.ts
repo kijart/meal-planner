@@ -44,3 +44,21 @@ test('help page explains the weekly flow and links to each page', async ({ page 
 		await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 	}
 });
+
+test('serves the favicon, manifest and icons', async ({ page, request }) => {
+	await page.goto('/week');
+	await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /favicon\.svg$/);
+	for (const path of [
+		'/favicon.svg',
+		'/logo.svg',
+		'/manifest.webmanifest',
+		'/icons/icon-192.png',
+		'/icons/icon-512.png',
+		'/icons/apple-touch-icon.png'
+	]) {
+		expect((await request.get(path)).status(), path).toBe(200);
+	}
+	const manifest = await (await request.get('/manifest.webmanifest')).json();
+	expect(manifest.name).toBe('Meal Planner');
+	expect(manifest.icons).toHaveLength(2);
+});
