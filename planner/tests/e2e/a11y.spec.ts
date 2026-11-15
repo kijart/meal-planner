@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 const pages = [
 	{ path: '/week', link: 'Semana' },
@@ -22,6 +22,62 @@ for (const { path, link } of pages) {
 		expect(results.violations).toEqual([]);
 	});
 }
+
+test.describe('theme cookie', () => {
+	const setTheme = (context: BrowserContext, value: string) =>
+		context.addCookies([{ name: 'theme', value, url: 'http://localhost:4173' }]);
+	const bodyBg = (page: Page) =>
+		page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+	test.describe('under a light system', () => {
+		test.use({ colorScheme: 'light' });
+
+		test('dark is forced and passes axe', async ({ page, context }) => {
+			await setTheme(context, 'dark');
+			for (const path of ['/week', '/settings']) {
+				await page.goto(path);
+				await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+				expect(await bodyBg(page)).toBe('rgb(21, 24, 22)');
+				const results = await new AxeBuilder({ page })
+					.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+					.analyze();
+				expect(results.violations).toEqual([]);
+			}
+		});
+
+		test('an unknown value follows the system', async ({ page, context }) => {
+			await setTheme(context, 'blue');
+			await page.goto('/week');
+			await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+			expect(await bodyBg(page)).toBe('rgb(246, 247, 245)');
+		});
+	});
+
+	test.describe('under a dark system', () => {
+		test.use({ colorScheme: 'dark' });
+
+		test('light is forced, controls included, and passes axe', async ({ page, context }) => {
+			await setTheme(context, 'light');
+			for (const path of ['/week', '/settings']) {
+				await page.goto(path);
+				await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+				expect(await bodyBg(page)).toBe('rgb(246, 247, 245)');
+				expect(
+					await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+				).toBe('light');
+				const results = await new AxeBuilder({ page })
+					.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+					.analyze();
+				expect(results.violations).toEqual([]);
+			}
+		});
+
+		test('without a cookie the system theme is used', async ({ page }) => {
+			await page.goto('/week');
+			expect(await bodyBg(page)).toBe('rgb(21, 24, 22)');
+		});
+	});
+});
 
 test('GET / redirects to /week', async ({ page }) => {
 	await page.goto('/');
