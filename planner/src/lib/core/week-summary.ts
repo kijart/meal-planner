@@ -1,7 +1,7 @@
 import { addDays, slotDate } from './dates';
 import type { WeekSessions } from './sessions';
-import { slotKey } from './slot-key';
-import type { Day, ProteinTag, Quota, Slot, WeekPlan } from './types';
+import { sameSlot, slotKey } from './slot-key';
+import type { Day, ProteinTag, Quota, WeekPlan } from './types';
 
 export function quotaSummary(
 	plan: WeekPlan,
@@ -26,8 +26,6 @@ export function sessionCounts(
 		fromFreezer: plan.slots.filter((s) => s.kind === 'recipe' && s.freezerItemId !== null).length
 	};
 }
-
-const sameSlot = (a: Slot, b: Slot) => a.day === b.day && a.meal === b.meal;
 
 export function slotCooking(
 	plan: WeekPlan,

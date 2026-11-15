@@ -1,5 +1,6 @@
 import { canServe } from './keeping';
 import { weightedPick } from './random';
+import { sameSlot } from './slot-key';
 import {
 	ALL_SLOTS,
 	type FreezerItem,
@@ -28,7 +29,6 @@ const MAX_ATTEMPTS = 50;
 // Hard sub-quotas are filled first so the broader tags can't use up their recipes or slots.
 const HARD_TAGS: ProteinTag[] = ['pescado-azul', 'carne-blanca'];
 
-const sameSlot = (a: Slot, b: Slot) => a.day === b.day && a.meal === b.meal;
 const slotIndex = (s: Slot) => ALL_SLOTS.findIndex((x) => sameSlot(x, s));
 const sortSlots = (slots: PlannedSlot[]) =>
 	[...slots].sort((a, b) => slotIndex(a.slot) - slotIndex(b.slot));

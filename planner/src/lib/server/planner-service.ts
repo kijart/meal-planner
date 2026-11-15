@@ -4,6 +4,7 @@ import { addDays, addMonths, slotDate } from '../core/dates';
 import { householdFactor } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
+import { sameSlot } from '../core/slot-key';
 import { buildForecast, type Forecast } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { ALL_SLOTS } from '../core/types';
@@ -206,8 +207,6 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 		mealieError: list.status === 'rejected' ? (list.reason as MealieError) : null
 	};
 }
-
-const sameSlot = (a: Slot, b: Slot) => a.day === b.day && a.meal === b.meal;
 
 function requireWeek(deps: PlannerDeps, weekStart: string): StoredWeek {
 	const week = getWeek(deps.db, weekStart);
