@@ -85,3 +85,44 @@ test('/week has no axe violations in dark mode', async ({ page }) => {
 		.analyze();
 	expect(results.violations).toEqual([]);
 });
+
+test('desktop header shows the main links and help at the top', async ({ page }) => {
+	await page.goto('/week');
+	const nav = page.getByRole('navigation', { name: 'Principal' });
+	for (const name of ['Semana', 'Sesiones', 'Congelador', 'Ajustes', 'Ayuda']) {
+		const box = await nav.getByRole('link', { name, exact: true }).boundingBox();
+		expect(box, name).not.toBeNull();
+		expect(box!.y, name).toBeLessThan(100);
+	}
+});
+
+test.describe('phone', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('bottom tab bar', async ({ page }) => {
+		await page.goto('/week');
+		const nav = page.getByRole('navigation', { name: 'Principal' });
+		for (const name of ['Semana', 'Sesiones', 'Congelador', 'Ajustes']) {
+			const link = nav.getByRole('link', { name, exact: true });
+			await expect(link).toBeVisible();
+			expect((await link.boundingBox())!.y, name).toBeGreaterThan(844 - 100);
+		}
+		await expect(nav.getByRole('link', { name: 'Semana', exact: true })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		const help = nav.getByRole('link', { name: 'Ayuda', exact: true });
+		await expect(help).toBeVisible();
+		expect((await help.boundingBox())!.y).toBeLessThan(100);
+	});
+
+	for (const { path } of pages) {
+		test(`axe at phone width ${path}`, async ({ page }) => {
+			await page.goto(path);
+			const results = await new AxeBuilder({ page })
+				.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+				.analyze();
+			expect(results.violations).toEqual([]);
+		});
+	}
+});

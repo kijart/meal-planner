@@ -22,9 +22,12 @@
 <style>
 	header {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
+		justify-content: space-between;
 		gap: 0 0.5rem;
+		padding-block: 0.25rem;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
 	}
 
 	.brand {
@@ -37,5 +40,11 @@
 		font-weight: 700;
 		font-size: 1.125rem;
 		text-decoration: none;
+	}
+
+	@media (max-width: 47.99rem) {
+		main {
+			padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space));
+		}
 	}
 </style>
