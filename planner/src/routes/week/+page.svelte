@@ -6,6 +6,7 @@
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
+	import { useLiveStatus } from '#lib/ui/live-status.svelte.ts';
 	import SlotCard from '#lib/ui/SlotCard.svelte';
 	import WeekNav from '#lib/ui/WeekNav.svelte';
 	import { unmetMessage, weekHeading } from '#lib/ui/labels.ts';
@@ -39,6 +40,7 @@
 					? 'No hay otra receta que encaje para este hueco.'
 					: ''
 	);
+	useLiveStatus(() => statusText);
 	const announce = (text: string) => {
 		announced = { text, form };
 	};
@@ -81,8 +83,6 @@
 {#each data.plan?.unmet ?? [] as u (u.tag)}
 	<ErrorBanner message={unmetMessage(u)} />
 {/each}
-
-<p class="status" role="status">{statusText}</p>
 
 {#if data.plan}
 	<p>{data.confirmed ? 'Semana confirmada en Mealie.' : 'Borrador sin confirmar.'}</p>
@@ -138,10 +138,6 @@
 {/if}
 
 <style>
-	.status:empty {
-		margin: 0;
-	}
-
 	.actions {
 		display: flex;
 		flex-wrap: wrap;

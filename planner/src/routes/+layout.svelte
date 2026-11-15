@@ -3,6 +3,7 @@
 	import { asset, resolve } from '$app/paths';
 	import { navigating } from '$app/state';
 	import Nav from '#lib/ui/Nav.svelte';
+	import { liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import { pageBusy } from '#lib/ui/page-busy.svelte.ts';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import type { LayoutProps } from './$types';
@@ -30,6 +31,7 @@
 	</a>
 	<Nav />
 </header>
+<p class="status" role="status">{liveStatus.text}</p>
 {#if busy}
 	<ProgressBar />
 {/if}
@@ -38,6 +40,17 @@
 </main>
 
 <style>
+	.status {
+		max-width: 60rem;
+		margin: 0 auto;
+		padding: var(--space) var(--space) 0;
+		font-weight: 600;
+	}
+
+	.status:empty {
+		padding: 0;
+	}
+
 	header {
 		display: flex;
 		align-items: center;

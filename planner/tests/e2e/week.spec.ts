@@ -320,6 +320,8 @@ test('generate blocks the page', async ({ page }) => {
 	await page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }).click();
 	await expect(page.locator('main')).toHaveAttribute('aria-busy', 'true');
 	await expect(page.getByTestId('progress')).toBeVisible();
+	await expect(page.getByRole('status')).toHaveText('Generando semana…');
+	await expect(page.locator('main').getByRole('status')).toHaveCount(0);
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
 	await expect(page.locator('main')).not.toHaveAttribute('aria-busy', /.*/);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
