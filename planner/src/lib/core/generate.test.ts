@@ -39,7 +39,6 @@ const recipeSlots = (plan: WeekPlan): RecipeSlot[] =>
 const countBy = (plan: WeekPlan, tag: string) =>
 	recipeSlots(plan).filter((s) => s.quotaTag === tag).length;
 
-// Checks every hard rule of a generated plan.
 function expectRulesHold(plan: WeekPlan, input: GenerateInput) {
 	const byId = new Map(input.recipes.map((r) => [r.id, r]));
 	const slots = recipeSlots(plan);

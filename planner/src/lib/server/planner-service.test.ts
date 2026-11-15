@@ -27,9 +27,9 @@ import {
 	togglePin
 } from './planner-service';
 
-const WEEK = '2026-11-15'; // Sunday
+const WEEK = '2026-11-15';
 const TODAY = '2026-11-14';
-const FACTOR = 3.1; // default household
+const FACTOR = 3.1;
 
 const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	id,
@@ -282,7 +282,7 @@ describe('confirmWeek', () => {
 		plan.slots = plan.slots.map((s) =>
 			s.kind === 'recipe' && s.freezerItemId === frozenId ? { ...s, freezerItemId: null } : s
 		);
-		plan.slots[0] = { ...plan.slots[0], freezerItemId: frozenId } as PlannedSlot; // day 0 lunch
+		plan.slots[0] = { ...plan.slots[0], freezerItemId: frozenId } as PlannedSlot;
 		saveDraft(db, { weekStart: WEEK, plan, cookDouble: ['r2'] });
 		const portionsOf = (today: string) =>
 			listFreezer(db, today, FACTOR).find((i) => i.id === frozenId)?.portions;
@@ -559,7 +559,7 @@ describe('week page service', () => {
 				reservedFor: null
 			});
 		const onePortion = add(1, '2027-01-01');
-		const expired = add(6, '2026-11-14'); // the day before the week starts
+		const expired = add(6, '2026-11-14');
 		for (const seed of [1, 2, 3, 4, 5]) {
 			const ids = recipeSlots((await generateDraft(deps, WEEK, seed)).plan).map(
 				(s) => s.freezerItemId

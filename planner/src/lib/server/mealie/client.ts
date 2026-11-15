@@ -40,7 +40,6 @@ export interface MealieClientOptions {
 
 const FETCH_CONCURRENCY = 5;
 
-/** Runs `fn` over `items` with at most `limit` calls in flight, keeping order. */
 async function mapLimit<T, R>(
 	items: T[],
 	limit: number,

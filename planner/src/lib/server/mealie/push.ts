@@ -50,10 +50,7 @@ function listName(weekStart: string, s: Session): string {
 	return `Compra ${dayName(s.day).toLowerCase()} ${dd}/${mm}`;
 }
 
-/**
- * Creates the week's plan entries and one shopping list per session in Mealie. On any failure it
- * deletes what this call created (best effort) and rethrows the original error.
- */
+// On failure, deletes what this call created (best effort) and rethrows the original error.
 export async function pushWeek(
 	client: MealieClient,
 	w: StoredWeek,

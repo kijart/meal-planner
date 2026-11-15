@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ALL_SLOTS, DEFAULT_CONFIG } from '../../core/types';
 import type { HouseholdConfig } from '../../core/types';
 
-const TOTAL_SLOTS = ALL_SLOTS.length; // 9
+const TOTAL_SLOTS = ALL_SLOTS.length;
 
 const isPlannerSlot = (s: { day: number; meal: string }) =>
 	ALL_SLOTS.some((a) => a.day === s.day && a.meal === s.meal);
@@ -54,7 +54,6 @@ export function getConfig(db: DatabaseSync): HouseholdConfig {
 	return row ? (JSON.parse(row.json) as HouseholdConfig) : DEFAULT_CONFIG;
 }
 
-/** Validates and stores the config. Throws a ZodError when invalid. */
 export function saveConfig(db: DatabaseSync, c: HouseholdConfig): void {
 	const valid = householdConfigSchema.parse(c);
 	db.prepare(

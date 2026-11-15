@@ -16,17 +16,14 @@ export function addDays(date: string, n: number): string {
 	return format(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n)));
 }
 
-/** The current week's start: today if it is a Sunday, otherwise the Sunday before. */
 export function currentWeekStart(today: string): string {
 	return addDays(today, -parse(today).getUTCDay());
 }
 
-/** True for a real calendar date written as YYYY-MM-DD. */
 export function isValidDate(date: string): boolean {
 	return /^\d{4}-\d{2}-\d{2}$/.test(date) && format(parse(date)) === date;
 }
 
-/** The week a page shows: `param` when it is a valid Sunday, otherwise the current week. */
 export function selectedWeekStart(param: string | null, today: string): string {
 	return param && isValidDate(param) && parse(param).getUTCDay() === 0
 		? param
@@ -51,7 +48,6 @@ export function dayName(day: Day): string {
 	return DAY_NAMES[day];
 }
 
-/** The calendar date (YYYY-MM-DD) at `now` in an IANA time zone. */
 export function todayIn(timeZone: string, now: Date = new Date()): string {
 	return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
 }

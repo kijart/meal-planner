@@ -13,7 +13,6 @@
 		!data.mealieError && form && 'error' in form ? (form.error as string) : null
 	);
 
-	// Which item is awaiting removal confirmation: client state only.
 	let confirmingId = $state<number | null>(null);
 	const confirmButtons: Record<number, HTMLButtonElement | undefined> = {};
 	const removeButtons: Record<number, HTMLButtonElement | undefined> = {};

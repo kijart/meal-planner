@@ -1,4 +1,3 @@
-# Planner image: deps -> build -> runtime. Node is pinned to a minor version (bump deliberately).
 FROM node:24.22-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./

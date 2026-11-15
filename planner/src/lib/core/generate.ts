@@ -18,7 +18,7 @@ export interface GenerateInput {
 	config: HouseholdConfig;
 	recentRecipeIds: Set<string>; // recipes in confirmed weeks within varietyWeeks before weekStart
 	freezer: FreezerItem[]; // unreserved items only
-	pinned: PlannedSlot[]; // kept as-is
+	pinned: PlannedSlot[];
 }
 
 type RecipeSlot = Extract<PlannedSlot, { kind: 'recipe' }>;
@@ -64,7 +64,6 @@ export function swapSlot(plan: WeekPlan, slot: Slot, input: GenerateInput, rng: 
 	return { ...plan, slots: sortSlots([...others, replacement]) };
 }
 
-// Pinned slots plus the configured free slots (a pinned slot wins over a free one).
 function fixedSlots(input: GenerateInput): PlannedSlot[] {
 	const free: PlannedSlot[] = input.config.freeSlots
 		.filter((f) => !input.pinned.some((p) => sameSlot(p.slot, f)))
@@ -72,7 +71,6 @@ function fixedSlots(input: GenerateInput): PlannedSlot[] {
 	return [...input.pinned, ...free];
 }
 
-// One tag per slot still to fill: hard sub-quotas first, then the rest in config order.
 function demandList(config: HouseholdConfig, fixed: PlannedSlot[]): ProteinTag[] {
 	const ordered = [...config.quotas].sort((a, b) => hardRank(a.tag) - hardRank(b.tag));
 	const pinnedTags = fixed.flatMap((s) => (s.kind === 'recipe' ? [s.quotaTag] : []));
@@ -89,7 +87,6 @@ const hardRank = (tag: ProteinTag) => {
 	return i === -1 ? HARD_TAGS.length : i;
 };
 
-// One attempt: freezer items first, then weighted picks for each remaining demand.
 function fillWeek(
 	input: GenerateInput,
 	fixed: PlannedSlot[],
@@ -145,7 +142,6 @@ function fillWeek(
 	return { slots, unmet };
 }
 
-// Weighted pick among recipes that may fill `slot` for `tag`, given the slots already placed.
 // A recipe already in exactly one fresh slot at least 2 days away may repeat (weight repeatWeight).
 function pickRecipe(
 	tag: ProteinTag,

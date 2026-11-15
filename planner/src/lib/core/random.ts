@@ -1,4 +1,3 @@
-/** Seeded PRNG (mulberry32); returns floats in [0, 1). */
 export function createRng(seed: number): () => number {
 	let a = seed >>> 0;
 	return () => {

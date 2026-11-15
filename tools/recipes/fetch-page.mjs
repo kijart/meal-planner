@@ -1,4 +1,3 @@
-// Render a JavaScript-heavy recipe page (e.g. mycook.es) and print its text and image.
 // Usage: node tools/recipes/fetch-page.mjs <url> [variant-text]
 import { createRequire } from 'node:module';
 

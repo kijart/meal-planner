@@ -3,7 +3,6 @@ import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { migrations } from './migrations';
 
-/** Runs `fn` inside a transaction, rolling back on error. */
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
 	db.exec('BEGIN');
 	try {
@@ -26,7 +25,6 @@ function migrate(db: DatabaseSync): void {
 	}
 }
 
-/** Opens (creating if needed) the planner database and brings its schema up to date. */
 export function openDb(path: string): DatabaseSync {
 	const inMemory = path === ':memory:';
 	if (!inMemory) mkdirSync(dirname(path), { recursive: true });

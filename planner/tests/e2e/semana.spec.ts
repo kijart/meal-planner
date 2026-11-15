@@ -38,10 +38,6 @@ const ALL_LEGUMBRES = [
 	'7f37a365-838c-4754-a1ad-408c877429b0'
 ];
 
-/**
- * Stores a plan for `weekStart` straight in the shared e2e database: legumbre recipes (cycling
- * `recipeIds`) in every Sunday-to-Friday slot except `missing`, and Saturday free.
- */
 async function seedPlan(
 	request: APIRequestContext,
 	weekStart: string,
@@ -81,7 +77,6 @@ async function seedPlan(
 const card = (page: Page, key: string) => page.locator(`[data-slot="${key}"]`);
 const recipeName = (page: Page, key: string) => card(page, key).locator('.name');
 
-/** Clicks a form button and waits for the page data to reload after the action. */
 async function submit(page: Page, button: Locator) {
 	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
 	await button.click();
@@ -93,7 +88,6 @@ async function open(page: Page) {
 	await page.goto('/semana', { waitUntil: 'networkidle' });
 }
 
-/** Opens the page with a freshly generated, unpinned week (the database is shared by all tests). */
 async function freshWeek(page: Page) {
 	await open(page);
 	const pinned = page.getByRole('button', { name: /^Fijado/ });
@@ -109,7 +103,6 @@ test.beforeEach(async ({ request }) => {
 
 test('shows the week heading and generates 9 slots with one free slot', async ({ page }) => {
 	await freshWeek(page);
-	// Generating replaces the buttons: focus moves to the heading instead of getting lost.
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 		/^Semana del \d+ (de \S+ )?al \d+ de \S+$/
@@ -130,7 +123,7 @@ test('"Cambiar" on Monday dinner changes only that recipe', async ({ page }) => 
 
 	const after = await page.locator('[data-slot] .name').allTextContents();
 	const changed = after.flatMap((name, i) => (name === before[i] ? [] : [i]));
-	expect(changed).toEqual([2]); // Sunday lunch, Sunday dinner, then Monday dinner
+	expect(changed).toEqual([2]);
 });
 
 test('a pinned recipe survives "Generar de nuevo"', async ({ page }) => {

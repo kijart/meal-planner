@@ -1,8 +1,3 @@
-/**
- * Writes every Mealie recipe to a local read-only Markdown mirror (default: `<repo>/recipes/*.md`,
- * git-ignored) so an AI assistant can search the library. Run with `npm run recipes:export`
- * (loads ../.env when present) and optionally `-- --out <dir>`.
- */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseEnv } from '../src/lib/server/env';

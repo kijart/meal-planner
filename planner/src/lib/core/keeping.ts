@@ -5,7 +5,6 @@ export interface CookingPlan {
 	frozenDays: Day[];
 }
 
-// Decides which session cooks a dish eaten on `eatDays`, and which eat days must come from the freezer.
 // Returns null when the dish cannot be served on those days.
 export function cookingDayFor(recipe: Recipe, eatDays: Day[], midweekDay: Day): CookingPlan | null {
 	const beyondFridge = eatDays.filter((d) => d > recipe.fridgeDays);

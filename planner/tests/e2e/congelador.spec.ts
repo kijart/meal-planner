@@ -8,7 +8,6 @@ const MOCK = 'http://localhost:9926';
 const TODAY = todayIn('Europe/Madrid');
 const dmy = (d: string) => d.split('-').reverse().join('/');
 
-/** Empties the freezer and optionally seeds items, straight in the shared e2e database. */
 async function seedFreezer(
 	request: APIRequestContext,
 	items: { name: string; portions: number; bestBefore: string; reservedWeek?: string }[] = []

@@ -15,11 +15,11 @@ export interface CookItem {
 export interface Session {
 	day: Day;
 	items: CookItem[];
-	baseRecipeIds: string[]; // deduped across items
+	baseRecipeIds: string[];
 }
 export interface WeekSessions {
 	sunday: Session;
-	midweek: Session | null; // only when it has items
+	midweek: Session | null;
 	thawReminders: { date: string; recipeId: string }[];
 }
 

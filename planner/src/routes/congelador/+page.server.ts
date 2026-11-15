@@ -10,7 +10,6 @@ import {
 import { mealieErrorText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/** "3,1" and "3.1" are both accepted; an empty or non-numeric value is NaN. */
 function parsePortions(raw: FormDataEntryValue | null): number {
 	const text = String(raw ?? '')
 		.trim()

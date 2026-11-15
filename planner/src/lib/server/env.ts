@@ -29,7 +29,7 @@ export interface Env {
 	MEALIE_TOKEN: string;
 	DATA_DIR: string;
 	MEALIE_CACHE_TTL_MS: number;
-	TZ: string; // time zone that decides "today"
+	TZ: string;
 }
 
 /** Pure parser, reusable outside SvelteKit (scripts, tests). Empty strings count as unset. */

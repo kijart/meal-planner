@@ -18,7 +18,6 @@ const TOGGLE = 'Cocinar doble para congelar';
 
 const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
 
-/** Stores a deterministic draft for the current week straight in the shared e2e database. */
 async function seedWeek(request: APIRequestContext, weeks = true) {
 	// The app opens (and migrates) its database lazily: touch a page first.
 	await request.get('/sesiones');

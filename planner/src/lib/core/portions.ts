@@ -1,6 +1,5 @@
 import type { Member, Recipe } from './types';
 
-/** Rounds to 2 decimals, half-up, safe against binary floating point error. */
 export function round2(x: number): number {
 	return Math.round((x + Number.EPSILON) * 100) / 100;
 }

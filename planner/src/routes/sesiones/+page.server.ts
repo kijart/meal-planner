@@ -6,7 +6,6 @@ import { loadSessions, NoWeekError, toggleCookDouble } from '#lib/server/planner
 import { mealieErrorText, noWeekText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/** The week shown (and acted on): `?semana=` when it is a valid Sunday, else the current week. */
 function context(url: URL) {
 	const deps = plannerDeps();
 	return { deps, weekStart: selectedWeekStart(url.searchParams.get('semana'), deps.today) };

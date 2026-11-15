@@ -14,13 +14,11 @@ const TAGS: ProteinTag[] = [
 	'carne-blanca'
 ];
 
-/** "1,5" and "1.5" are both accepted; an empty or non-numeric value is NaN. */
 function num(raw: string): number {
 	const text = raw.trim().replace(',', '.');
 	return text === '' ? NaN : Number(text);
 }
 
-/** The form's raw text values, kept as strings so a failed save can refill the inputs as typed. */
 export interface SettingsValues {
 	members: { name: string; factor: string }[];
 	quotas: Record<string, string>;

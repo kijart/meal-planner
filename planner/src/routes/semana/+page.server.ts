@@ -17,13 +17,11 @@ import type { Actions, PageServerLoad } from './$types';
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-/** The week shown (and acted on): `?semana=` when it is a valid Sunday, else the current week. */
 function context(url: URL) {
 	const deps = plannerDeps();
 	return { deps, weekStart: selectedWeekStart(url.searchParams.get('semana'), deps.today) };
 }
 
-/** Maps expected failures to a 4xx/5xx form result; anything else is a bug and stays a 500. */
 async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) {
 	try {
 		await fn();

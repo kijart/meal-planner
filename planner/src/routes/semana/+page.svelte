@@ -14,7 +14,6 @@
 	// Every action carries the week shown, so it never acts on another week.
 	const action = (name: string) => `?/${name}&semana=${data.weekStart}`;
 
-	// Every slot of the week, ordered by day with lunch before dinner; an unfilled one has no plan.
 	const days = $derived.by(() => {
 		const planned = data.plan?.slots ?? [];
 		const dayList = [...new Set(ALL_SLOTS.map((s) => s.day))];

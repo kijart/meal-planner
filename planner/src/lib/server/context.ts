@@ -9,13 +9,11 @@ import type { PlannerDeps } from './planner-service';
 let db: DatabaseSync | undefined;
 let mealie: MealieClient | undefined;
 
-/** The planner database, opened once per process. */
 export function getDb(): DatabaseSync {
 	db ??= openDb(join(getEnv().DATA_DIR, 'planner.db'));
 	return db;
 }
 
-/** One Mealie client per process, so its recipe cache is shared. */
 export function getMealie(): MealieClient {
 	const env = getEnv();
 	mealie ??= createMealieClient({
@@ -26,7 +24,6 @@ export function getMealie(): MealieClient {
 	return mealie;
 }
 
-/** Today's date (YYYY-MM-DD) in the configured time zone. */
 export function today(): string {
 	return todayIn(getEnv().TZ);
 }

@@ -38,10 +38,7 @@ export function getWeek(db: DatabaseSync, weekStart: string): StoredWeek | null 
 	return row ? toWeek(row) : null;
 }
 
-/**
- * Inserts or replaces the draft plan. Editing marks the week unconfirmed again; its Mealie refs are
- * kept so the next confirmation can replace them.
- */
+// Editing unconfirms the week but keeps its Mealie refs so the next confirmation can replace them.
 export function saveDraft(db: DatabaseSync, w: Omit<StoredWeek, 'mealie' | 'confirmedAt'>): void {
 	db.prepare(
 		`INSERT INTO weeks (week_start, plan_json, cook_double_json) VALUES (?, ?, ?)
@@ -51,7 +48,6 @@ export function saveDraft(db: DatabaseSync, w: Omit<StoredWeek, 'mealie' | 'conf
 	).run(w.weekStart, JSON.stringify(w.plan), JSON.stringify(w.cookDouble));
 }
 
-/** Marks the week unconfirmed, keeping its Mealie refs so a later confirmation can replace them. */
 export function markUnconfirmed(db: DatabaseSync, weekStart: string): void {
 	db.prepare('UPDATE weeks SET confirmed_at = NULL WHERE week_start = ?').run(weekStart);
 }
@@ -69,7 +65,6 @@ export function markConfirmed(
 	);
 }
 
-/** Recipe ids planned in confirmed weeks within `weeks` weeks strictly before `weekStart`. */
 export function recentRecipeIds(db: DatabaseSync, weekStart: string, weeks: number): Set<string> {
 	const rows = db
 		.prepare(

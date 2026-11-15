@@ -33,7 +33,6 @@ const dayAndMonth = (date: string) => {
 	return { day: d, month: MONTHS[m - 1] };
 };
 
-/** "Semana del 15 al 21 de noviembre", or "Semana del 29 de noviembre al 5 de diciembre". */
 export function weekHeading(weekStart: string): string {
 	const from = dayAndMonth(weekStart);
 	const to = dayAndMonth(addDays(weekStart, 6));
@@ -42,7 +41,6 @@ export function weekHeading(weekStart: string): string {
 		: `Semana del ${from.day} de ${from.month} al ${to.day} de ${to.month}`;
 }
 
-/** "Falta 1 receta de huevo: …" or "Faltan 2 recetas de huevo: …". */
 export function unmetMessage(u: UnmetQuota): string {
 	const missing = u.missing === 1 ? 'Falta 1 receta' : `Faltan ${u.missing} recetas`;
 	return `${missing} de ${TAG_LABELS[u.tag].toLowerCase()}: añade más recetas en Mealie`;
@@ -58,14 +56,12 @@ export function mealieErrorText(status: number | null): string {
 	return status === null || status === 401 || status === 403 ? MEALIE_UNREACHABLE : MEALIE_REJECTED;
 }
 
-/** The no-plan notice: "esta semana" only when the week shown is the current one. */
 export function noWeekText(weekStart: string, today: string): string {
 	return weekStart === currentWeekStart(today)
 		? 'Aún no hay plan para esta semana'
 		: `Aún no hay plan para la ${weekHeading(weekStart).replace(/^S/, 's')}`;
 }
 
-/** "Domingo 15/11": the session's day name and date. */
 export function sessionHeading(weekStart: string, day: Day): string {
 	const [, m, d] = addDays(weekStart, day).split('-');
 	return `${dayName(day)} ${d}/${m}`;
@@ -73,10 +69,8 @@ export function sessionHeading(weekStart: string, day: Day): string {
 
 const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 
-/** "6,2 raciones". */
 export const portionsText = (n: number) => `${portionFormat.format(n)} raciones`;
 
-/** "300 g lentejas", "1 zanahoria" or "al gusto sal" style: quantity, optional unit, food. */
 export function forecastLineText(l: {
 	food: string;
 	unit: string | null;
@@ -86,7 +80,6 @@ export function forecastLineText(l: {
 	return [quantity, l.unit, l.food].filter(Boolean).join(' ');
 }
 
-/** "15/11/2026" from "2026-11-15". */
 export function dateText(date: string): string {
 	const [y, m, d] = date.split('-');
 	return `${d}/${m}/${y}`;
@@ -97,11 +90,9 @@ const dayNumber = (date: string) => {
 	return Date.UTC(y, m - 1, d) / 86_400_000;
 };
 
-/** True when the item's best-before is within 14 days of today (or already past). */
 export const expiresSoon = (bestBefore: string, today: string) =>
 	dayNumber(bestBefore) - dayNumber(today) <= 14;
 
-/** "Semana del 15/11 · Cena del lunes", or "—" when not reserved. */
 export function reservedText(
 	reservedFor: { weekStart: string; slot: { day: Day; meal: Meal } } | null
 ): string {

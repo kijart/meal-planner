@@ -33,11 +33,7 @@ function toItem(r: FreezerRow): FreezerItem {
 	};
 }
 
-/**
- * Lists the inventory by best-before. First, each item reserved for a slot before `today` is
- * consumed: one household portion (`factor`) is taken and the reservation cleared; the item is
- * deleted only when (almost) nothing is left.
- */
+// Items reserved for a slot before `today` were eaten: consume one household portion first.
 export function listFreezer(db: DatabaseSync, today: string, factor: number): FreezerItem[] {
 	const reserved = db
 		.prepare('SELECT * FROM freezer_items WHERE reserved_week IS NOT NULL')
@@ -88,7 +84,6 @@ export function addFreezerItem(
 	return Number(res.lastInsertRowid);
 }
 
-/** Sets an item's portions; zero or less removes it. */
 export function updatePortions(db: DatabaseSync, id: number, portions: number): void {
 	if (portions <= 0) removeFreezerItem(db, id);
 	else db.prepare('UPDATE freezer_items SET portions = ? WHERE id = ?').run(portions, id);
@@ -98,11 +93,7 @@ export function removeFreezerItem(db: DatabaseSync, id: number): void {
 	db.prepare('DELETE FROM freezer_items WHERE id = ?').run(id);
 }
 
-/**
- * Undoes a week's previous confirmation: drops the items it created that no other week reserves,
- * then frees its reservations. Returns the recipe ids of the created items kept because another
- * week reserves them.
- */
+// Returns the recipe ids of created items kept because another week reserves them.
 export function releaseWeek(db: DatabaseSync, weekStart: string): Set<string> {
 	db.prepare(
 		`DELETE FROM freezer_items
@@ -118,7 +109,6 @@ export function releaseWeek(db: DatabaseSync, weekStart: string): Set<string> {
 	return new Set(kept.map((r) => r.recipe_id));
 }
 
-/** Reserves an existing item for a slot. Returns false if the item no longer exists. */
 export function reserveItem(
 	db: DatabaseSync,
 	id: number,

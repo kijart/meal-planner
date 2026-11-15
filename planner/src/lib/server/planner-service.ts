@@ -49,7 +49,6 @@ export interface PlannerDeps {
 	today: string;
 }
 
-/** Thrown when an action needs a stored week and there is none. */
 export class NoWeekError extends Error {
 	constructor(weekStart: string) {
 		super(`No hay semana guardada para ${weekStart}`);
@@ -72,7 +71,6 @@ async function deleteRefs(client: MealieClient, refs: MealieRefs): Promise<void>
 	for (const id of refs.shoppingListIds) await ignoreNotFound(client.deleteShoppingList(id));
 }
 
-/** Re-applies this week's freezer usage: reservations for freezer slots, new items for what gets frozen. */
 function applyFreezer(
 	db: DatabaseSync,
 	week: StoredWeek,
@@ -103,7 +101,7 @@ function applyFreezer(
 				bestBefore: addMonths(frozenOn, recipe.freezerMonths ?? 3)
 			};
 			for (const slot of item.freezeSlots) {
-				if (isPast(slot)) continue; // eaten already: a reserved item would only be consumed again
+				if (isPast(slot)) continue;
 				addFreezerItem(
 					db,
 					{ ...base, portions: factor, reservedFor: { weekStart, slot } },
@@ -153,10 +151,7 @@ async function doConfirm(deps: PlannerDeps, weekStart: string): Promise<StoredWe
 	return { ...week, mealie: refs, confirmedAt };
 }
 
-/**
- * Pushes a stored week to Mealie and records its freezer usage. Concurrent calls for the same week
- * share one run. If Mealie fails, the database is left untouched.
- */
+// Concurrent calls for the same week share one run.
 export function confirmWeek(deps: PlannerDeps, weekStart: string): Promise<StoredWeek> {
 	const running = inFlight.get(weekStart);
 	if (running) return running;
@@ -179,7 +174,6 @@ export interface WeekView {
 	mealieError: MealieError | null;
 }
 
-/** The stored week plus what Mealie knows. Mealie failures are reported, never thrown. */
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
 	const week = getWeek(deps.db, weekStart);
 	const [list, ping] = await Promise.allSettled([deps.client.listRecipes(), deps.client.ping()]);
@@ -203,7 +197,6 @@ function requireWeek(deps: PlannerDeps, weekStart: string): StoredWeek {
 	return week;
 }
 
-/** Saves a new plan for the week (keeping cook-double choices still in it) and returns it. */
 function saveAndGet(
 	deps: PlannerDeps,
 	weekStart: string,
@@ -249,7 +242,6 @@ async function generateInput(
 	};
 }
 
-/** Generates and stores a draft for the week, keeping the pinned slots of an existing draft. */
 export async function generateDraft(
 	deps: PlannerDeps,
 	weekStart: string,
@@ -262,10 +254,6 @@ export async function generateDraft(
 	return saveAndGet(deps, weekStart, plan, existing?.cookDouble ?? []);
 }
 
-/**
- * Re-picks the recipe of one unpinned slot and stores the draft. When nothing else fits the week is
- * kept as it is and `swapped` is false.
- */
 export async function swapDraftSlot(
 	deps: PlannerDeps,
 	weekStart: string,
@@ -279,7 +267,6 @@ export async function swapDraftSlot(
 	return { week: saveAndGet(deps, weekStart, plan, week.cookDouble), swapped: true };
 }
 
-/** Pins or unpins a recipe slot so regenerating keeps it. Free slots are left alone. */
 export async function togglePin(
 	deps: PlannerDeps,
 	weekStart: string,
@@ -301,7 +288,6 @@ export interface SessionsView {
 	mealieError: MealieError | null;
 }
 
-/** The week's cooking sessions and ingredient forecasts. Mealie failures are reported, never thrown. */
 export async function loadSessions(deps: PlannerDeps, weekStart: string): Promise<SessionsView> {
 	const week = getWeek(deps.db, weekStart);
 	let recipes: Recipe[] = [];
@@ -327,7 +313,6 @@ export async function loadSessions(deps: PlannerDeps, weekStart: string): Promis
 	return { week, sessions, forecasts, recipesById, mealieError };
 }
 
-/** Toggles "cook double to freeze" for a recipe of the week; like every edit it unconfirms it. */
 export async function toggleCookDouble(
 	deps: PlannerDeps,
 	weekStart: string,
@@ -346,7 +331,6 @@ export interface FreezerView {
 	mealieError: MealieError | null;
 }
 
-/** The freezer inventory plus the recipes the add form offers. Mealie failures are reported, never thrown. */
 export async function loadFreezer(deps: PlannerDeps): Promise<FreezerView> {
 	const items = listFreezer(deps.db, deps.today, householdFactor(getConfig(deps.db).members));
 	try {
@@ -368,7 +352,6 @@ export type FreezerResult = { ok: true } | { ok: false; errors: FreezerErrors };
 const MISSING_PORTIONS = 'Indica las raciones';
 const NEGATIVE_PORTIONS = 'Las raciones no pueden ser negativas';
 
-/** NaN (not a number) and negatives are rejected; `allowZero` lets zero through (it removes an item). */
 const portionsSchema = (allowZero: boolean) =>
 	z
 		.number({ error: MISSING_PORTIONS })
@@ -414,7 +397,6 @@ export interface FreezerInput {
 	frozenOn?: string;
 }
 
-/** Adds a freezer item for a Mealie recipe or a free-text dish. Invalid input returns field errors. */
 export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Promise<FreezerResult> {
 	const parsed = addSchema.safeParse(input);
 	if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error) };
@@ -441,7 +423,6 @@ export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Prom
 	return { ok: true };
 }
 
-/** Sets an item's portions; zero removes it. Invalid input returns field errors. */
 export function setFreezerPortions(deps: PlannerDeps, id: number, portions: number): FreezerResult {
 	const parsed = portionsSchema(true).safeParse(portions);
 	if (!parsed.success) return { ok: false, errors: { portions: parsed.error.issues[0].message } };
@@ -458,7 +439,6 @@ export interface SettingsView {
 	mealie: { ok: true; groupSlug: string } | { ok: false; status: number | null };
 }
 
-/** The stored config plus the Mealie connection status. A Mealie failure is reported, never thrown. */
 export async function loadSettings(deps: PlannerDeps): Promise<SettingsView> {
 	const config = getConfig(deps.db);
 	try {
@@ -476,7 +456,6 @@ export type SettingsResult =
 const INTEGER_ERROR = 'Indica un número entero (0 o más)';
 const POSITIVE_ERROR = 'Indica un número mayor que 0';
 
-/** Maps a zod issue to the form field key and its Spanish message. */
 function settingsIssue(
 	{ path, message }: { path: PropertyKey[]; message: string },
 	quotaTags: string[]
@@ -506,7 +485,6 @@ function settingsIssue(
 	}
 }
 
-/** Validates and stores the config. Zero-count quotas are dropped. Invalid input returns field errors. */
 export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): SettingsResult {
 	const errors: Record<string, string> = {};
 	const tags = input.quotas.map((q) => q.tag);
@@ -527,7 +505,6 @@ export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): Setting
 	return { ok: true };
 }
 
-/** Replaces the config with an exported file's content. */
 export function importSettings(deps: PlannerDeps, jsonText: string): SettingsResult {
 	const invalid = {
 		ok: false as const,

@@ -11,17 +11,17 @@ import {
 
 describe('dates', () => {
 	it('finds the Sunday on or before today', () => {
-		expect(currentWeekStart('2026-11-13')).toBe('2026-11-08'); // Friday
-		expect(currentWeekStart('2026-11-15')).toBe('2026-11-15'); // Sunday
-		expect(currentWeekStart('2026-11-14')).toBe('2026-11-08'); // Saturday
-		expect(currentWeekStart('2027-01-02')).toBe('2026-12-27'); // across year end
+		expect(currentWeekStart('2026-11-13')).toBe('2026-11-08');
+		expect(currentWeekStart('2026-11-15')).toBe('2026-11-15');
+		expect(currentWeekStart('2026-11-14')).toBe('2026-11-08');
+		expect(currentWeekStart('2027-01-02')).toBe('2026-12-27');
 	});
 	it('selects the week from a valid Sunday param, else the current week', () => {
 		expect(selectedWeekStart('2026-11-22', '2026-11-14')).toBe('2026-11-22');
 		expect(selectedWeekStart(null, '2026-11-14')).toBe('2026-11-08');
 		expect(selectedWeekStart('', '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('2026-11-23', '2026-11-14')).toBe('2026-11-08'); // a Monday
-		expect(selectedWeekStart('2026-02-30', '2026-11-14')).toBe('2026-11-08'); // no such date
+		expect(selectedWeekStart('2026-11-23', '2026-11-14')).toBe('2026-11-08');
+		expect(selectedWeekStart('2026-02-30', '2026-11-14')).toBe('2026-11-08');
 		expect(selectedWeekStart('2026-11-2', '2026-11-14')).toBe('2026-11-08');
 		expect(selectedWeekStart('2026-11-22x', '2026-11-14')).toBe('2026-11-08');
 		expect(selectedWeekStart('hoy', '2026-11-14')).toBe('2026-11-08');

@@ -24,7 +24,6 @@ const recipe = (
 const AZUL: ProteinTag[] = ['pescado', 'pescado-azul'];
 const BLANCA: ProteinTag[] = ['carne', 'carne-blanca'];
 
-// 30 recipes: 5 legumbre, 5 pescado, 4 pescado-azul, 5 huevo, 5 carne, 6 carne-blanca.
 export const LIBRARY: Recipe[] = [
 	recipe('lentejas', ['legumbre'], 3, true),
 	recipe('garbanzos-espinacas', ['legumbre'], 3, false),
