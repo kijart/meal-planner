@@ -130,6 +130,8 @@
 		top: 0;
 		right: 0;
 		z-index: 1;
+		/* Stays visible over any photo, light or dark. */
+		border-color: var(--text);
 	}
 
 	.photo {

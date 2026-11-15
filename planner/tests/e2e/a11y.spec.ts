@@ -77,15 +77,6 @@ test('page titles carry the app name', async ({ page }) => {
 	await expect(page).toHaveTitle('Ayuda · Meal Planner');
 });
 
-test('/week has no axe violations in dark mode', async ({ page }) => {
-	await page.emulateMedia({ colorScheme: 'dark' });
-	await page.goto('/week');
-	const results = await new AxeBuilder({ page })
-		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-		.analyze();
-	expect(results.violations).toEqual([]);
-});
-
 test('desktop header shows the main links and help at the top', async ({ page }) => {
 	await page.goto('/week');
 	const nav = page.getByRole('navigation', { name: 'Principal' });
@@ -123,6 +114,35 @@ test.describe('phone', () => {
 				.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 				.analyze();
 			expect(results.violations).toEqual([]);
+		});
+	}
+});
+
+test.describe('dark mode', () => {
+	test.use({ colorScheme: 'dark' });
+
+	for (const [size, viewport] of [
+		['phone', { width: 390, height: 844 }],
+		['desktop', { width: 1280, height: 900 }]
+	] as const) {
+		test.describe(size, () => {
+			test.use({ viewport });
+
+			for (const { path } of pages) {
+				test(`axe ${path}`, async ({ page }) => {
+					await page.goto(path);
+					if (path === '/week') {
+						await page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }).click();
+						await expect(page.locator('[data-slot]').first()).toBeVisible();
+						await page.locator('[data-slot="1-dinner"] button.name').click();
+						await expect(page.locator('h2#dish-1-dinner')).toBeVisible();
+					}
+					const results = await new AxeBuilder({ page })
+						.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+						.analyze();
+					expect(results.violations).toEqual([]);
+				});
+			}
 		});
 	}
 });
