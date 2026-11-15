@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { enhance, type SubmitFunction } from '$app/forms';
+	import { enhance } from '$app/forms';
 	import { pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { dayName, slotDate } from '#lib/core/dates.ts';
@@ -54,22 +54,14 @@
 	let heading: HTMLHeadingElement | undefined = $state();
 	const generating = createPending({
 		blockPage: true,
+		status: 'Generando semana…',
 		after(result) {
 			if (result.type !== 'success') return;
 			heading?.focus();
 			announce('Semana generada');
 		}
 	});
-	const confirming = createPending();
-	const withStatus =
-		(pending: ReturnType<typeof createPending>, text: string): SubmitFunction =>
-		(input) => {
-			const done = pending.submit(input);
-			if (done) announce(text);
-			return done;
-		};
-	const generateSubmit = withStatus(generating, 'Generando semana…');
-	const confirmSubmit = withStatus(confirming, 'Confirmando semana…');
+	const confirming = createPending({ status: 'Confirmando semana…' });
 
 	const slotActions = new Map(ALL_SLOTS.map((s) => [slotKey(s), createSlotActions(s)]));
 
@@ -166,19 +158,6 @@
 
 {#if data.plan}
 	<div class="layout">
-		<WeekSummary
-			confirmed={data.confirmed}
-			quotaSummary={data.quotaSummary ?? []}
-			sessionCounts={data.sessionCounts}
-			generate={{
-				action: action('generate'),
-				submit: generateSubmit,
-				active: generating.active,
-				disabled: confirming.active
-			}}
-			confirm={{ action: action('confirm'), submit: confirmSubmit, active: confirming.active }}
-			detail={detail && wide.current ? detailPanel : undefined}
-		/>
 		<div class="days">
 			{#each days as { day, slots } (day)}
 				<section class="card" aria-labelledby="day-{day}">
@@ -203,6 +182,19 @@
 				</section>
 			{/each}
 		</div>
+		<WeekSummary
+			confirmed={data.confirmed}
+			quotaSummary={data.quotaSummary ?? []}
+			sessionCounts={data.sessionCounts}
+			generate={{
+				action: action('generate'),
+				submit: generating.submit,
+				active: generating.active,
+				disabled: confirming.active
+			}}
+			confirm={{ action: action('confirm'), submit: confirming.submit, active: confirming.active }}
+			detail={detail && wide.current ? detailPanel : undefined}
+		/>
 	</div>
 	<dialog
 		bind:this={dialog}
@@ -225,7 +217,7 @@
 	</dialog>
 {:else}
 	<p>{data.noWeek}</p>
-	<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
+	<form method="POST" action={action('generate')} use:enhance={generating.submit}>
 		<button class="primary" disabled={generating.active}>
 			<BusyLabel busy={generating.active} idle="Generar semana" working="Generando…" />
 		</button>

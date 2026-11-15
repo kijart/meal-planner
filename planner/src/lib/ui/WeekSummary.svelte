@@ -124,12 +124,7 @@
 		font-weight: 600;
 	}
 
-	.generate {
-		order: 2;
-	}
-
 	.confirm {
-		order: 3;
 		position: sticky;
 		bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 		padding: 0.5rem 0;
