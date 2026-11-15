@@ -3,7 +3,9 @@
 	import { dayName } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import { ALL_SLOTS } from '#lib/core/types.ts';
+	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
+	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import SlotCard from '#lib/ui/SlotCard.svelte';
 	import WeekNav from '#lib/ui/WeekNav.svelte';
 	import { unmetMessage, weekHeading } from '#lib/ui/labels.ts';
@@ -26,35 +28,42 @@
 		}));
 	});
 
+	// A pending/done message is only valid for the `form` it was announced with.
+	let announced = $state<{ text: string; form: typeof form }>({ text: '', form: null });
 	const statusText = $derived(
-		form?.confirmed
-			? 'Semana guardada en Mealie'
-			: form?.noAlternative
-				? 'No hay otra receta que encaje para este hueco.'
-				: ''
+		announced.text && announced.form === form
+			? announced.text
+			: form?.confirmed
+				? 'Semana guardada en Mealie'
+				: form?.noAlternative
+					? 'No hay otra receta que encaje para este hueco.'
+					: ''
 	);
+	const announce = (text: string) => {
+		announced = { text, form };
+	};
 
 	// Generating swaps the page content; move focus to the heading so it isn't lost.
 	let heading: HTMLHeadingElement | undefined = $state();
-	const generateSubmit: SubmitFunction = () => {
-		return async ({ result, update }) => {
-			await update();
-			if (result.type === 'success') heading?.focus();
+	const generating = createPending({
+		blockPage: true,
+		after(result) {
+			if (result.type === 'success') {
+				heading?.focus();
+				announce('Semana generada');
+			} else announce('');
+		}
+	});
+	const confirming = createPending({ after: () => announce('') });
+	const withStatus =
+		(pending: ReturnType<typeof createPending>, text: string): SubmitFunction =>
+		(input) => {
+			const done = pending.submit(input);
+			if (done) announce(text);
+			return done;
 		};
-	};
-
-	let confirming = $state(false);
-	const confirmSubmit: SubmitFunction = ({ cancel }) => {
-		if (confirming) return cancel();
-		confirming = true;
-		return async ({ update }) => {
-			try {
-				await update();
-			} finally {
-				confirming = false;
-			}
-		};
-	};
+	const generateSubmit = withStatus(generating, 'Generando semana…');
+	const confirmSubmit = withStatus(confirming, 'Confirmando semana…');
 </script>
 
 <svelte:head>
@@ -79,10 +88,14 @@
 	<p>{data.confirmed ? 'Semana confirmada en Mealie.' : 'Borrador sin confirmar.'}</p>
 	<div class="actions">
 		<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
-			<button>Generar de nuevo</button>
+			<button disabled={generating.active}>
+				<BusyLabel busy={generating.active} idle="Generar de nuevo" working="Generando…" />
+			</button>
 		</form>
 		<form method="POST" action={action('confirm')} use:enhance={confirmSubmit}>
-			<button class="primary" disabled={confirming}>Confirmar semana</button>
+			<button class="primary" disabled={confirming.active}>
+				<BusyLabel busy={confirming.active} idle="Confirmar semana" working="Confirmando…" />
+			</button>
 		</form>
 	</div>
 
@@ -107,7 +120,9 @@
 {:else}
 	<p>{data.noWeek}</p>
 	<form method="POST" action={action('generate')} use:enhance={generateSubmit}>
-		<button class="primary">Generar semana</button>
+		<button class="primary" disabled={generating.active}>
+			<BusyLabel busy={generating.active} idle="Generar semana" working="Generando…" />
+		</button>
 	</form>
 {/if}
 
