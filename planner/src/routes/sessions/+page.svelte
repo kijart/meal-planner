@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { dayName } from '#lib/core/dates.ts';
 	import type { Forecast } from '#lib/core/forecast.ts';
 	import type { Session } from '#lib/core/sessions.ts';
 	import { resolve } from '$app/paths';
+	import CookDoubleToggle from '#lib/ui/CookDoubleToggle.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
 	import { forecastLineText, portionsText, sessionHeading, weekHeading } from '#lib/ui/labels.ts';
@@ -60,71 +60,71 @@
 	<p><a href={weekHref}>Ir a Semana</a></p>
 {/if}
 
-{#each blocks as { key, session, forecast } (key)}
-	<section aria-labelledby="session-{key}">
-		<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
+<div class="sessions">
+	{#each blocks as { key, session, forecast } (key)}
+		<section class="card" aria-labelledby="session-{key}">
+			<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
 
-		<h3>Qué cocinar</h3>
-		<ul class="dishes">
-			{#each session.items as item (item.recipeId)}
-				{@const recipe = data.recipesById[item.recipeId]}
-				{@const doubled = data.cookDouble.includes(item.recipeId)}
-				<li data-recipe={item.recipeId}>
-					<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
-					<p class="portions">{portionsText(item.portions)}</p>
-					{#if item.freezeSlots.length > 0}
-						<p>{freezeText(item.freezeSlots)}</p>
-					{/if}
-					{#if recipe?.toddlerNotes}
-						<p>Para el bebé: {recipe.toddlerNotes}</p>
-					{/if}
-					{#if recipe?.freezable}
-						<form method="POST" action="?/cookDouble&week={data.weekStart}" use:enhance>
-							<input type="hidden" name="recipeId" value={item.recipeId} />
-							<button aria-pressed={doubled}
-								>{doubled ? 'Se cocinará doble' : 'Cocinar doble para congelar'}<span
-									class="visually-hidden">: {recipe.name}</span
-								></button
-							>
-						</form>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-
-		{#if session.baseRecipeIds.length > 0}
-			<h3>Bases</h3>
-			<ul>
-				{#each session.baseRecipeIds as id (id)}
-					<li>{data.recipesById[id]?.name ?? 'Receta no disponible'}</li>
-				{/each}
-			</ul>
-		{/if}
-
-		<fieldset>
-			<legend>Ingredientes</legend>
-			<ul class="checklist">
-				{#each forecast.lines as line, i (i)}
-					<li>
-						<label for="chk-{key}-{i}">
-							<input type="checkbox" id="chk-{key}-{i}" />
-							{forecastLineText(line)}
-						</label>
+			<h3>Qué cocinar</h3>
+			<ul class="dishes">
+				{#each session.items as item (item.recipeId)}
+					{@const recipe = data.recipesById[item.recipeId]}
+					{@const doubled = data.cookDouble.includes(item.recipeId)}
+					<li data-recipe={item.recipeId}>
+						<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
+						<p class="portions">{portionsText(item.portions)}</p>
+						{#if item.freezeSlots.length > 0}
+							<p>{freezeText(item.freezeSlots)}</p>
+						{/if}
+						{#if recipe?.toddlerNotes}
+							<p>Para el bebé: {recipe.toddlerNotes}</p>
+						{/if}
+						{#if recipe?.freezable}
+							<CookDoubleToggle
+								action="?/cookDouble&week={data.weekStart}"
+								recipeId={item.recipeId}
+								recipeName={recipe.name}
+								{doubled}
+							/>
+						{/if}
 					</li>
 				{/each}
 			</ul>
-		</fieldset>
 
-		{#if forecast.unparsed.length > 0}
-			<h3>Revisar a mano</h3>
-			<ul>
-				{#each forecast.unparsed as u, i (i)}
-					<li>{u.text} ({u.recipeName})</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
-{/each}
+			{#if session.baseRecipeIds.length > 0}
+				<h3>Bases</h3>
+				<ul>
+					{#each session.baseRecipeIds as id (id)}
+						<li>{data.recipesById[id]?.name ?? 'Receta no disponible'}</li>
+					{/each}
+				</ul>
+			{/if}
+
+			<fieldset>
+				<legend>Ingredientes</legend>
+				<ul class="checklist">
+					{#each forecast.lines as line, i (i)}
+						<li>
+							<label for="chk-{key}-{i}">
+								<input type="checkbox" id="chk-{key}-{i}" />
+								{forecastLineText(line)}
+							</label>
+						</li>
+					{/each}
+				</ul>
+			</fieldset>
+
+			{#if forecast.unparsed.length > 0}
+				<h3>Revisar a mano</h3>
+				<ul>
+					{#each forecast.unparsed as u, i (i)}
+						<li>{u.text} ({u.recipeName})</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{/each}
+</div>
 
 <style>
 	.week {
@@ -138,14 +138,30 @@
 		border-radius: var(--radius);
 	}
 
+	.sessions {
+		display: grid;
+		gap: var(--space);
+		align-items: start;
+		margin-top: var(--space);
+	}
+
+	@media (min-width: 64rem) {
+		.sessions {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
 	h2 {
-		margin: 1.5rem 0 0.5rem;
+		margin: 0 0 0.5rem;
 		font-size: 1.25rem;
 	}
 
 	h3 {
 		margin: 1rem 0 0.25rem;
-		font-size: 1.05rem;
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 
 	ul {
@@ -161,6 +177,14 @@
 
 	.dishes li {
 		margin-bottom: 0.75rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.dishes li:last-child {
+		margin-bottom: 0;
+		padding-bottom: 0;
+		border-bottom: 0;
 	}
 
 	p {
@@ -174,7 +198,7 @@
 	fieldset {
 		margin: 1rem 0 0;
 		padding: 0.5rem var(--space);
-		border: 1px solid var(--border, currentColor);
+		border: 1px solid var(--border);
 		border-radius: var(--radius);
 	}
 

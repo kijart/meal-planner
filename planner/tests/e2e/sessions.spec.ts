@@ -159,6 +159,41 @@ test('an unauthorized Mealie shows the banner with status 200', async ({ page, r
 	await expect(page.locator('section')).toHaveCount(0);
 });
 
+test('sessions sit side by side on desktop and stack on phones', async ({ page, request }) => {
+	await seedWeek(request);
+	await request.post(`${MOCK}/__mode`, { data: { mode: 'ok' } });
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	const row = db.prepare('SELECT plan_json FROM weeks').get() as { plan_json: string };
+	const plan = JSON.parse(row.plan_json);
+	plan.slots[1].slot.day = 5;
+	db.prepare('UPDATE weeks SET plan_json = ?').run(JSON.stringify(plan));
+	db.close();
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const sections = page.locator('section');
+	await expect(sections).toHaveCount(2);
+	const a = await sections.nth(0).boundingBox();
+	const b = await sections.nth(1).boundingBox();
+	expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
+	expect(b!.x).toBeGreaterThan(a!.x + a!.width - 2);
+	await page.setViewportSize({ width: 390, height: 844 });
+	const a2 = await sections.nth(0).boundingBox();
+	const b2 = await sections.nth(1).boundingBox();
+	expect(b2!.y).toBeGreaterThan(a2!.y + a2!.height - 2);
+});
+
+test('the cook-double button shows a spinner while saving', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.route('**/sessions?/cookDouble*', (r) => setTimeout(() => r.continue(), 800));
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const button = page.locator(`[data-recipe="${LENTEJAS}"]`).getByRole('button');
+	await button.click();
+	await expect(button).toBeDisabled();
+	await expect(button.locator('.spinner')).toBeVisible();
+	await expect(button).toBeEnabled();
+	await expect(button.locator('.spinner')).toHaveCount(0);
+});
+
 test('has no axe violations with a week', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
