@@ -206,6 +206,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		min-height: 2rem;
+		min-height: 2.75rem;
 	}
 </style>

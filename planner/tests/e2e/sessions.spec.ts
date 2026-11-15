@@ -67,6 +67,8 @@ test('an ingredient checkbox can be ticked', async ({ page, request }) => {
 	const box = page.getByRole('checkbox').first();
 	await box.check();
 	await expect(box).toBeChecked();
+	const label = await page.locator('label', { has: box }).first().boundingBox();
+	expect(label!.height).toBeGreaterThanOrEqual(44);
 });
 
 test('toggling "Cocinar doble" changes the portions', async ({ page, request }) => {
