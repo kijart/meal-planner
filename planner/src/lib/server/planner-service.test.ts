@@ -44,6 +44,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],
+	hasImage: false,
 	...over
 });
 const RECIPES = [

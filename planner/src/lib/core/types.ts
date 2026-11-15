@@ -26,6 +26,7 @@ export interface Recipe {
 	favorite: boolean;
 	ingredients: Ingredient[];
 	baseRecipeIds: string[];
+	hasImage: boolean;
 }
 export interface RecipeIssue {
 	slug: string;

@@ -27,6 +27,16 @@ function raw(over: Partial<MealieRecipeOut> = {}): MealieRecipeOut {
 }
 
 describe('mapRecipe', () => {
+	it('flags recipes that have an image', () => {
+		const has = (image: string | null | undefined) => {
+			const r = mapRecipe(raw({ image }), new Set());
+			return r && 'recipe' in r ? r.recipe.hasImage : null;
+		};
+		expect(has('Ab12')).toBe(true);
+		expect(has(null)).toBe(false);
+		expect(has(undefined)).toBe(false);
+	});
+
 	it('maps a complete recipe', () => {
 		expect(mapRecipe(raw(), new Set(['r1']))).toEqual({
 			recipe: {
@@ -45,7 +55,8 @@ describe('mapRecipe', () => {
 					{ quantity: null, unit: null, food: null, display: 'sal' },
 					{ quantity: 1, unit: null, food: 'Sofrito', display: '1 sofrito' }
 				],
-				baseRecipeIds: ['base1']
+				baseRecipeIds: ['base1'],
+				hasImage: false
 			}
 		});
 	});

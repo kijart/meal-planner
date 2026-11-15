@@ -10,6 +10,7 @@ export interface MealieRecipeSummary {
 	name: string;
 	recipeCategory: Slugged[];
 	tags: Slugged[];
+	image?: string | null;
 }
 
 export interface MealieIngredient {
@@ -121,7 +122,10 @@ export function mapRecipe(
 			toddlerNotes: notes || null,
 			favorite: favoriteIds.has(raw.id),
 			ingredients: ingredients.map(mapIngredient),
-			baseRecipeIds: ingredients.flatMap((i) => (i.referencedRecipe ? [i.referencedRecipe.id] : []))
+			baseRecipeIds: ingredients.flatMap((i) =>
+				i.referencedRecipe ? [i.referencedRecipe.id] : []
+			),
+			hasImage: Boolean(raw.image)
 		}
 	};
 }

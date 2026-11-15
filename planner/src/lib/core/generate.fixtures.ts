@@ -18,7 +18,8 @@ const recipe = (
 	toddlerNotes: null,
 	favorite,
 	ingredients: [],
-	baseRecipeIds: []
+	baseRecipeIds: [],
+	hasImage: false
 });
 
 const AZUL: ProteinTag[] = ['pescado', 'pescado-azul'];

@@ -1,6 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import { selectedWeekStart } from '#lib/core/dates.ts';
 import { parseSlotKey } from '#lib/core/slot-key.ts';
+import type { ProteinTag } from '#lib/core/types.ts';
+import { quotaSummary, sessionCounts, slotCooking } from '#lib/core/week-summary.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { plannerDeps } from '#lib/server/context.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
@@ -14,6 +16,16 @@ import {
 } from '#lib/server/planner-service.ts';
 import { mealieErrorText, noWeekText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+interface RecipeCard {
+	name: string;
+	slug: string;
+	tags: ProteinTag[];
+	fridgeDays: number;
+	freezable: boolean;
+	toddlerNotes: string | null;
+	imageUrl: string | null;
+}
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
@@ -41,20 +53,37 @@ async function slotFrom(request: Request) {
 export const load: PageServerLoad = async ({ url }) => {
 	const { deps, weekStart } = context(url);
 	const view = await loadWeek(deps, weekStart);
+	const plan = view.week?.plan ?? null;
+	const publicUrl = getEnv().MEALIE_PUBLIC_URL;
 	return {
 		weekStart,
 		noWeek: noWeekText(weekStart, deps.today),
-		plan: view.week?.plan ?? null,
+		plan,
+		quotaSummary: plan && quotaSummary(plan, view.quotas),
+		sessionCounts: plan && view.sessions && sessionCounts(plan, view.sessions),
+		slotCooking: plan && view.sessions && slotCooking(plan, view.sessions),
+		midweekDay: view.midweekDay,
 		recipesById: Object.fromEntries(
-			view.recipes.map((r) => [r.id, { name: r.name, slug: r.slug }])
-		) as Record<string, { name: string; slug: string }>,
+			view.recipes.map((r) => [
+				r.id,
+				{
+					name: r.name,
+					slug: r.slug,
+					tags: r.tags,
+					fridgeDays: r.fridgeDays,
+					freezable: r.freezable,
+					toddlerNotes: r.toddlerNotes,
+					imageUrl: r.hasImage
+						? `${publicUrl}/api/media/recipes/${r.id}/images/min-original.webp`
+						: null
+				}
+			])
+		) as Record<string, RecipeCard>,
 		issues: view.issues,
 		mealieError: view.mealieError && mealieErrorText(view.mealieError.status),
 		confirmed: view.week?.confirmedAt != null,
 		recipeBaseUrl:
-			view.groupSlug === null
-				? null
-				: `${getEnv().MEALIE_PUBLIC_URL}/g/${encodeURIComponent(view.groupSlug)}/r/`
+			view.groupSlug === null ? null : `${publicUrl}/g/${encodeURIComponent(view.groupSlug)}/r/`
 	};
 };
 

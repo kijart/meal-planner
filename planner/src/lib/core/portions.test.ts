@@ -15,7 +15,8 @@ const r: Recipe = {
 	toddlerNotes: null,
 	favorite: false,
 	ingredients: [],
-	baseRecipeIds: []
+	baseRecipeIds: [],
+	hasImage: false
 };
 
 describe('portions', () => {

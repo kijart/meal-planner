@@ -15,7 +15,8 @@ const recipe = (id: string, ingredients: Ingredient[]): Recipe => ({
 	toddlerNotes: null,
 	favorite: false,
 	ingredients,
-	baseRecipeIds: []
+	baseRecipeIds: [],
+	hasImage: false
 });
 
 const item = (recipeId: string, scale: number): CookItem => ({

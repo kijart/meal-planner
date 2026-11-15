@@ -14,7 +14,8 @@ const base: Recipe = {
 	toddlerNotes: null,
 	favorite: false,
 	ingredients: [],
-	baseRecipeIds: []
+	baseRecipeIds: [],
+	hasImage: false
 };
 const r = (fridgeDays: number, freezable: boolean): Recipe => ({ ...base, fridgeDays, freezable });
 

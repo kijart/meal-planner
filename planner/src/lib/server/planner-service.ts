@@ -8,8 +8,10 @@ import { buildForecast, type Forecast } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { ALL_SLOTS } from '../core/types';
 import type {
+	Day,
 	FreezerItem,
 	HouseholdConfig,
+	Quota,
 	Recipe,
 	RecipeIssue,
 	Slot,
@@ -172,6 +174,9 @@ export interface WeekView {
 	issues: RecipeIssue[];
 	groupSlug: string | null; // null when Mealie's user endpoint failed
 	mealieError: MealieError | null;
+	sessions: WeekSessions | null;
+	midweekDay: Day;
+	quotas: Quota[];
 }
 
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
@@ -180,9 +185,22 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 	for (const r of [list, ping]) {
 		if (r.status === 'rejected' && !(r.reason instanceof MealieError)) throw r.reason;
 	}
+	const recipes = list.status === 'fulfilled' ? list.value.recipes : [];
+	const config = getConfig(deps.db);
+	const sessions = week
+		? buildSessions(
+				week.plan,
+				new Map(recipes.map((r) => [r.id, r])),
+				config,
+				new Set(week.cookDouble)
+			)
+		: null;
 	return {
 		week,
-		recipes: list.status === 'fulfilled' ? list.value.recipes : [],
+		recipes,
+		sessions,
+		midweekDay: config.midweekSessionDay,
+		quotas: config.quotas,
 		issues: list.status === 'fulfilled' ? list.value.issues : [],
 		groupSlug: ping.status === 'fulfilled' ? ping.value.groupSlug : null,
 		mealieError: list.status === 'rejected' ? (list.reason as MealieError) : null
