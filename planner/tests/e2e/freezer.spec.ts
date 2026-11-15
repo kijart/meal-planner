@@ -188,3 +188,36 @@ test('the add button shows a spinner while saving', async ({ page }) => {
 	await expect(button).toBeEnabled();
 	await expect(button.locator('.spinner')).toHaveCount(0);
 });
+
+test('row save and remove show a busy state and ignore double submits', async ({
+	page,
+	request
+}) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
+	let saves = 0;
+	await page.route('**/freezer?/portions*', (r) => {
+		saves++;
+		setTimeout(() => r.continue(), 800);
+	});
+	await page.route('**/freezer?/remove*', (r) => setTimeout(() => r.continue(), 800));
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	const row = page.getByRole('row', { name: /Crema/ });
+	await row.getByRole('spinbutton').fill('3');
+	const save = row.getByRole('button', { name: /^Guard/ });
+	await save.click();
+	await expect(save).toBeDisabled();
+	await expect(save).toContainText('Guardando…');
+	await expect(save.locator('.spinner')).toBeVisible();
+	await save.click({ force: true });
+	await expect(save).toBeEnabled();
+	expect(saves).toBe(1);
+	await expect(save.locator('.spinner')).toHaveCount(0);
+
+	await row.getByRole('button', { name: /^Quitar/ }).click();
+	const confirm = row.getByRole('button', { name: /^Confirmar|^Quitando/ });
+	await confirm.click();
+	await expect(confirm).toBeDisabled();
+	await expect(confirm).toContainText('Quitando…');
+	await expect(confirm.locator('.spinner')).toBeVisible();
+	await expect(page.getByRole('row', { name: /Crema/ })).toHaveCount(0);
+});

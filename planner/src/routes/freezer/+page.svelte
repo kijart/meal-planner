@@ -2,8 +2,8 @@
 	import { enhance } from '$app/forms';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
+	import FreezerRow from '#lib/ui/FreezerRow.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
-	import { dateText, expiresSoon, portionsText, reservedText } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -16,20 +16,6 @@
 	);
 
 	const adding = createPending();
-
-	let confirmingId = $state<number | null>(null);
-	const confirmButtons: Record<number, HTMLButtonElement | undefined> = {};
-	const removeButtons: Record<number, HTMLButtonElement | undefined> = {};
-
-	function ask(id: number) {
-		confirmingId = id;
-		// Wait for the swap to render, then move focus to the new button.
-		queueMicrotask(() => requestAnimationFrame(() => confirmButtons[id]?.focus()));
-	}
-	function cancel(id: number) {
-		confirmingId = null;
-		queueMicrotask(() => requestAnimationFrame(() => removeButtons[id]?.focus()));
-	}
 </script>
 
 <svelte:head>
@@ -127,73 +113,8 @@
 			</thead>
 			<tbody>
 				{#each data.items as item (item.id)}
-					{@const err = rowForm?.id === item.id ? rowForm.errors.portions : undefined}
-					<tr class="card" data-item={item.id}>
-						<th scope="row">{item.recipeName}</th>
-						<td class="portions">
-							<form method="POST" action="?/portions" use:enhance novalidate class="inline">
-								<input type="hidden" name="id" value={item.id} />
-								<label class="visually-hidden" for="portions-{item.id}"
-									>Raciones de {item.recipeName}</label
-								>
-								<input
-									id="portions-{item.id}"
-									name="portions"
-									type="number"
-									step="0.1"
-									min="0"
-									inputmode="decimal"
-									value={err !== undefined && rowForm ? rowForm.raw : item.portions}
-									aria-invalid={err ? 'true' : undefined}
-									aria-describedby={err ? `portions-error-${item.id}` : `portions-hint-${item.id}`}
-								/>
-								<button type="submit"
-									>Guardar<span class="visually-hidden">
-										raciones de {item.recipeName}</span
-									></button
-								>
-							</form>
-							<p class="hint" id="portions-hint-{item.id}">{portionsText(item.portions)}</p>
-							{#if err}<p class="error" id="portions-error-{item.id}">{err}</p>{/if}
-						</td>
-						<td data-label="Congelado">{dateText(item.frozenOn)}</td>
-						<td data-label="Consumir antes de">
-							{dateText(item.bestBefore)}
-							{#if expiresSoon(item.bestBefore, data.today)}
-								<strong class="soon">Caduca pronto</strong>
-							{/if}
-						</td>
-						<td data-label="Reservado para">{reservedText(item.reservedFor)}</td>
-						<td class="actions">
-							{#if confirmingId === item.id}
-								<form
-									method="POST"
-									action="?/remove"
-									use:enhance={() =>
-										async ({ update }) => {
-											confirmingId = null;
-											await update();
-										}}
-									class="inline"
-								>
-									<input type="hidden" name="id" value={item.id} />
-									<button type="submit" class="danger" bind:this={confirmButtons[item.id]}
-										>Confirmar<span class="visually-hidden"> quitar {item.recipeName}</span></button
-									>
-									<button type="button" onclick={() => cancel(item.id)}
-										>Cancelar<span class="visually-hidden"> quitar {item.recipeName}</span></button
-									>
-								</form>
-							{:else}
-								<button
-									type="button"
-									onclick={() => ask(item.id)}
-									bind:this={removeButtons[item.id]}
-									>Quitar<span class="visually-hidden"> {item.recipeName}</span></button
-								>
-							{/if}
-						</td>
-					</tr>
+					{@const mine = rowForm?.id === item.id ? rowForm : null}
+					<FreezerRow {item} today={data.today} error={mine?.errors.portions} raw={mine?.raw} />
 				{/each}
 			</tbody>
 		</table>
@@ -234,10 +155,6 @@
 		color: var(--danger);
 		font-weight: 600;
 	}
-	.hint {
-		margin: 0.25rem 0 0;
-		color: var(--muted);
-	}
 	.scroll {
 		overflow-x: auto;
 	}
@@ -250,27 +167,10 @@
 		padding-bottom: 0.5rem;
 		color: var(--muted);
 	}
-	th,
-	td {
+	th {
 		padding: 0.5rem;
 		border-bottom: 1px solid var(--border);
 		text-align: left;
-		vertical-align: top;
-	}
-	.inline {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-	.soon {
-		display: block;
-		color: var(--danger);
-	}
-	tr.card {
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
 	}
 
 	@media (max-width: 47.99rem) {
@@ -280,9 +180,7 @@
 		table,
 		caption,
 		tbody,
-		tr,
-		th,
-		td {
+		th {
 			display: block;
 		}
 		thead {
@@ -291,29 +189,6 @@
 			height: 1px;
 			overflow: hidden;
 			clip-path: inset(50%);
-		}
-		tr.card {
-			margin-bottom: var(--space);
-			padding: var(--space);
-			border: 1px solid var(--border);
-			border-radius: var(--radius-card);
-			background: var(--surface);
-		}
-		th,
-		td {
-			padding: 0.25rem 0;
-			border: 0;
-		}
-		th[scope='row'] {
-			font-size: 1.125rem;
-			overflow-wrap: anywhere;
-		}
-		td[data-label]::before {
-			content: attr(data-label) ': ';
-			font-weight: 600;
-		}
-		td.actions {
-			padding-top: 0.5rem;
 		}
 	}
 </style>
