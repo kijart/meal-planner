@@ -1,9 +1,6 @@
-import { page } from '$app/state';
-
-// Client-only messages for in-flight actions; valid only until the next action result arrives.
-export const liveStatus = $state<{ text: string; form: unknown }>({ text: '', form: null });
+// Client-only message for the action in flight; cleared by `createPending` when it ends.
+export const liveStatus = $state({ text: '' });
 
 export function announce(text: string) {
 	liveStatus.text = text;
-	liveStatus.form = page.form;
 }

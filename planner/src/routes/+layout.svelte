@@ -21,9 +21,7 @@
 			slowNavigation = false;
 		};
 	});
-	const statusText = $derived(
-		liveStatus.text && liveStatus.form === page.form ? liveStatus.text : formStatusText(page.form)
-	);
+	const statusText = $derived(liveStatus.text || formStatusText(page.form));
 	const busy = $derived(pageBusy.active || slowNavigation);
 </script>
 

@@ -1,7 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { selectedWeekStart } from '#lib/core/dates.ts';
 import { parseSlotKey } from '#lib/core/slot-key.ts';
-import type { ProteinTag } from '#lib/core/types.ts';
 import { quotaSummary, sessionCounts, slotCooking } from '#lib/core/week-summary.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { plannerDeps } from '#lib/server/context.ts';
@@ -20,7 +19,6 @@ import type { Actions, PageServerLoad } from './$types';
 interface RecipeCard {
 	name: string;
 	slug: string;
-	tags: ProteinTag[];
 	fridgeDays: number;
 	freezable: boolean;
 	toddlerNotes: string | null;
@@ -62,14 +60,12 @@ export const load: PageServerLoad = async ({ url }) => {
 		quotaSummary: plan && quotaSummary(plan, view.quotas),
 		sessionCounts: plan && view.sessions && sessionCounts(plan, view.sessions),
 		slotCooking: plan && view.sessions && slotCooking(plan, view.sessions),
-		midweekDay: view.midweekDay,
 		recipesById: Object.fromEntries(
 			view.recipes.map((r) => [
 				r.id,
 				{
 					name: r.name,
 					slug: r.slug,
-					tags: r.tags,
 					fridgeDays: r.fridgeDays,
 					freezable: r.freezable,
 					toddlerNotes: r.toddlerNotes,
