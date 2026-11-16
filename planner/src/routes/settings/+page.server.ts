@@ -3,7 +3,7 @@ import { plannerDeps } from '#lib/server/context.ts';
 import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
 import type { HouseholdConfig, ProteinTag, Slot } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
-import { parseTheme, THEME_COOKIE, THEMES } from '#lib/ui/theme.ts';
+import { parseTheme, THEME_COOKIE, themeCookieOptions, THEMES } from '#lib/ui/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const TAGS: ProteinTag[] = [
@@ -92,15 +92,10 @@ export const actions: Actions = {
 		if (!result.ok) return fail(400, { action: 'import' as const, formError: result.formError });
 		return { action: 'import' as const, saved: true as const };
 	},
-	theme: async ({ request, cookies }) => {
+	theme: async ({ request, cookies, url }) => {
 		const value = String((await request.formData()).get('theme') ?? '');
 		if (!THEMES.some((t) => t === value)) return fail(400, { action: 'theme' as const });
-		cookies.set(THEME_COOKIE, parseTheme(value), {
-			path: '/',
-			maxAge: 60 * 60 * 24 * 365,
-			sameSite: 'lax',
-			httpOnly: true
-		});
+		cookies.set(THEME_COOKIE, parseTheme(value), themeCookieOptions(url));
 		return { action: 'theme' as const, themeSaved: true as const };
 	}
 };
