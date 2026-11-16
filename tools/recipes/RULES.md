@@ -32,12 +32,13 @@ Produce a JSON array of recipes, in exactly this shape:
 ## Field rules
 - **servings:** the number of standard adult portions the quantities produce. Keep the source's number.
 - **categories:** `["plato-principal"]` for main dishes (the only ones the planner plans). Other recipes use one of `desayuno`, `postre`, `snack`, `guarnicion`, `base`, `salsa`.
-- **tags:** pick from exactly `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne`, `carne-blanca`, `apto-bebe`, plus the optional appliance tags `crock-pot` and `mycook`.
+- **tags:** pick from exactly `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne`, `carne-blanca`, `apto-bebe`, `bajo-en-sal`, plus the optional appliance tags `crock-pot` and `mycook`.
   - The main protein decides the tag.
   - Oily fish (salmon, sardine, mackerel, anchovy, fresh tuna (bonito), trout) gets **both** `pescado` and `pescado-azul`.
   - Chicken, turkey and rabbit get **both** `carne` and `carne-blanca`.
   - `apto-bebe` marks recipes that can be adapted for a 1-year-old and follow the safety rules below. Only those are planned automatically by the planner.
   - Recipes that are not toddler-safe are allowed (to grow the general library): omit `apto-bebe`; `toddler_notes` may be empty. Red meat uses `carne` without `carne-blanca`.
+  - `bajo-en-sal` marks low-salt main dishes, for the planner's "Bajas en sal" requirement. See "Low salt" below.
 - **Ingredients:**
   - `food` is the canonical Spanish name: **singular, lowercase, no "de"** ("cebolla", "zanahoria", "lenteja pardina", "aceite de oliva virgen extra", "tomate triturado").
   - Use the same name for the same food across recipes, so the shopping list adds them up.
@@ -62,6 +63,17 @@ Exclude these:
 - raw sprouts.
 
 Keep salt to "al gusto, after setting the toddler's portion aside".
+
+## Low salt — required for `bajo-en-sal`
+Tag a main dish `bajo-en-sal` only if none of its ingredients is:
+- stock cubes or ready-made stock (caldo en pastilla, caldo preparado); homemade or unspecified stock is fine;
+- soy, tamari, Worcestershire, oyster or fish sauce, miso, kimchi, gochujang, sriracha, barbecue sauce, ketchup or chipotle;
+- cured meats (jamón, chorizo, beicon, panceta, lacón, salchicha, morcilla, sobrasada) or pâté;
+- cured or soft cheese (curado, parmesano, manchego, feta, azul, tierno, de cabra tierno, rallado, en lonchas, quesitos); fresh cheese (Burgos, requesón, queso fresco batido) is fine;
+- canned or smoked fish (atún or bonito en conserva or en aceite, anchoas, salmón ahumado) or desalted salt cod;
+- olives, capers, gherkins, piquillo peppers in a can, canned cream soup, tomate frito or pan rallado.
+
+Rinsed canned pulses, canned crushed tomato and a little mustard are fine. Salt must be "al gusto" or a pinch, never measured in teaspoons or tablespoons.
 
 ## Sources
 - Prefer reputable Spanish sites with complete recipes: consumer.es, directoalpaladar.com, elcorteingles.es/aptc, vitonica.com, publico.es/culturas/recetas, recetasderechupete.com, hogarmania.com.
