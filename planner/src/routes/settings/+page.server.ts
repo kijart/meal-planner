@@ -4,6 +4,7 @@ import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-
 import type { HouseholdConfig, ProteinTag, RequirementTag, Slot } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
 import { getEnv } from '#lib/server/app-env.ts';
+import { getConfig } from '#lib/server/db/config-repo.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
 import { parseTheme, THEME_COOKIE, THEMES } from '#lib/ui/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -51,7 +52,10 @@ function readValues(data: FormData): SettingsValues {
 		favoriteWeight: text('favoriteWeight'),
 		repeatWeight: text('repeatWeight'),
 		midweekSessionDay: text('midweekSessionDay'),
-		requirements: data.getAll('requirement').map(String)
+		// A form without the Recetas card (a tab opened before it existed) must not clear them.
+		requirements: data.has('requirementsShown')
+			? data.getAll('requirement').map(String)
+			: getConfig(plannerDeps().db).requirements
 	};
 }
 

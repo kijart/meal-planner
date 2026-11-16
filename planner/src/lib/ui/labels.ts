@@ -48,7 +48,7 @@ export function weekHeading(weekStart: string): string {
 
 export function unmetMessage(u: UnmetQuota): string {
 	const missing = u.missing === 1 ? 'Falta 1 receta' : `Faltan ${u.missing} recetas`;
-	return `${missing} de ${TAG_LABELS[u.tag].toLowerCase()}: añade más recetas en Mealie`;
+	return `${missing} de ${TAG_LABELS[u.tag].toLowerCase()}: añade más recetas en Mealie o revisa Recetas en Ajustes`;
 }
 
 export const MEALIE_UNREACHABLE =

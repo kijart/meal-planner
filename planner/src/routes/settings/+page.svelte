@@ -364,10 +364,18 @@
 		</div>
 	</fieldset>
 
-	<fieldset class="card" id="requirements" tabindex="-1" aria-describedby="requirements-hint">
+	<fieldset
+		class="card"
+		id={idOf('requirements')}
+		tabindex="-1"
+		aria-describedby={describedBy('requirements', 'requirements-hint')}
+	>
 		<legend>Recetas</legend>
+		<input type="hidden" name="requirementsShown" value="1" />
 		<p id="requirements-hint">Solo recetas que sean:</p>
-		{#if errors.requirements}<p class="error">{errors.requirements}</p>{/if}
+		{#if errors.requirements}<p class="error" id={errId('requirements')}>
+				{errors.requirements}
+			</p>{/if}
 		{#each REQUIREMENT_TAGS as tag (tag)}
 			<label class="check">
 				<input type="checkbox" name="requirement" value={tag} bind:group={requirements} />

@@ -63,10 +63,10 @@ describe('labels', () => {
 
 	it('explains an unmet quota', () => {
 		expect(unmetMessage({ tag: 'pescado-azul', missing: 2 })).toBe(
-			'Faltan 2 recetas de pescado azul: añade más recetas en Mealie'
+			'Faltan 2 recetas de pescado azul: añade más recetas en Mealie o revisa Recetas en Ajustes'
 		);
 		expect(unmetMessage({ tag: 'huevo', missing: 1 })).toBe(
-			'Falta 1 receta de huevo: añade más recetas en Mealie'
+			'Falta 1 receta de huevo: añade más recetas en Mealie o revisa Recetas en Ajustes'
 		);
 	});
 

@@ -94,6 +94,52 @@ test('an invalid field shows an inline error linked to the input', async ({ page
 	await expect(input).toHaveAttribute('aria-describedby', (await error.getAttribute('id'))!);
 });
 
+test('an invalid requirement is linked from the error summary to the Recetas card', async ({
+	page
+}) => {
+	await open(page);
+	const baby = page.getByRole('checkbox', { name: 'Aptas para bebé' });
+	await baby.evaluate((el: HTMLInputElement) => (el.value = 'sin-gluten'));
+	await save(page);
+	const link = page.getByRole('link', { name: 'Requisito no válido' });
+	const card = page.getByRole('group', { name: 'Recetas' });
+	await expect(card).toHaveAttribute('id', (await link.getAttribute('href'))!.slice(1));
+	const error = card.locator('p.error', { hasText: 'Requisito no válido' });
+	await expect(card).toHaveAttribute(
+		'aria-describedby',
+		new RegExp((await error.getAttribute('id'))!)
+	);
+});
+
+test('a settings form posted without the Recetas card keeps the requirements', async ({
+	request
+}) => {
+	const form: Record<string, string> = {
+		'members.0.name': 'Adulto',
+		'members.0.factor': '1',
+		'quota.legumbre': '3',
+		'quota.pescado': '1',
+		'quota.pescado-azul': '1',
+		'quota.huevo': '2',
+		'quota.carne': '0',
+		'quota.carne-blanca': '1',
+		freeSlot: '6-dinner',
+		varietyWeeks: '3',
+		favoriteWeight: '2',
+		repeatWeight: '2',
+		midweekSessionDay: '3'
+	};
+	const res = await request.post('/settings?/save', {
+		headers: { origin: 'http://localhost:4173' },
+		form,
+		maxRedirects: 0
+	});
+	expect(res.status()).toBe(200);
+	const config = JSON.parse(await exported(request));
+	expect(config.members).toEqual([{ name: 'Adulto', factor: 1 }]);
+	expect(config.requirements).toEqual(['apto-bebe']);
+});
+
 test('export then import round-trips identically', async ({ page, request }) => {
 	const original = await exported(request);
 	const res = await request.get('/settings/export');
