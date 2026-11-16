@@ -109,10 +109,12 @@ export function formStatusText(form: unknown): string {
 		noAlternative?: unknown;
 		saved?: unknown;
 		action?: unknown;
+		themeSaved?: unknown;
 	};
 	if (f.confirmed) return 'Semana guardada en Mealie';
 	if (f.noAlternative) return 'No hay otra receta que encaje para este hueco.';
 	if (f.saved) return f.action === 'import' ? 'Configuración importada' : 'Configuración guardada';
+	if (f.themeSaved) return 'Tema guardado';
 	return '';
 }
 

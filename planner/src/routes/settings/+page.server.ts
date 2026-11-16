@@ -3,6 +3,7 @@ import { plannerDeps } from '#lib/server/context.ts';
 import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
 import type { HouseholdConfig, ProteinTag, Slot } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
+import { parseTheme, THEME_COOKIE, THEMES } from '#lib/ui/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const TAGS: ProteinTag[] = [
@@ -65,10 +66,11 @@ function toConfig(v: SettingsValues): HouseholdConfig {
 	};
 }
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ cookies }) => {
 	const { config, mealie } = await loadSettings(plannerDeps());
 	return {
 		config,
+		theme: parseTheme(cookies.get(THEME_COOKIE)),
 		mealie: mealie.ok ? { ok: true as const, groupSlug: mealie.groupSlug } : { ok: false as const },
 		mealieError: mealie.ok ? null : mealieErrorText(mealie.status)
 	};
@@ -89,5 +91,16 @@ export const actions: Actions = {
 				: ({ ok: false, errors: {}, formError: 'Archivo de configuración no válido' } as const);
 		if (!result.ok) return fail(400, { action: 'import' as const, formError: result.formError });
 		return { action: 'import' as const, saved: true as const };
+	},
+	theme: async ({ request, cookies }) => {
+		const value = String((await request.formData()).get('theme') ?? '');
+		if (!THEMES.some((t) => t === value)) return fail(400, { action: 'theme' as const });
+		cookies.set(THEME_COOKIE, parseTheme(value), {
+			path: '/',
+			maxAge: 60 * 60 * 24 * 365,
+			sameSite: 'lax',
+			httpOnly: true
+		});
+		return { action: 'theme' as const, themeSaved: true as const };
 	}
 };

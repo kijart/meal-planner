@@ -46,6 +46,10 @@
 			<strong>Variedad:</strong> semanas sin repetir un plato, peso de las favoritas y día de la sesión
 			entre semana.
 		</li>
+		<li>
+			<strong>Apariencia:</strong> tema automático (el del sistema), claro u oscuro. Se guarda en cada
+			dispositivo.
+		</li>
 	</ul>
 </section>
 

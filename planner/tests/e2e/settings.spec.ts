@@ -161,7 +161,7 @@ test('save and import buttons show a spinner while working', async ({ page, requ
 	const original = await exported(request);
 	await page.route('**/settings?/*', (r) => setTimeout(() => r.continue(), 800));
 	await open(page);
-	const saveButton = page.getByRole('button', { name: /^Guard/ });
+	const saveButton = page.locator('form[action="?/save"]').getByRole('button', { name: /^Guard/ });
 	await saveButton.click();
 	await expect(saveButton).toBeDisabled();
 	await expect(saveButton).toContainText('Guardando…');
@@ -181,12 +181,60 @@ test('save and import buttons show a spinner while working', async ({ page, requ
 	await expect(page.getByRole('status')).toHaveText('Configuración importada');
 });
 
+test.describe('theme', () => {
+	test.use({ colorScheme: 'light' });
+	const html = (page: Page) => page.locator('html');
+	const tema = (page: Page) => page.getByRole('group', { name: 'Tema' });
+
+	test('choosing a theme applies it at once and keeps it per device', async ({ page }) => {
+		await open(page);
+		await expect(tema(page).getByLabel('Automático (según el sistema)')).toBeChecked();
+		await tema(page).getByLabel('Oscuro').check();
+		await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+		await expect(page.getByRole('status')).toHaveText('Tema guardado');
+
+		await page.reload();
+		await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+		await expect(tema(page).getByLabel('Oscuro')).toBeChecked();
+
+		await page
+			.getByRole('navigation', { name: 'Principal' })
+			.getByRole('link', { name: 'Semana' })
+			.click();
+		await expect(page).toHaveURL(/\/week$/);
+		await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+
+		await page.goto('/settings');
+		await tema(page).getByLabel('Automático (según el sistema)').check();
+		await expect(html(page)).not.toHaveAttribute('data-theme');
+		await expect(page.getByRole('status')).toHaveText('Tema guardado');
+		await page.reload();
+		await expect(html(page)).not.toHaveAttribute('data-theme');
+	});
+
+	test('changing the theme keeps unsaved household edits', async ({ page }) => {
+		await open(page);
+		await member(page, 2).getByLabel('Factor de ración').fill('1.5');
+		await tema(page).getByLabel('Claro').check();
+		await expect(page.getByRole('status')).toHaveText('Tema guardado');
+		await expect(member(page, 2).getByLabel('Factor de ración')).toHaveValue('1.5');
+	});
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
 	test('saving settings shows the saved status', async ({ page }) => {
 		await page.goto('/settings');
-		await page.getByRole('button', { name: /^Guardar/ }).click();
+		await page.getByRole('button', { name: 'Guardar configuración' }).click();
 		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	});
+
+	test('the theme is saved with its button', async ({ page }) => {
+		await page.goto('/settings');
+		await page.getByRole('group', { name: 'Tema' }).getByLabel('Claro').check();
+		await page.getByRole('button', { name: 'Guardar tema' }).click();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+		await expect(page.getByRole('status')).toHaveText('Tema guardado');
 	});
 });

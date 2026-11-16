@@ -9,6 +9,7 @@
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { MEAL_LABELS, TAG_LABELS, portionsText } from '#lib/ui/labels.ts';
+	import { THEMES, type Theme } from '#lib/ui/theme.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -110,6 +111,37 @@
 		const done = await saving.submit(input);
 		return done && ((opts) => done({ ...opts, update: () => opts.update({ reset: false }) }));
 	};
+
+	const THEME_LABELS: Record<Theme, string> = {
+		system: 'Automático (según el sistema)',
+		light: 'Claro',
+		dark: 'Oscuro'
+	};
+	let theme = $state(untrack(() => data.theme));
+	let submittedTheme: Theme | null = null;
+	let themeForm: HTMLFormElement | undefined;
+	// A change made while a save is running is sent once that save ends.
+	const themeSaving = createPending({
+		after: () => {
+			if (theme !== submittedTheme) themeForm?.requestSubmit();
+		}
+	});
+	// The theme belongs to this device: saving it must neither reload the household fields nor reset the choice.
+	const themeSubmit: SubmitFunction = async (input) => {
+		const done = await themeSaving.submit(input);
+		if (done) submittedTheme = input.formData.get('theme') as Theme;
+		return (
+			done &&
+			((opts) =>
+				done({ ...opts, update: () => opts.update({ invalidateAll: false, reset: false }) }))
+		);
+	};
+	function applyTheme() {
+		const root = document.documentElement;
+		if (theme === 'system') delete root.dataset.theme;
+		else root.dataset.theme = theme;
+		themeForm?.requestSubmit();
+	}
 
 	let addButton: HTMLButtonElement | undefined;
 	function addMember() {
@@ -355,6 +387,24 @@
 		</div>
 		<button type="submit" disabled={importing.active}
 			><BusyLabel busy={importing.active} idle="Importar" working="Importando…" /></button
+		>
+	</form>
+</section>
+
+<section class="card" aria-labelledby="theme-heading">
+	<h2 id="theme-heading">Apariencia</h2>
+	<form method="POST" action="?/theme" use:enhance={themeSubmit} bind:this={themeForm}>
+		<fieldset>
+			<legend>Tema</legend>
+			{#each THEMES as value (value)}
+				<label class="check">
+					<input type="radio" name="theme" {value} bind:group={theme} onchange={applyTheme} />
+					{THEME_LABELS[value]}
+				</label>
+			{/each}
+		</fieldset>
+		<button type="submit" disabled={themeSaving.active}
+			><BusyLabel busy={themeSaving.active} idle="Guardar tema" working="Guardando…" /></button
 		>
 	</form>
 </section>

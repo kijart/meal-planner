@@ -102,6 +102,7 @@ describe('formStatusText', () => {
 		);
 		expect(formStatusText({ saved: true, action: 'save' })).toBe('Configuración guardada');
 		expect(formStatusText({ saved: true, action: 'import' })).toBe('Configuración importada');
+		expect(formStatusText({ themeSaved: true })).toBe('Tema guardado');
 	});
 
 	it('is empty for errors and missing results', () => {
