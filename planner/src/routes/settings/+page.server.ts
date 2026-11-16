@@ -3,6 +3,7 @@ import { plannerDeps } from '#lib/server/context.ts';
 import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
 import type { HouseholdConfig, ProteinTag, Slot } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
+import { getEnv } from '#lib/server/app-env.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
 import { parseTheme, THEME_COOKIE, THEMES } from '#lib/ui/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -72,6 +73,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
 	return {
 		config,
 		theme: parseTheme(cookies.get(THEME_COOKIE)),
+		passwordProtected: Boolean(getEnv().PLANNER_PASSWORD),
 		mealie: mealie.ok ? { ok: true as const, groupSlug: mealie.groupSlug } : { ok: false as const },
 		mealieError: mealie.ok ? null : mealieErrorText(mealie.status)
 	};

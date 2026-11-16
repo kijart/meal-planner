@@ -31,7 +31,9 @@
 		<img src={asset('logo.svg')} alt="" width="32" height="32" />
 		<span>Meal Planner</span>
 	</a>
-	<Nav />
+	{#if page.url.pathname !== '/login'}
+		<Nav />
+	{/if}
 </header>
 <p class="status" role="status">{statusText}</p>
 {#if busy}

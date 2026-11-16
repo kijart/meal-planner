@@ -19,7 +19,7 @@ COPY --from=build /app/build ./build
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 3000
-# /settings/export reads the local database only, so the check does not depend on Mealie.
+# /health is public and does not depend on Mealie or on the password.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-	CMD ["node", "-e", "fetch('http://localhost:3000/settings/export').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+	CMD ["node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["node", "build"]

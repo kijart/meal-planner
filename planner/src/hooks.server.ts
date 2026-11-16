@@ -1,9 +1,29 @@
-import type { Handle } from '@sveltejs/kit/hooks';
+import { redirect } from '@sveltejs/kit';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
+import { getEnv } from '#lib/server/app-env.ts';
+import { SESSION_COOKIE, sessionKey, verifySession } from '#lib/server/auth.ts';
 import { parseTheme, THEME_COOKIE, themeAttribute } from '#lib/ui/theme.ts';
 
-export const handle: Handle = ({ event, resolve }) =>
+const PUBLIC_PATHS = new Set(['/login', '/health']);
+
+const auth: Handle = ({ event, resolve }) => {
+	const password = getEnv().PLANNER_PASSWORD;
+	const path = event.url.pathname;
+	if (
+		!password ||
+		PUBLIC_PATHS.has(path) ||
+		verifySession(sessionKey(password), event.cookies.get(SESSION_COOKIE), Date.now())
+	) {
+		return resolve(event);
+	}
+	redirect(303, `/login?next=${encodeURIComponent(path + event.url.search)}`);
+};
+
+const theme: Handle = ({ event, resolve }) =>
 	resolve(event, {
 		// Read the cookie while rendering, so a theme just saved by a form action applies at once.
 		transformPageChunk: ({ html }) =>
 			html.replace('%theme%', themeAttribute(parseTheme(event.cookies.get(THEME_COOKIE))))
 	});
+
+export const handle = sequence(auth, theme);

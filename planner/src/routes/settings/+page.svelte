@@ -409,6 +409,15 @@
 	</form>
 </section>
 
+{#if data.passwordProtected}
+	<section class="card" aria-labelledby="session-heading">
+		<h2 id="session-heading">Sesión</h2>
+		<form method="POST" action="/login?/logout">
+			<button type="submit">Cerrar sesión</button>
+		</form>
+	</section>
+{/if}
+
 <style>
 	.field {
 		margin-bottom: var(--space);

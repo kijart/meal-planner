@@ -50,6 +50,10 @@
 			<strong>Apariencia:</strong> tema automático (el del sistema), claro u oscuro. Se guarda en cada
 			dispositivo.
 		</li>
+		<li>
+			<strong>Contraseña:</strong> si el planner tiene contraseña, «Recordarme en este dispositivo» mantiene
+			la sesión abierta unos meses. «Cerrar sesión» está al final de Ajustes.
+		</li>
 	</ul>
 </section>
 
