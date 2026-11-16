@@ -38,6 +38,7 @@ test('"Recordarme" keeps the session for months, otherwise until the browser clo
 	await page.goto('/login');
 	await expect(remember(page)).toBeChecked();
 	await logIn(page);
+	await expect(page).toHaveURL(/\/week$/);
 	const remembered = await sessionCookie(page);
 	expect(remembered?.httpOnly).toBe(true);
 	expect(remembered!.expires).toBeGreaterThan(Date.now() / 1000 + 179 * 24 * 3600);
@@ -46,6 +47,7 @@ test('"Recordarme" keeps the session for months, otherwise until the browser clo
 	await page.goto('/login');
 	await remember(page).uncheck();
 	await logIn(page);
+	await expect(page).toHaveURL(/\/week$/);
 	expect((await sessionCookie(page))?.expires).toBe(-1);
 });
 
