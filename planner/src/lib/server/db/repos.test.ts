@@ -55,6 +55,28 @@ describe('config-repo', () => {
 		expect(getConfig(openDb(':memory:'))).toEqual(DEFAULT_CONFIG);
 	});
 
+	it('getConfig defaults requirements for a config saved before they existed', () => {
+		const db = openDb(':memory:');
+		const legacy: Partial<typeof DEFAULT_CONFIG> = { ...DEFAULT_CONFIG };
+		delete legacy.requirements;
+		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(legacy));
+		expect(getConfig(db).requirements).toEqual(['apto-bebe']);
+	});
+
+	it('saves an empty requirements list', () => {
+		const db = openDb(':memory:');
+		saveConfig(db, { ...DEFAULT_CONFIG, requirements: [] });
+		expect(getConfig(db).requirements).toEqual([]);
+	});
+
+	it('rejects unknown or repeated requirement tags', () => {
+		const db = openDb(':memory:');
+		const bad = (requirements: unknown) =>
+			saveConfig(db, { ...DEFAULT_CONFIG, requirements } as typeof DEFAULT_CONFIG);
+		expect(() => bad(['sin-gluten'])).toThrow();
+		expect(() => bad(['apto-bebe', 'apto-bebe'])).toThrow();
+	});
+
 	it('saves and reads back a valid config', () => {
 		const db = openDb(':memory:');
 		const c = { ...DEFAULT_CONFIG, varietyWeeks: 2, midweekSessionDay: 4 as const };

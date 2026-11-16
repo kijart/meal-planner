@@ -13,6 +13,7 @@ const r: Recipe = {
 	freezable: false,
 	freezerMonths: null,
 	toddlerNotes: null,
+	requirements: ['apto-bebe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],

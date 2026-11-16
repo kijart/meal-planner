@@ -12,7 +12,9 @@ export interface Ingredient {
 	food: string | null;
 	display: string;
 }
-// Only eligible main dishes (plato-principal + apto-bebe) become a Recipe.
+export const REQUIREMENT_TAGS = ['apto-bebe', 'bajo-en-sal'] as const;
+export type RequirementTag = (typeof REQUIREMENT_TAGS)[number];
+// Only main dishes (plato-principal) become a Recipe; household requirements filter them later.
 export interface Recipe {
 	id: string;
 	slug: string;
@@ -23,6 +25,7 @@ export interface Recipe {
 	freezable: boolean;
 	freezerMonths: number | null;
 	toddlerNotes: string | null;
+	requirements: RequirementTag[];
 	favorite: boolean;
 	ingredients: Ingredient[];
 	baseRecipeIds: string[];
@@ -31,6 +34,7 @@ export interface Recipe {
 export interface RecipeIssue {
 	slug: string;
 	name: string;
+	requirements: RequirementTag[];
 	problems: string[]; // Spanish messages
 }
 export interface Member {
@@ -49,6 +53,7 @@ export interface HouseholdConfig {
 	favoriteWeight: number;
 	repeatWeight: number;
 	midweekSessionDay: Day;
+	requirements: RequirementTag[];
 }
 export interface FreezerItem {
 	id: number;
@@ -110,5 +115,6 @@ export const DEFAULT_CONFIG: HouseholdConfig = {
 	varietyWeeks: 3,
 	favoriteWeight: 2,
 	repeatWeight: 2,
-	midweekSessionDay: 3
+	midweekSessionDay: 3,
+	requirements: ['apto-bebe']
 };

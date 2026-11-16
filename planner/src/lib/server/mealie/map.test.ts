@@ -49,6 +49,7 @@ describe('mapRecipe', () => {
 				freezable: true,
 				freezerMonths: 2,
 				toddlerNotes: 'Triturar',
+				requirements: ['apto-bebe'],
 				favorite: true,
 				ingredients: [
 					{ quantity: 200, unit: 'g', food: 'lentejas', display: '200 g lentejas' },
@@ -70,6 +71,7 @@ describe('mapRecipe', () => {
 			issue: {
 				slug: 'lentejas',
 				name: 'Lentejas',
+				requirements: ['apto-bebe'],
 				problems: [
 					'Falta fridge_days',
 					'Falta freezable',
@@ -84,8 +86,27 @@ describe('mapRecipe', () => {
 		expect(mapRecipe(raw({ recipeCategory: [{ slug: 'base' }] }), new Set())).toBeNull();
 	});
 
-	it('returns null when not apto-bebe', () => {
-		expect(mapRecipe(raw({ tags: [{ slug: 'legumbre' }] }), new Set())).toBeNull();
+	it('returns null for a recipe outside plato-principal', () => {
+		expect(mapRecipe(raw({ recipeCategory: [{ slug: 'postre' }] }), new Set())).toBeNull();
+	});
+
+	it('keeps a main dish without apto-bebe and records no requirements', () => {
+		expect(mapRecipe(raw({ tags: [{ slug: 'legumbre' }] }), new Set())).toMatchObject({
+			recipe: { requirements: [] }
+		});
+	});
+
+	it('records requirement tags in a fixed order', () => {
+		const tags = [{ slug: 'bajo-en-sal' }, { slug: 'legumbre' }, { slug: 'apto-bebe' }];
+		expect(mapRecipe(raw({ tags }), new Set())).toMatchObject({
+			recipe: { requirements: ['apto-bebe', 'bajo-en-sal'] }
+		});
+	});
+
+	it('an incomplete recipe carries its requirements too', () => {
+		expect(mapRecipe(raw({ extras: {} }), new Set())).toMatchObject({
+			issue: { requirements: ['apto-bebe'] }
+		});
 	});
 
 	it('parses freezable "false" and boolean values', () => {

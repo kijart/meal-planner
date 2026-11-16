@@ -41,6 +41,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	freezable: true,
 	freezerMonths: 3,
 	toddlerNotes: null,
+	requirements: ['apto-bebe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],
@@ -108,7 +109,7 @@ function fakeClient(opts: FakeOptions = {}) {
 			if (opts.listError) throw opts.listError;
 			return {
 				recipes: opts.recipes ?? RECIPES,
-				issues: [{ slug: 'rota', name: 'Receta rota', problems: ['Falta fridge_days'] }]
+				issues: [{ slug: 'rota', name: 'Receta rota', requirements: ['apto-bebe'], problems: ['Falta fridge_days'] }]
 			};
 		},
 		async listAllRecipeSlugs() {

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { ALL_SLOTS, DEFAULT_CONFIG } from '../../core/types';
+import { ALL_SLOTS, DEFAULT_CONFIG, REQUIREMENT_TAGS } from '../../core/types';
 import type { HouseholdConfig } from '../../core/types';
 
 const TOTAL_SLOTS = ALL_SLOTS.length;
@@ -38,7 +38,11 @@ export const householdConfigSchema = z
 		varietyWeeks: z.number().int().min(0),
 		favoriteWeight: z.number().positive(),
 		repeatWeight: z.number().positive(),
-		midweekSessionDay: z.number().int().min(1).max(5)
+		midweekSessionDay: z.number().int().min(1).max(5),
+		requirements: z
+			.array(z.enum(REQUIREMENT_TAGS))
+			.refine(allDistinct)
+			.default([...DEFAULT_CONFIG.requirements])
 	})
 	.refine(
 		(c) => c.quotas.reduce((sum, q) => sum + q.count, 0) + c.freeSlots.length === TOTAL_SLOTS,
@@ -51,7 +55,9 @@ export const householdConfigSchema = z
 export function getConfig(db: DatabaseSync): HouseholdConfig {
 	const row = db.prepare('SELECT json FROM config WHERE id = 1').get() as
 		{ json: string } | undefined;
-	return row ? (JSON.parse(row.json) as HouseholdConfig) : DEFAULT_CONFIG;
+	if (!row) return DEFAULT_CONFIG;
+	// Configs saved before requirements existed keep the original apto-bebe rule.
+	return { requirements: DEFAULT_CONFIG.requirements, ...JSON.parse(row.json) } as HouseholdConfig;
 }
 
 export function saveConfig(db: DatabaseSync, c: HouseholdConfig): void {

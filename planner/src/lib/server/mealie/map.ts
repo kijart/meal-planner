@@ -1,3 +1,4 @@
+import { REQUIREMENT_TAGS } from '../../core/types';
 import type { Ingredient, ProteinTag, Recipe, RecipeIssue } from '../../core/types';
 
 interface Slugged {
@@ -41,13 +42,9 @@ const PROTEIN_TAGS: readonly ProteinTag[] = [
 ];
 
 export const MAIN_CATEGORY = 'plato-principal';
-export const BABY_TAG = 'apto-bebe';
 
-export function isEligible(r: Pick<MealieRecipeSummary, 'recipeCategory' | 'tags'>): boolean {
-	return (
-		(r.recipeCategory ?? []).some((c) => c.slug === MAIN_CATEGORY) &&
-		(r.tags ?? []).some((t) => t.slug === BABY_TAG)
-	);
+export function isEligible(r: Pick<MealieRecipeSummary, 'recipeCategory'>): boolean {
+	return (r.recipeCategory ?? []).some((c) => c.slug === MAIN_CATEGORY);
 }
 
 export function parseNonNegInt(v: unknown): number | null {
@@ -97,6 +94,7 @@ export function mapRecipe(
 	const servings = recipeServingsOf(raw);
 	const slugs = new Set(raw.tags.map((t) => t.slug));
 	const tags = PROTEIN_TAGS.filter((t) => slugs.has(t));
+	const requirements = REQUIREMENT_TAGS.filter((t) => slugs.has(t));
 
 	const problems: string[] = [];
 	if (fridgeDays === null) problems.push('Falta fridge_days');
@@ -104,7 +102,7 @@ export function mapRecipe(
 	if (servings === null) problems.push('Raciones no válidas');
 	if (tags.length === 0) problems.push('Sin etiqueta de proteína');
 	if (problems.length > 0 || fridgeDays === null || freezable === null || servings === null) {
-		return { issue: { slug: raw.slug, name: raw.name, problems } };
+		return { issue: { slug: raw.slug, name: raw.name, requirements, problems } };
 	}
 
 	const notes = typeof extras.toddler_notes === 'string' ? extras.toddler_notes.trim() : '';
@@ -120,6 +118,7 @@ export function mapRecipe(
 			freezable,
 			freezerMonths: parseNonNegInt(extras.freezer_months),
 			toddlerNotes: notes || null,
+			requirements,
 			favorite: favoriteIds.has(raw.id),
 			ingredients: ingredients.map(mapIngredient),
 			baseRecipeIds: ingredients.flatMap((i) =>

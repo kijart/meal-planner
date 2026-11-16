@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { plannerDeps } from '#lib/server/context.ts';
 import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
-import type { HouseholdConfig, ProteinTag, Slot } from '#lib/core/types.ts';
+import type { HouseholdConfig, ProteinTag, RequirementTag, Slot } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
@@ -30,6 +30,7 @@ export interface SettingsValues {
 	favoriteWeight: string;
 	repeatWeight: string;
 	midweekSessionDay: string;
+	requirements: string[];
 }
 
 function readValues(data: FormData): SettingsValues {
@@ -49,7 +50,8 @@ function readValues(data: FormData): SettingsValues {
 		varietyWeeks: text('varietyWeeks'),
 		favoriteWeight: text('favoriteWeight'),
 		repeatWeight: text('repeatWeight'),
-		midweekSessionDay: text('midweekSessionDay')
+		midweekSessionDay: text('midweekSessionDay'),
+		requirements: data.getAll('requirement').map(String)
 	};
 }
 
@@ -64,7 +66,8 @@ function toConfig(v: SettingsValues): HouseholdConfig {
 		varietyWeeks: num(v.varietyWeeks),
 		favoriteWeight: num(v.favoriteWeight),
 		repeatWeight: num(v.repeatWeight),
-		midweekSessionDay: num(v.midweekSessionDay) as HouseholdConfig['midweekSessionDay']
+		midweekSessionDay: num(v.midweekSessionDay) as HouseholdConfig['midweekSessionDay'],
+		requirements: v.requirements as RequirementTag[]
 	};
 }
 

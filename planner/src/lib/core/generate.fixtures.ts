@@ -16,6 +16,7 @@ const recipe = (
 	freezable,
 	freezerMonths: freezable ? 3 : null,
 	toddlerNotes: null,
+	requirements: ['apto-bebe'],
 	favorite,
 	ingredients: [],
 	baseRecipeIds: [],

@@ -15,6 +15,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	freezable: true,
 	freezerMonths: 3,
 	toddlerNotes: null,
+	requirements: ['apto-bebe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],

@@ -44,22 +44,23 @@ const listRoutes = {
 		}),
 	'GET /api/users/self/ratings': () => json({ ratings: [{ recipeId: 'id-a', isFavorite: true }] }),
 	'GET /api/recipes/a': () => json(full('a')),
-	'GET /api/recipes/b': () => json({ ...full('b'), extras: {} })
+	'GET /api/recipes/b': () => json({ ...full('b'), extras: {} }),
+	'GET /api/recipes/d': () => json({ ...full('d'), tags: [{ slug: 'legumbre' }] })
 };
 
 describe('MealieClient', () => {
-	it('sends the Bearer header and lists recipes, filtering summaries first', async () => {
+	it('sends the Bearer header and lists every main dish, filtering summaries first', async () => {
 		const fetch = router(listRoutes);
 		const client = createMealieClient({ baseUrl: 'http://m/', token: 'tok', fetch });
 		const res = await client.listRecipes();
-		expect(res.recipes.map((r) => r.slug)).toEqual(['a']);
+		expect(res.recipes.map((r) => r.slug)).toEqual(['a', 'd']);
+		expect(res.recipes.map((r) => r.requirements)).toEqual([['apto-bebe'], []]);
 		expect(res.recipes[0].favorite).toBe(true);
 		expect(res.issues).toMatchObject([
 			{ slug: 'b', problems: ['Falta fridge_days', 'Falta freezable'] }
 		]);
 		const paths = fetch.mock.calls.map((c) => new URL(String(c[0])).pathname);
 		expect(paths).not.toContain('/api/recipes/c');
-		expect(paths).not.toContain('/api/recipes/d');
 		for (const [, init] of fetch.mock.calls) {
 			expect(new Headers(init?.headers).get('authorization')).toBe('Bearer tok');
 		}
