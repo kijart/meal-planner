@@ -40,6 +40,18 @@ Both run with Docker Compose: `mealie` on port 9925 and `planner` on port 3000.
 
 `docker compose ps` should show both services as `healthy`. If you open the planner at another address (another host name or port), set `PLANNER_PUBLIC_URL` in `.env` to that address. Otherwise form submissions are rejected. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one you open on the phone. The **Ajustes** page shows whether the planner can reach Mealie.
 
+## Password
+
+The planner can ask for one shared password. Set `PLANNER_PASSWORD` in `.env` and restart the planner (`docker compose up -d planner`); leave it empty to turn the protection off.
+
+- Every page asks for the password first. "Recordarme en este dispositivo" keeps the device signed in for 180 days; without it, the session ends when the browser closes (12 hours at most).
+- "Cerrar sesión" is at the end of **Ajustes**.
+- Changing the password signs every device out.
+- After 5 wrong attempts from the same address, logging in is blocked for 10 minutes.
+- `/health` stays public for the container health check and returns no data.
+
+The password only protects the planner. Mealie has its own login.
+
 ## Recipe conventions in Mealie
 
 The planner only uses recipes that:

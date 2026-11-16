@@ -41,6 +41,7 @@ services:
       MEALIE_PUBLIC_URL: ${MEALIE_PUBLIC_URL}
       MEALIE_TOKEN: ${MEALIE_TOKEN}
       TZ: ${TZ:-Europe/Madrid}
+      PLANNER_PASSWORD: ${PLANNER_PASSWORD:-}
       # adapter-node assumes https unless told otherwise; form actions need the real origin (CSRF check).
       ORIGIN: ${PLANNER_PUBLIC_URL:-http://localhost:${PLANNER_PORT:-3000}}
     read_only: true
