@@ -20,7 +20,8 @@ const schema = z.object({
 	MEALIE_TOKEN: z.string({ error: 'MEALIE_TOKEN is required' }).min(1, 'MEALIE_TOKEN is required'),
 	DATA_DIR: z.string().min(1).default('./data'),
 	MEALIE_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000),
-	TZ: z.string().refine(isTimeZone, 'TZ must be an IANA time zone').default('Europe/Madrid')
+	TZ: z.string().refine(isTimeZone, 'TZ must be an IANA time zone').default('Europe/Madrid'),
+	PLANNER_PASSWORD: z.string().optional()
 });
 
 export interface Env {
@@ -30,6 +31,7 @@ export interface Env {
 	DATA_DIR: string;
 	MEALIE_CACHE_TTL_MS: number;
 	TZ: string;
+	PLANNER_PASSWORD?: string;
 }
 
 /** Pure parser, reusable outside SvelteKit (scripts, tests). Empty strings count as unset. */

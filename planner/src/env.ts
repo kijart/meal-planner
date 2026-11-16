@@ -10,5 +10,6 @@ export const variables = defineEnvVars({
 	MEALIE_TOKEN: optional,
 	DATA_DIR: optional,
 	MEALIE_CACHE_TTL_MS: optional,
-	TZ: optional
+	TZ: optional,
+	PLANNER_PASSWORD: optional
 });

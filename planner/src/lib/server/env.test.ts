@@ -40,3 +40,16 @@ describe('parseEnv', () => {
 		expect(() => parseEnv({ ...base, TZ: 'Mars/Olympus' })).toThrow(/TZ/);
 	});
 });
+
+describe('PLANNER_PASSWORD', () => {
+	const base = { MEALIE_URL: 'http://m', MEALIE_TOKEN: 't' };
+
+	it('is off when unset or empty', () => {
+		expect(parseEnv(base).PLANNER_PASSWORD).toBeUndefined();
+		expect(parseEnv({ ...base, PLANNER_PASSWORD: '' }).PLANNER_PASSWORD).toBeUndefined();
+	});
+
+	it('is kept as given when set', () => {
+		expect(parseEnv({ ...base, PLANNER_PASSWORD: ' s3cret ' }).PLANNER_PASSWORD).toBe(' s3cret ');
+	});
+});
