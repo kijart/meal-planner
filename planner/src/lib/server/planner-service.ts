@@ -7,6 +7,7 @@ import { createRng } from '../core/random';
 import { sameSlot } from '../core/slot-key';
 import { buildForecast, type Forecast } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
+import { meetsRequirements } from '../core/requirements';
 import { ALL_SLOTS } from '../core/types';
 import type {
 	Day,
@@ -178,7 +179,10 @@ export interface WeekView {
 	sessions: WeekSessions | null;
 	midweekDay: Day;
 	quotas: Quota[];
+	babyNotes: boolean;
 }
+
+const babyNotes = (config: HouseholdConfig) => config.requirements.includes('apto-bebe');
 
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
 	const week = getWeek(deps.db, weekStart);
@@ -202,7 +206,11 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 		sessions,
 		midweekDay: config.midweekSessionDay,
 		quotas: config.quotas,
-		issues: list.status === 'fulfilled' ? list.value.issues : [],
+		issues:
+			list.status === 'fulfilled'
+				? list.value.issues.filter((i) => meetsRequirements(i, config.requirements))
+				: [],
+		babyNotes: babyNotes(config),
 		groupSlug: ping.status === 'fulfilled' ? ping.value.groupSlug : null,
 		mealieError: list.status === 'rejected' ? (list.reason as MealieError) : null
 	};
@@ -230,8 +238,10 @@ async function generateInput(
 	weekStart: string,
 	pinned: WeekPlan['slots']
 ): Promise<GenerateInput> {
-	const { recipes } = await deps.client.listRecipes();
 	const config = getConfig(deps.db);
+	const recipes = (await deps.client.listRecipes()).recipes.filter((r) =>
+		meetsRequirements(r, config.requirements)
+	);
 	const pinnedItems = new Set(
 		pinned.flatMap((s) =>
 			s.kind === 'recipe' && s.freezerItemId !== null ? [s.freezerItemId] : []
@@ -303,6 +313,7 @@ export interface SessionsView {
 	forecasts: { sunday: Forecast; midweek: Forecast | null } | null;
 	recipesById: Map<string, Recipe>;
 	mealieError: MealieError | null;
+	babyNotes: boolean;
 }
 
 export async function loadSessions(deps: PlannerDeps, weekStart: string): Promise<SessionsView> {
@@ -316,18 +327,16 @@ export async function loadSessions(deps: PlannerDeps, weekStart: string): Promis
 		mealieError = e;
 	}
 	const recipesById = new Map(recipes.map((r) => [r.id, r]));
-	if (!week) return { week, sessions: null, forecasts: null, recipesById, mealieError };
-	const sessions = buildSessions(
-		week.plan,
-		recipesById,
-		getConfig(deps.db),
-		new Set(week.cookDouble)
-	);
+	const config = getConfig(deps.db);
+	const notes = babyNotes(config);
+	if (!week)
+		return { week, sessions: null, forecasts: null, recipesById, mealieError, babyNotes: notes };
+	const sessions = buildSessions(week.plan, recipesById, config, new Set(week.cookDouble));
 	const forecasts = {
 		sunday: buildForecast(sessions.sunday, recipesById),
 		midweek: sessions.midweek ? buildForecast(sessions.midweek, recipesById) : null
 	};
-	return { week, sessions, forecasts, recipesById, mealieError };
+	return { week, sessions, forecasts, recipesById, mealieError, babyNotes: notes };
 }
 
 export async function toggleCookDouble(

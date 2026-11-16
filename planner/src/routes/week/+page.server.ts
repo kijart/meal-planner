@@ -68,7 +68,7 @@ export const load: PageServerLoad = async ({ url }) => {
 					slug: r.slug,
 					fridgeDays: r.fridgeDays,
 					freezable: r.freezable,
-					toddlerNotes: r.toddlerNotes,
+					toddlerNotes: view.babyNotes ? r.toddlerNotes : null,
 					imageUrl: r.hasImage
 						? `${publicUrl}/api/media/recipes/${r.id}/images/min-original.webp`
 						: null

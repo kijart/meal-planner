@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { LIBRARY } from '../core/generate.fixtures';
-import type { Day, Meal, PlannedSlot, Recipe, WeekPlan } from '../core/types';
+import type { Day, Meal, PlannedSlot, Recipe, RecipeIssue, WeekPlan } from '../core/types';
 import { openDb } from './db/db';
-import { getConfig } from './db/config-repo';
+import { getConfig, saveConfig } from './db/config-repo';
 import { DEFAULT_CONFIG } from '../core/types';
 import type { HouseholdConfig } from '../core/types';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
@@ -90,6 +90,7 @@ interface FakeOptions {
 	failPlanEntryAt?: number; // 1-based create call that fails
 	failDelete?: boolean; // every delete fails with a 500
 	recipes?: Recipe[];
+	issues?: RecipeIssue[];
 	listError?: Error;
 	pingError?: Error;
 }
@@ -109,7 +110,14 @@ function fakeClient(opts: FakeOptions = {}) {
 			if (opts.listError) throw opts.listError;
 			return {
 				recipes: opts.recipes ?? RECIPES,
-				issues: [{ slug: 'rota', name: 'Receta rota', requirements: ['apto-bebe'], problems: ['Falta fridge_days'] }]
+				issues: opts.issues ?? [
+					{
+						slug: 'rota',
+						name: 'Receta rota',
+						requirements: ['apto-bebe'],
+						problems: ['Falta fridge_days']
+					}
+				]
 			};
 		},
 		async listAllRecipeSlugs() {
@@ -434,6 +442,64 @@ describe('week page service', () => {
 		await expect(loadWeek(libraryDeps({ listError: new Error('bug') }), WEEK)).rejects.toThrow(
 			'bug'
 		);
+	});
+
+	const ADULT = LIBRARY.map((r) => ({ ...r, id: `adult-${r.id}`, requirements: [] }));
+	const setRequirements = (
+		deps: { db: DatabaseSync },
+		requirements: HouseholdConfig['requirements']
+	) => saveConfig(deps.db, { ...DEFAULT_CONFIG, requirements });
+
+	it('generateDraft uses only recipes that meet the household requirements', async () => {
+		const deps = libraryDeps({ recipes: [...LIBRARY, ...ADULT] });
+		const week = await generateDraft(deps, WEEK, 7);
+		expect(recipeSlots(week.plan).some((s) => s.recipeId.startsWith('adult-'))).toBe(false);
+
+		const salty = {
+			...LIBRARY[0],
+			id: 'salty',
+			requirements: ['apto-bebe', 'bajo-en-sal'] as const
+		};
+		const saltDeps = libraryDeps({
+			recipes: [...LIBRARY, { ...salty, requirements: [...salty.requirements] }]
+		});
+		setRequirements(saltDeps, ['bajo-en-sal']);
+		const salted = await generateDraft(saltDeps, WEEK, 7);
+		expect(recipeSlots(salted.plan).every((s) => s.recipeId === 'salty')).toBe(true);
+		expect(salted.plan.unmet).not.toEqual([]);
+	});
+
+	it('generateDraft uses every main dish when no requirement is set', async () => {
+		const deps = libraryDeps({ recipes: ADULT });
+		setRequirements(deps, []);
+		const week = await generateDraft(deps, WEEK, 7);
+		expect(week.plan.unmet).toEqual([]);
+		expect(recipeSlots(week.plan)).toHaveLength(8);
+	});
+
+	it('loadWeek filters issues by the requirements', async () => {
+		const issues: RecipeIssue[] = [
+			{ slug: 'a', name: 'A', requirements: [], problems: ['Falta freezable'] },
+			{ slug: 'b', name: 'B', requirements: ['apto-bebe'], problems: ['Falta freezable'] }
+		];
+		const deps = libraryDeps({ issues });
+		expect((await loadWeek(deps, WEEK)).issues.map((i) => i.slug)).toEqual(['b']);
+		setRequirements(deps, []);
+		expect((await loadWeek(deps, WEEK)).issues.map((i) => i.slug)).toEqual(['a', 'b']);
+	});
+
+	it('loadWeek keeps recipes that miss the requirements for display', async () => {
+		const view = await loadWeek(libraryDeps({ recipes: [...LIBRARY, ...ADULT] }), WEEK);
+		expect(view.recipes.map((r) => r.id)).toContain(ADULT[0].id);
+	});
+
+	it('babyNotes follows "Aptas para bebé"', async () => {
+		const deps = libraryDeps();
+		expect((await loadWeek(deps, WEEK)).babyNotes).toBe(true);
+		expect((await loadSessions(deps, WEEK)).babyNotes).toBe(true);
+		setRequirements(deps, ['bajo-en-sal']);
+		expect((await loadWeek(deps, WEEK)).babyNotes).toBe(false);
+		expect((await loadSessions(deps, WEEK)).babyNotes).toBe(false);
 	});
 
 	it('generateDraft stores a full 9-slot draft with one free slot', async () => {
@@ -859,6 +925,23 @@ describe('settings', () => {
 			errors: { freeSlots: 'Hueco repetido' }
 		});
 		expect((await loadSettings(d)).config).toEqual(DEFAULT_CONFIG);
+	});
+
+	it('saveSettings stores an empty requirements list', async () => {
+		const d = deps();
+		expect(saveSettings(d, config({ requirements: [] }))).toEqual({ ok: true });
+		expect((await loadSettings(d)).config.requirements).toEqual([]);
+	});
+
+	it('importSettings fills requirements for an old file and rejects an unknown tag', async () => {
+		const d = deps();
+		const old: Partial<HouseholdConfig> = config({ requirements: [] });
+		delete old.requirements;
+		expect(importSettings(d, JSON.stringify(old)).ok).toBe(true);
+		expect((await loadSettings(d)).config.requirements).toEqual(['apto-bebe']);
+		expect(importSettings(d, JSON.stringify({ ...old, requirements: ['sin-gluten'] })).ok).toBe(
+			false
+		);
 	});
 
 	it('loadSettings returns the config and the group slug', async () => {

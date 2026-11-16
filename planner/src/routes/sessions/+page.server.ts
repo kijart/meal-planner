@@ -27,7 +27,11 @@ export const load: PageServerLoad = async ({ url }) => {
 		recipesById: Object.fromEntries(
 			[...view.recipesById].map(([id, r]) => [
 				id,
-				{ name: r.name, freezable: r.freezable, toddlerNotes: r.toddlerNotes }
+				{
+					name: r.name,
+					freezable: r.freezable,
+					toddlerNotes: view.babyNotes ? r.toddlerNotes : null
+				}
 			])
 		) as Record<string, { name: string; freezable: boolean; toddlerNotes: string | null }>,
 		mealieError: view.mealieError && mealieErrorText(view.mealieError.status)
