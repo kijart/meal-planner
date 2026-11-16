@@ -13,7 +13,7 @@ async function logIn(page: Page, password = PASSWORD) {
 }
 
 const sessionCookie = async (page: Page) =>
-	(await page.context().cookies()).find((c) => c.name === 'session');
+	(await page.context().cookies()).find((c) => c.name === 'planner_session');
 
 test('a page asks for the password and then opens the page asked for', async ({ page }) => {
 	await page.goto(`/sessions?week=${WEEK}`);
@@ -57,6 +57,25 @@ test('logging out from Ajustes asks for the password again', async ({ page }) =>
 	await expect(page).toHaveURL(/\/login/);
 	await page.goto('/week');
 	await expect(page).toHaveURL(/\/login\?next=/);
+});
+
+test('on the home network over plain http, the session cookie is never marked secure', async ({
+	request
+}) => {
+	const headers = { host: '192.168.1.10:4174', origin: 'http://192.168.1.10:4174' };
+	const login = await request.post('/login?/login', {
+		headers,
+		form: { next: '/week', password: PASSWORD, remember: 'on' },
+		maxRedirects: 0
+	});
+	const setLogin = login.headers()['set-cookie'] ?? '';
+	expect(setLogin).toMatch(/^planner_session=/);
+	expect(setLogin).not.toMatch(/;\s*Secure/i);
+
+	const logout = await request.post('/login?/logout', { headers, form: {}, maxRedirects: 0 });
+	const setLogout = logout.headers()['set-cookie'] ?? '';
+	expect(setLogout).toMatch(/^planner_session=;/);
+	expect(setLogout).not.toMatch(/;\s*Secure/i);
 });
 
 test('the health check is public and nothing else leaks without a session', async ({ request }) => {

@@ -51,8 +51,8 @@ export const actions: Actions = {
 		);
 		redirect(303, next);
 	},
-	logout: ({ cookies }) => {
-		cookies.delete(SESSION_COOKIE, { path: '/' });
+	logout: ({ cookies, url }) => {
+		cookies.delete(SESSION_COOKIE, baseCookieOptions(url));
 		redirect(303, '/login');
 	}
 };

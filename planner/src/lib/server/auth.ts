@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
-export const SESSION_COOKIE = 'session';
+export const SESSION_COOKIE = 'planner_session';
 export const REMEMBER_MS = 180 * 24 * 3600 * 1000;
 export const SESSION_MS = 12 * 3600 * 1000;
 
