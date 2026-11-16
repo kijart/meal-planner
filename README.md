@@ -57,8 +57,10 @@ The password only protects the planner. Mealie has its own login.
 The planner only uses recipes that:
 
 - are in the category `plato-principal`;
-- have the tag `apto-bebe`;
-- have at least one protein tag: `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne` or `carne-blanca`.
+- have at least one protein tag: `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne` or `carne-blanca`;
+- have every tag the household requires under **Ajustes → Recetas**: `apto-bebe` for "Aptas para bebé" (checked by default) and `bajo-en-sal` for "Bajas en sal".
+
+The `toddler_notes` extra is shown only while "Aptas para bebé" is checked.
 
 Each recipe also needs a number of servings and these **extras** (recipe settings → extras, key/value):
 

@@ -115,6 +115,24 @@ test('export then import round-trips identically', async ({ page, request }) => 
 	expect(await exported(request)).toBe(original);
 });
 
+test('"Aptas para bebé" is checked by default and the choice persists', async ({
+	page,
+	request
+}) => {
+	await open(page);
+	const baby = page.getByRole('checkbox', { name: 'Aptas para bebé' });
+	const salt = page.getByRole('checkbox', { name: 'Bajas en sal' });
+	await expect(baby).toBeChecked();
+	await expect(salt).not.toBeChecked();
+	await salt.check();
+	await save(page);
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	await open(page);
+	await expect(baby).toBeChecked();
+	await expect(salt).toBeChecked();
+	expect(JSON.parse(await exported(request)).requirements).toEqual(['apto-bebe', 'bajo-en-sal']);
+});
+
 test('importing invalid JSON shows an error', async ({ page, request }) => {
 	const before = await exported(request);
 	await open(page);
@@ -228,6 +246,16 @@ test.describe('without JavaScript', () => {
 		await page.goto('/settings');
 		await page.getByRole('button', { name: 'Guardar configuración' }).click();
 		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	});
+
+	test('unchecking "Aptas para bebé" saves an empty list', async ({ page, request }) => {
+		await page.goto('/settings');
+		await page.getByRole('checkbox', { name: 'Aptas para bebé' }).uncheck();
+		await save(page);
+		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+		await page.goto('/settings');
+		await expect(page.getByRole('checkbox', { name: 'Aptas para bebé' })).not.toBeChecked();
+		expect(JSON.parse(await exported(request)).requirements).toEqual([]);
 	});
 
 	test('the theme is saved with its button', async ({ page }) => {

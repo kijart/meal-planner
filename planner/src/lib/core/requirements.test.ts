@@ -9,7 +9,10 @@ describe('meetsRequirements', () => {
 			false
 		);
 		expect(
-			meetsRequirements({ requirements: ['bajo-en-sal', 'apto-bebe'] }, ['apto-bebe', 'bajo-en-sal'])
+			meetsRequirements({ requirements: ['bajo-en-sal', 'apto-bebe'] }, [
+				'apto-bebe',
+				'bajo-en-sal'
+			])
 		).toBe(true);
 	});
 });

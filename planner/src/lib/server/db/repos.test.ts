@@ -63,6 +63,12 @@ describe('config-repo', () => {
 		expect(getConfig(db).requirements).toEqual(['apto-bebe']);
 	});
 
+	it('getConfig keeps the key order of a saved config', () => {
+		const db = openDb(':memory:');
+		saveConfig(db, DEFAULT_CONFIG);
+		expect(Object.keys(getConfig(db))).toEqual(Object.keys(DEFAULT_CONFIG));
+	});
+
 	it('saves an empty requirements list', () => {
 		const db = openDb(':memory:');
 		saveConfig(db, { ...DEFAULT_CONFIG, requirements: [] });

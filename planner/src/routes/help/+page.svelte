@@ -47,6 +47,11 @@
 			entre semana.
 		</li>
 		<li>
+			<strong>Recetas:</strong> qué deben cumplir todas las recetas (aptas para bebé, bajas en sal). Cuando
+			ya no haya bebé en casa, desmarca «Aptas para bebé»: se usan todas las recetas y dejan de salir
+			sus notas.
+		</li>
+		<li>
 			<strong>Apariencia:</strong> tema automático (el del sistema), claro u oscuro. Se guarda en cada
 			dispositivo.
 		</li>

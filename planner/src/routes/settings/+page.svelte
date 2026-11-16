@@ -2,13 +2,13 @@
 	import { untrack } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { ALL_SLOTS } from '#lib/core/types.ts';
+	import { ALL_SLOTS, REQUIREMENT_TAGS } from '#lib/core/types.ts';
 	import type { HouseholdConfig, ProteinTag } from '#lib/core/types.ts';
 	import { dayName } from '#lib/core/dates.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
-	import { MEAL_LABELS, TAG_LABELS, portionsText } from '#lib/ui/labels.ts';
+	import { MEAL_LABELS, REQUIREMENT_LABELS, TAG_LABELS, portionsText } from '#lib/ui/labels.ts';
 	import { THEMES, type Theme } from '#lib/ui/theme.ts';
 	import type { PageProps } from './$types';
 
@@ -30,6 +30,7 @@
 		favoriteWeight: string;
 		repeatWeight: string;
 		midweekSessionDay: string;
+		requirements: string[];
 	}
 	function fromConfig(c: HouseholdConfig): Initial {
 		return {
@@ -41,7 +42,8 @@
 			varietyWeeks: String(c.varietyWeeks),
 			favoriteWeight: String(c.favoriteWeight),
 			repeatWeight: String(c.repeatWeight),
-			midweekSessionDay: String(c.midweekSessionDay)
+			midweekSessionDay: String(c.midweekSessionDay),
+			requirements: [...c.requirements]
 		};
 	}
 
@@ -63,6 +65,7 @@
 	let favoriteWeight = $state(initial.favoriteWeight);
 	let repeatWeight = $state(initial.repeatWeight);
 	let midweekSessionDay = $state(initial.midweekSessionDay);
+	let requirements = $state(initial.requirements);
 
 	// After an import the server data changes: show the imported config.
 	let seen = untrack(() => data.config);
@@ -77,6 +80,7 @@
 		favoriteWeight = c.favoriteWeight;
 		repeatWeight = c.repeatWeight;
 		midweekSessionDay = c.midweekSessionDay;
+		requirements = c.requirements;
 	});
 
 	const memberTotal = $derived(
@@ -358,6 +362,18 @@
 				{/if}
 			</div>
 		</div>
+	</fieldset>
+
+	<fieldset class="card" id="requirements" tabindex="-1" aria-describedby="requirements-hint">
+		<legend>Recetas</legend>
+		<p id="requirements-hint">Solo recetas que sean:</p>
+		{#if errors.requirements}<p class="error">{errors.requirements}</p>{/if}
+		{#each REQUIREMENT_TAGS as tag (tag)}
+			<label class="check">
+				<input type="checkbox" name="requirement" value={tag} bind:group={requirements} />
+				{REQUIREMENT_LABELS[tag]}
+			</label>
+		{/each}
 	</fieldset>
 
 	<button type="submit" class="primary" disabled={saving.active}

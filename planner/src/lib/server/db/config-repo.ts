@@ -57,7 +57,8 @@ export function getConfig(db: DatabaseSync): HouseholdConfig {
 		{ json: string } | undefined;
 	if (!row) return DEFAULT_CONFIG;
 	// Configs saved before requirements existed keep the original apto-bebe rule.
-	return { requirements: DEFAULT_CONFIG.requirements, ...JSON.parse(row.json) } as HouseholdConfig;
+	const stored = JSON.parse(row.json) as HouseholdConfig;
+	return { ...stored, requirements: stored.requirements ?? DEFAULT_CONFIG.requirements };
 }
 
 export function saveConfig(db: DatabaseSync, c: HouseholdConfig): void {

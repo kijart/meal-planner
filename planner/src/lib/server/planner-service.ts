@@ -506,6 +506,8 @@ function settingsIssue(
 			return [head, POSITIVE_ERROR];
 		case 'midweekSessionDay':
 			return ['midweekSessionDay', 'Elige un día de lunes a viernes'];
+		case 'requirements':
+			return ['requirements', 'Requisito no válido'];
 		default:
 			return null;
 	}

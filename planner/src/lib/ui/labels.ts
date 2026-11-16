@@ -1,4 +1,4 @@
-import type { Meal, ProteinTag, UnmetQuota } from '../core/types';
+import type { Meal, ProteinTag, RequirementTag, UnmetQuota } from '../core/types';
 import { addDays, currentWeekStart, dayName, weekdayOf } from '../core/dates';
 import type { Day } from '../core/types';
 
@@ -9,6 +9,11 @@ export const TAG_LABELS: Record<ProteinTag, string> = {
 	huevo: 'Huevo',
 	carne: 'Carne',
 	'carne-blanca': 'Carne blanca'
+};
+
+export const REQUIREMENT_LABELS: Record<RequirementTag, string> = {
+	'apto-bebe': 'Aptas para bebé',
+	'bajo-en-sal': 'Bajas en sal'
 };
 
 export const MEAL_LABELS: Record<Meal, string> = { lunch: 'Comida', dinner: 'Cena' };
