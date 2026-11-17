@@ -91,7 +91,11 @@ async function open(page: Page) {
 async function freshWeek(page: Page) {
 	await open(page);
 	const pinned = page.getByRole('button', { name: /^Fijado/ });
-	while ((await pinned.count()) > 0) await submit(page, pinned.first());
+	for (let n = await pinned.count(); n > 0; n--) {
+		await submit(page, pinned.first());
+		// The response arrives before the page re-renders: wait for the button to go.
+		await expect(pinned).toHaveCount(n - 1);
+	}
 	await submit(page, page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }));
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
 }
