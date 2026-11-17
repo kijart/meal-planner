@@ -266,6 +266,7 @@ test.describe('phone tab bar', () => {
 				.locator(
 					'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, summary'
 				)
+				.filter({ visible: true })
 				.last();
 			await last.focus();
 			await expect(last).toBeFocused();
