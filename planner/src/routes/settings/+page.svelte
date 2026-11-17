@@ -116,10 +116,19 @@
 		const id = (event.currentTarget as HTMLAnchorElement).hash.slice(1);
 		document.getElementById(id)?.focus();
 	}
+	function anchorOf(key: string): string {
+		if (key === 'total') return 'reparto';
+		if (key === 'freeSlots') return 'free-slots';
+		if (key === 'members') return 'familia';
+		if (VARIETY_KEYS.includes(key)) return key;
+		const person = /^members\.(\d+)\.(name|factor)$/.exec(key);
+		if (person) return `member-${members[Number(person[1])]?.key}-${person[2]}`;
+		return idOf(key);
+	}
 	const summary = $derived(
 		Object.entries(errors).map(([key, message]) => ({
 			message,
-			href: `#${key === 'total' ? 'reparto' : key === 'freeSlots' ? 'free-slots' : key === 'members' ? 'familia' : VARIETY_KEYS.includes(key) ? key : idOf(key)}`
+			href: `#${anchorOf(key)}`
 		}))
 	);
 
@@ -674,13 +683,17 @@
 		width: fit-content;
 		border: 1px solid var(--control-border);
 		border-radius: var(--radius);
-		overflow: hidden;
+	}
+	.stepper > :first-child {
+		border-radius: var(--radius) 0 0 var(--radius);
+	}
+	.stepper > :last-child {
+		border-radius: 0 var(--radius) var(--radius) 0;
 	}
 	.stepper button {
 		min-width: 2.75rem;
 		min-height: 2.75rem;
 		border: 0;
-		border-radius: 0;
 		background: var(--skeleton);
 		color: var(--text);
 		font-size: 1.125rem;

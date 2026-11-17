@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import type { FreezerItem } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
 	import { expiresSoon, reservedText, shortDateText } from './labels.ts';
@@ -23,6 +24,18 @@
 
 	const saving = createPending();
 	const stepping = createPending();
+	// SvelteKit moves focus to the page start after a successful action; keep it on −/＋ instead.
+	const stepSubmit: SubmitFunction = async (input) => {
+		const done = await stepping.submit(input);
+		return (
+			done &&
+			((opts) =>
+				done({
+					...opts,
+					update: () => (opts.result.type === 'success' ? invalidateAll() : opts.update())
+				}))
+		);
+	};
 	const removing = createPending({
 		after: async (result) => {
 			confirming = false;
@@ -48,13 +61,13 @@
 	<div class="top">
 		<h3 class="dish-name">{item.recipeName}</h3>
 		<div class="stepper">
-			<form method="POST" action="?/step" use:enhance={stepping.submit}>
+			<form method="POST" action="?/step" use:enhance={stepSubmit}>
 				<input type="hidden" name="id" value={item.id} />
 				<input type="hidden" name="delta" value="-1" />
 				<button
 					type="submit"
 					class="step"
-					disabled={stepping.active}
+					aria-disabled={stepping.active}
 					aria-label="Quitar una ración de {item.recipeName}">−</button
 				>
 			</form>
@@ -84,13 +97,13 @@
 					>
 				{/if}
 			</form>
-			<form method="POST" action="?/step" use:enhance={stepping.submit}>
+			<form method="POST" action="?/step" use:enhance={stepSubmit}>
 				<input type="hidden" name="id" value={item.id} />
 				<input type="hidden" name="delta" value="1" />
 				<button
 					type="submit"
 					class="step"
-					disabled={stepping.active}
+					aria-disabled={stepping.active}
 					aria-label="Añadir una ración de {item.recipeName}">＋</button
 				>
 			</form>
@@ -157,7 +170,14 @@
 		align-items: stretch;
 		border: 1px solid var(--control-border);
 		border-radius: var(--radius);
-		overflow: hidden;
+	}
+
+	.stepper > :first-child .step {
+		border-radius: var(--radius) 0 0 var(--radius);
+	}
+
+	.stepper > :last-child .step {
+		border-radius: 0 var(--radius) var(--radius) 0;
 	}
 
 	.stepper form {
@@ -168,7 +188,6 @@
 		min-width: 2.75rem;
 		min-height: 2.75rem;
 		border: 0;
-		border-radius: 0;
 		background: var(--skeleton);
 		color: var(--text);
 		font-size: 1.25rem;

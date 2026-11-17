@@ -275,11 +275,27 @@ test('a stepper tap shows a busy state and ignores double taps', async ({ page, 
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
 	const plus = item(page, 'Crema').getByRole('button', { name: 'Añadir una ración de Crema' });
 	await plus.click();
-	await expect(plus).toBeDisabled();
+	await expect(plus).toHaveAttribute('aria-disabled', 'true');
 	await plus.click({ force: true });
-	await expect(plus).toBeEnabled();
+	await expect(plus).toHaveAttribute('aria-disabled', 'false');
 	expect(steps).toBe(1);
 	await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('3');
+});
+
+test('keyboard focus stays on the stepper button after a tap', async ({ page, request }) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	const plus = item(page, 'Crema').getByRole('button', { name: 'Añadir una ración de Crema' });
+	await plus.focus();
+	await page.keyboard.press('Enter');
+	await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('3');
+	await expect(plus).toBeFocused();
+	expect(
+		await page
+			.locator('.stepper')
+			.first()
+			.evaluate((el) => getComputedStyle(el).overflow)
+	).toBe('visible');
 });
 
 test.describe('without JavaScript', () => {

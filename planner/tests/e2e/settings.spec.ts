@@ -188,6 +188,22 @@ test('an error opens its section and the summary link focuses the field', async 
 	await expect(page.getByLabel('Preferir favoritas')).toBeFocused();
 });
 
+test("a person error link focuses that person's field", async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Familia');
+	await member(page, 1).getByLabel('Nombre').fill('');
+	await save(page);
+	await page.getByRole('link', { name: 'Indica el nombre' }).click();
+	await expect(member(page, 1).getByLabel('Nombre')).toBeFocused();
+});
+
+test('stepper buttons keep a visible focus ring', async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Reparto semanal');
+	const stepper = page.locator('.stepper').first();
+	expect(await stepper.evaluate((el) => getComputedStyle(el).overflow)).toBe('visible');
+});
+
 test('steppers change the quota and the progress', async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Reparto semanal');
@@ -278,14 +294,24 @@ test('shows the Mealie status and never the token', async ({ page, request }) =>
 	expect(await page.content()).not.toContain('test-token');
 });
 
-test('has no axe violations', async ({ page }) => {
-	await open(page);
-	for (const title of ['Familia', 'Reparto semanal', 'Variedad', 'Recetas', 'Apariencia'])
-		await openSection(page, title);
-	const results = await new AxeBuilder({ page })
-		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-		.analyze();
-	expect(results.violations).toEqual([]);
+test('has no axe violations with every section open, light and dark', async ({ page }) => {
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		await open(page);
+		for (const title of [
+			'Familia',
+			'Reparto semanal',
+			'Variedad',
+			'Recetas',
+			'Importar configuración',
+			'Apariencia'
+		])
+			await openSection(page, title);
+		const results = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(results.violations).toEqual([]);
+	}
 });
 
 test('has no axe violations with errors shown', async ({ page }) => {

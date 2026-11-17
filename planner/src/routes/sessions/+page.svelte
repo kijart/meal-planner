@@ -38,6 +38,11 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 	let ticked: Record<string, number> = $state({});
+	// Another week renders fresh, unticked boxes.
+	$effect(() => {
+		void data.weekStart;
+		ticked = {};
+	});
 	const countTicked = (key: string, panel: EventTarget | null) => {
 		if (panel instanceof HTMLElement)
 			ticked[key] = panel.querySelectorAll('input[type=checkbox]:checked').length;
@@ -72,7 +77,7 @@
 {/if}
 
 <div class="sessions">
-	{#each blocks as { key, session, dishes } (key)}
+	{#each blocks as { key, session, dishes } (`${data.weekStart}-${key}`)}
 		<section class="card session" aria-labelledby="session-{key}">
 			<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
 

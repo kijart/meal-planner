@@ -82,6 +82,19 @@ test('ticking ingredients updates the counter', async ({ page, request }) => {
 	await expect(panel.locator('.count')).toHaveText(`1 de ${total} en casa`);
 });
 
+test('the counter starts again after changing week', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const panel = page.getByRole('region', { name: /^Domingo/ }).locator('.ingredients');
+	const total = await panel.getByRole('checkbox').count();
+	await panel.getByRole('checkbox').first().check();
+	await expect(panel.locator('.count')).toHaveText(`1 de ${total} en casa`);
+	await page.getByRole('link', { name: 'Semana siguiente' }).click();
+	await page.getByRole('link', { name: 'Semana anterior' }).click();
+	await expect(panel.locator('.count')).toHaveText(`0 de ${total} en casa`);
+	await expect(panel.getByRole('checkbox').first()).not.toBeChecked();
+});
+
 test('phones show one tab at a time', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.setViewportSize({ width: 390, height: 844 });
