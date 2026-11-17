@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildForecast } from './forecast';
+import { buildForecast, dishIngredients } from './forecast';
 import type { CookItem, Session } from './sessions';
 import type { Ingredient, Recipe } from './types';
 
@@ -83,5 +83,47 @@ describe('buildForecast', () => {
 		const f = buildForecast(session([item('a', 1), item('a', 1), item('missing', 1)]), byId(a));
 		expect(f.lines.map((l) => l.food)).toEqual(['Ajo', 'Ajo', 'Ñame', 'Zanahoria']);
 		expect(f.lines[0].recipeNames).toEqual(['Receta a']);
+	});
+});
+
+describe('dishIngredients', () => {
+	it('dishIngredients groups scaled lines by dish in session order', () => {
+		const byId = new Map([
+			['a', recipe('a', [ing('ajo', 1, 'diente'), ing('lenteja', 200, 'g')])],
+			['b', recipe('b', [ing('ajo', 2, 'diente')])]
+		]);
+		expect(dishIngredients(session([item('b', 1.5), item('a', 2), item('gone', 1)]), byId)).toEqual(
+			[
+				{
+					recipeId: 'b',
+					recipeName: 'Receta b',
+					lines: [{ food: 'ajo', quantity: 3, unit: 'diente' }],
+					unparsed: []
+				},
+				{
+					recipeId: 'a',
+					recipeName: 'Receta a',
+					lines: [
+						{ food: 'ajo', quantity: 2, unit: 'diente' },
+						{ food: 'lenteja', quantity: 400, unit: 'g' }
+					],
+					unparsed: []
+				}
+			]
+		);
+	});
+
+	it('dishIngredients keeps unparsed lines inside their dish', () => {
+		const byId = new Map([
+			['a', recipe('a', [ing(null, null, null, 'Sal y comino al gusto'), ing('sal', null, null)])]
+		]);
+		expect(dishIngredients(session([item('a', 1)]), byId)).toEqual([
+			{
+				recipeId: 'a',
+				recipeName: 'Receta a',
+				lines: [{ food: 'sal', quantity: null, unit: null }],
+				unparsed: ['Sal y comino al gusto']
+			}
+		]);
 	});
 });
