@@ -97,6 +97,44 @@ test('− removes an item with one portion left', async ({ page, request }) => {
 	await expect(page.getByText('El congelador está vacío')).toBeVisible();
 });
 
+test('the new portions are announced after − and ＋', async ({ page, request }) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	const row = item(page, 'Crema');
+	await row.getByRole('button', { name: 'Añadir una ración de Crema' }).click();
+	await expect(page.getByRole('status')).toHaveText('Crema: 3 raciones');
+	await row.getByRole('button', { name: 'Quitar una ración de Crema' }).click();
+	await row.getByRole('button', { name: 'Quitar una ración de Crema' }).click();
+	await expect(page.getByRole('status')).toHaveText('Crema: 1 ración');
+});
+
+test('when − removes an item, focus moves to the next one and the removal is announced', async ({
+	page,
+	request
+}) => {
+	await seedFreezer(request, [
+		{ name: 'Sopa', portions: 1, bestBefore: addDays(TODAY, 20) },
+		{ name: 'Guiso', portions: 2, bestBefore: addMonths(TODAY, 3) }
+	]);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await item(page, 'Sopa').getByRole('button', { name: 'Quitar una ración de Sopa' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(item(page, 'Sopa')).toHaveCount(0);
+	await expect(page.getByRole('status')).toHaveText('Sopa: ya no queda en el congelador');
+	await expect(
+		item(page, 'Guiso').getByRole('button', { name: 'Quitar una ración de Guiso' })
+	).toBeFocused();
+});
+
+test('when − removes the last item, focus moves to the add form', async ({ page, request }) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 1, bestBefore: addMonths(TODAY, 3) }]);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await item(page, 'Crema').getByRole('button', { name: 'Quitar una ración de Crema' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('El congelador está vacío')).toBeVisible();
+	await expect(page.getByText('Añadir al congelador')).toBeFocused();
+});
+
 test('typing portions saves them, and 0 removes the item', async ({ page, request }) => {
 	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
 	await page.goto('/freezer', { waitUntil: 'networkidle' });

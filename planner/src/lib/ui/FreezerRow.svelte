@@ -4,7 +4,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import type { FreezerItem } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
-	import { expiresSoon, reservedText, shortDateText } from './labels.ts';
+	import { expiresSoon, portionsText, reservedText, shortDateText } from './labels.ts';
+	import { notify } from './live-status.svelte.ts';
 	import { createPending } from './pending.svelte.ts';
 
 	let {
@@ -23,9 +24,26 @@
 	onMount(() => (scripted = true));
 
 	const saving = createPending();
-	const stepping = createPending();
+	let row = $state<HTMLLIElement>();
+	// Where focus goes if this row disappears: the same button on a neighbour, else the add form.
+	let fallbackFocus: HTMLElement | null = null;
+	const stepping = createPending({
+		after: (result) => {
+			if (result.type !== 'success') return;
+			if (row?.isConnected) {
+				notify(`${item.recipeName}: ${portionsText(item.portions)}`);
+				return;
+			}
+			notify(`${item.recipeName}: ya no queda en el congelador`);
+			fallbackFocus?.focus();
+		}
+	});
 	// SvelteKit moves focus to the page start after a successful action; keep it on −/＋ instead.
 	const stepSubmit: SubmitFunction = async (input) => {
+		const neighbour = row?.nextElementSibling ?? row?.previousElementSibling;
+		fallbackFocus =
+			neighbour?.querySelector<HTMLElement>('.step') ??
+			document.querySelector<HTMLElement>('.add summary');
 		const done = await stepping.submit(input);
 		return (
 			done &&
@@ -57,7 +75,7 @@
 	}
 </script>
 
-<li class="card" data-item={item.id}>
+<li class="card" data-item={item.id} bind:this={row}>
 	<div class="top">
 		<h3 class="dish-name">{item.recipeName}</h3>
 		<div class="stepper">
