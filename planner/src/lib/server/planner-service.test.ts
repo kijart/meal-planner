@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { LIBRARY } from '../core/generate.fixtures';
-import type { Day, Meal, PlannedSlot, Recipe, RecipeIssue, WeekPlan } from '../core/types';
+import type { Day, Meal, PlannedSlot, Recipe, RecipeIssue, Slot, WeekPlan } from '../core/types';
 import { openDb } from './db/db';
 import { getConfig, saveConfig } from './db/config-repo';
 import { DEFAULT_CONFIG } from '../core/types';
+import { slotDate } from '../core/dates';
 import type { HouseholdConfig } from '../core/types';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
 import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './db/weeks-repo';
@@ -25,8 +26,10 @@ import {
 	loadWeek,
 	swapDraftSlot,
 	toggleCookDouble,
-	togglePin
+	togglePin,
+	HistoryWeekError
 } from './planner-service';
+import { resolveWeek } from './week-context';
 
 const WEEK = '2026-11-15';
 const TODAY = '2026-11-14';
@@ -69,6 +72,17 @@ const rs = (day: Day, meal: Meal, recipeId: string, freezerItemId: number | null
 		freezerItemId
 	}) satisfies PlannedSlot;
 
+const MEALS: Slot[] = [
+	{ day: 0, meal: 'lunch' },
+	{ day: 0, meal: 'dinner' },
+	{ day: 1, meal: 'dinner' },
+	{ day: 2, meal: 'dinner' },
+	{ day: 3, meal: 'dinner' },
+	{ day: 4, meal: 'dinner' },
+	{ day: 5, meal: 'dinner' },
+	{ day: 6, meal: 'lunch' }
+];
+
 function weekPlan(freezerItemId: number): WeekPlan {
 	return {
 		weekStart: WEEK,
@@ -80,10 +94,11 @@ function weekPlan(freezerItemId: number): WeekPlan {
 			rs(3, 'dinner', 'r4'),
 			rs(4, 'dinner', 'r5'),
 			rs(5, 'dinner', 'r6'),
-			rs(6, 'lunch', 'r7', freezerItemId),
-			{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
+			rs(6, 'lunch', 'r7', freezerItemId)
 		],
-		unmet: []
+		unmet: [],
+		meals: MEALS,
+		secondSessionDay: 3
 	};
 }
 
@@ -182,20 +197,19 @@ describe('confirmWeek', () => {
 		).rejects.toThrow();
 	});
 
-	it('pushes 9 entries plus thaw reminders and one list per session', async () => {
+	it('pushes 8 entries plus thaw reminders and one list per session', async () => {
 		const { db, frozenId } = setup();
 		const fake = fakeClient();
 		const week = await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
 
-		expect(fake.entries).toHaveLength(11);
+		expect(fake.entries).toHaveLength(10);
 		expect(fake.entries[0]).toEqual({
 			date: '2026-11-15',
 			entryType: 'lunch',
 			recipeId: 'r1',
 			recipeScale: 1.55
 		});
-		expect(fake.entries[8]).toEqual({ date: '2026-11-21', entryType: 'dinner', title: 'Libre' });
-		expect(fake.entries.slice(9)).toEqual([
+		expect(fake.entries.slice(8)).toEqual([
 			{ date: '2026-11-18', entryType: 'side', title: 'Descongelar: Receta r5' },
 			{ date: '2026-11-20', entryType: 'side', title: 'Descongelar: Receta r7' }
 		]);
@@ -206,7 +220,7 @@ describe('confirmWeek', () => {
 		expect(fake.lists[1].items).toEqual([{ recipeId: 'r6', scale: 1.55 }]);
 
 		expect(week.confirmedAt).not.toBeNull();
-		expect(week.mealie?.planEntryIds).toHaveLength(11);
+		expect(week.mealie?.planEntryIds).toHaveLength(10);
 		expect(week.mealie?.shoppingListIds).toHaveLength(2);
 		expect(getWeek(db, WEEK)).toEqual(week);
 
@@ -238,7 +252,7 @@ describe('confirmWeek', () => {
 		saveDraft(db, { weekStart: WEEK, plan, cookDouble: [] });
 		const fake = fakeClient();
 		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
-		expect(fake.entries.filter((e) => e.entryType !== 'side')).toHaveLength(9);
+		expect(fake.entries.filter((e) => e.entryType !== 'side')).toHaveLength(8);
 		expect(fake.entries[2]).toEqual({
 			date: '2026-11-16',
 			entryType: 'dinner',
@@ -264,7 +278,7 @@ describe('confirmWeek', () => {
 		const deps = { db, client: fake.client, today: TODAY };
 		const [a, b] = await Promise.all([confirmWeek(deps, WEEK), confirmWeek(deps, WEEK)]);
 		expect(a).toEqual(b);
-		expect(fake.entries).toHaveLength(11);
+		expect(fake.entries).toHaveLength(10);
 		expect(fake.lists).toHaveLength(2);
 		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(3);
 	});
@@ -373,7 +387,7 @@ describe('confirmWeek', () => {
 		);
 		const fake = fakeClient();
 		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
-		expect(fake.entries).toHaveLength(11);
+		expect(fake.entries).toHaveLength(10);
 	});
 
 	it('a Mealie failure during push cleans up and leaves the week and freezer untouched', async () => {
@@ -406,8 +420,7 @@ describe('week page service', () => {
 		client: fakeClient({ recipes: LIBRARY, ...opts }).client,
 		today: TODAY
 	});
-	const recipeSlots = (plan: WeekPlan) =>
-		plan.slots.filter((s): s is Extract<PlannedSlot, { kind: 'recipe' }> => s.kind === 'recipe');
+	const recipeSlots = (plan: WeekPlan) => plan.slots;
 
 	it('loadWeek returns no week, the recipes, issues and group slug', async () => {
 		const view = await loadWeek(libraryDeps(), WEEK);
@@ -429,7 +442,7 @@ describe('week page service', () => {
 		expect(view.recipes).toEqual([]);
 		expect(view.issues).toEqual([]);
 		expect(view.groupSlug).toBeNull();
-		expect(view.week?.plan.slots).toHaveLength(9);
+		expect(view.week?.plan.slots).toHaveLength(8);
 	});
 
 	it('loadWeek drops the group slug when only ping fails', async () => {
@@ -503,11 +516,12 @@ describe('week page service', () => {
 		expect((await loadSessions(deps, WEEK)).babyNotes).toBe(false);
 	});
 
-	it('generateDraft stores a full 9-slot draft with one free slot', async () => {
+	it('generateDraft stores a full draft of the planned meals', async () => {
 		const deps = libraryDeps();
 		const week = await generateDraft(deps, WEEK, 42);
-		expect(week.plan.slots).toHaveLength(9);
-		expect(week.plan.slots.filter((s) => s.kind === 'free')).toHaveLength(1);
+		expect(week.plan.slots).toHaveLength(8);
+		expect(week.plan.meals).toEqual(MEALS);
+		expect(week.plan.secondSessionDay).toBe(3);
 		expect(week.plan.unmet).toEqual([]);
 		expect(getWeek(deps.db, WEEK)).toEqual(week);
 	});
@@ -667,7 +681,13 @@ describe('week page service', () => {
 
 	it('swapDraftSlot reports when no other recipe fits and keeps the week', async () => {
 		const deps = { db: openDb(':memory:'), client: fakeClient().client, today: TODAY };
-		const plan = { weekStart: WEEK, slots: [rs(1, 'dinner', 'r1')], unmet: [] };
+		const plan: WeekPlan = {
+			weekStart: WEEK,
+			slots: [rs(1, 'dinner', 'r1')],
+			unmet: [],
+			meals: [{ day: 1, meal: 'dinner' }],
+			secondSessionDay: 3
+		};
 		saveDraft(deps.db, { weekStart: WEEK, plan, cookDouble: [] });
 		const before = getWeek(deps.db, WEEK)!;
 		const deps1 = { ...deps, client: fakeClient({ recipes: [recipe('r1')] }).client };
@@ -683,7 +703,7 @@ describe('week page service', () => {
 		await expect(togglePin(deps, WEEK, { day: 1, meal: 'dinner' })).rejects.toThrow(NoWeekError);
 	});
 
-	it('togglePin flips a recipe slot and leaves a free slot alone', async () => {
+	it('togglePin flips a recipe slot and leaves an unplanned meal alone', async () => {
 		const deps = libraryDeps();
 		await generateDraft(deps, WEEK, 5);
 		const slot = { day: 3, meal: 'dinner' } as const;
@@ -721,17 +741,17 @@ describe('sessions page service', () => {
 		const d = deps();
 		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: ['r2'] });
 		const view = await loadSessions(d, WEEK);
-		expect(view.sessions?.sunday.items.map((i) => i.recipeId)).toEqual([
+		expect(view.sessions?.main.items.map((i) => i.recipeId)).toEqual([
 			'r1',
 			'r2',
 			'r3',
 			'r4',
 			'r5'
 		]);
-		expect(view.sessions?.sunday.items[1].extraFrozenPortions).toBe(3.1);
-		expect(view.sessions?.midweek?.day).toBe(3);
-		expect(view.dishes?.sunday.map((d) => d.recipeId)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
-		expect(view.dishes?.midweek).not.toBeNull();
+		expect(view.sessions?.main.items[1].extraFrozenPortions).toBe(3.1);
+		expect(view.sessions?.second?.day).toBe(3);
+		expect(view.dishes?.main.map((d) => d.recipeId)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+		expect(view.dishes?.second).not.toBeNull();
 		expect(view.recipesById.get('r1')?.name).toBe('Receta r1');
 	});
 
@@ -744,7 +764,7 @@ describe('sessions page service', () => {
 		const view = await loadSessions(d, WEEK);
 		expect(view.mealieError).toMatchObject({ message: 'nope', status: 401 });
 		expect(view.week).not.toBeNull();
-		expect(view.sessions?.sunday.items).toEqual([]);
+		expect(view.sessions?.main.items).toEqual([]);
 	});
 
 	it('toggleCookDouble adds then removes the recipe and unconfirms the week', async () => {
@@ -924,7 +944,7 @@ describe('settings', () => {
 		...over
 	});
 
-	it('importSettings and saveSettings reject duplicate quota tags or free slots', async () => {
+	it('importSettings and saveSettings reject duplicate quota tags or planned meals', async () => {
 		const d = deps();
 		const dupTags = config({
 			quotas: [
@@ -934,11 +954,8 @@ describe('settings', () => {
 			]
 		});
 		const dupSlots = config({
-			quotas: DEFAULT_CONFIG.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: 2 } : q)),
-			freeSlots: [
-				{ day: 6, meal: 'dinner' },
-				{ day: 6, meal: 'dinner' }
-			]
+			quotas: DEFAULT_CONFIG.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: 4 } : q)),
+			plannedMeals: [...DEFAULT_CONFIG.plannedMeals, { weekday: 1, meal: 'dinner' }]
 		});
 		expect(importSettings(d, JSON.stringify(dupTags)).ok).toBe(false);
 		expect(importSettings(d, JSON.stringify(dupSlots)).ok).toBe(false);
@@ -948,7 +965,7 @@ describe('settings', () => {
 		});
 		expect(saveSettings(d, dupSlots)).toEqual({
 			ok: false,
-			errors: { freeSlots: 'Hueco repetido' }
+			errors: { plannedMeals: 'Comida repetida' }
 		});
 		expect((await loadSettings(d)).config).toEqual(DEFAULT_CONFIG);
 	});
@@ -999,13 +1016,13 @@ describe('settings', () => {
 		]);
 	});
 
-	it('saveSettings reports the total when it is not 9 and saves nothing', () => {
+	it('saveSettings reports the total when it is not the planned meals and saves nothing', () => {
 		const d = deps();
 		const c = config();
 		c.quotas[0].count = 2;
 		expect(saveSettings(d, c)).toEqual({
 			ok: false,
-			errors: { total: 'El reparto debe sumar 9 comidas (ahora 8)' }
+			errors: { total: 'El reparto debe sumar 8 comidas (ahora 7)' }
 		});
 		expect(getConfig(d.db)).toEqual(DEFAULT_CONFIG);
 	});
@@ -1032,15 +1049,24 @@ describe('settings', () => {
 		);
 	});
 
-	it('saveSettings rejects an empty member list and a non-planner slot', () => {
+	it('saveSettings rejects an empty member list, a bad meal and a bad session day', () => {
 		expect(saveSettings(deps(), config({ members: [] }))).toMatchObject({
 			ok: false,
 			errors: { members: 'Añade al menos un miembro' }
 		});
-		const c = config({ freeSlots: [{ day: 1, meal: 'lunch' }] });
+		const c = config({
+			plannedMeals: [...DEFAULT_CONFIG.plannedMeals.slice(1), { weekday: 9, meal: 'lunch' }]
+		} as unknown as Partial<HouseholdConfig>);
 		expect(saveSettings(deps(), c)).toMatchObject({
 			ok: false,
-			errors: { freeSlots: 'Hueco no válido' }
+			errors: { plannedMeals: 'Comida no válida' }
+		});
+		expect(
+			saveSettings(deps(), config({ mainSessionDay: 9 } as unknown as Partial<HouseholdConfig>))
+		).toMatchObject({ ok: false, errors: { mainSessionDay: 'Elige un día' } });
+		expect(saveSettings(deps(), config({ secondSessionDay: 0 }))).toMatchObject({
+			ok: false,
+			errors: { secondSessionDay: 'Elige otro día o «Ninguna»' }
 		});
 	});
 
@@ -1053,5 +1079,119 @@ describe('settings', () => {
 		expect(importSettings(d, '{nope')).toEqual(bad);
 		expect(importSettings(d, JSON.stringify({ members: [] }))).toEqual(bad);
 		expect(getConfig(d.db).varietyWeeks).toBe(5);
+	});
+});
+
+describe('flexible week', () => {
+	const SATURDAY = '2026-11-14';
+	const deps = (db = openDb(':memory:'), recipes: Recipe[] = LIBRARY) => ({
+		db,
+		client: fakeClient({ recipes }).client,
+		today: '2026-11-17'
+	});
+	const saturdayConfig = (over: Partial<HouseholdConfig> = {}): HouseholdConfig => ({
+		...structuredClone(DEFAULT_CONFIG),
+		mainSessionDay: 6,
+		secondSessionDay: 2,
+		...over
+	});
+
+	it('resolves the week from the main session day', () => {
+		const d = deps();
+		saveConfig(d.db, saturdayConfig());
+		expect(resolveWeek(d, null)).toEqual({
+			weekStart: SATURDAY,
+			prevWeek: '2026-11-07',
+			nextWeek: '2026-11-21',
+			history: false
+		});
+		expect(resolveWeek(d, '2026-11-21').weekStart).toBe('2026-11-21');
+		expect(resolveWeek(d, '2026-11-22').weekStart).toBe(SATURDAY);
+		expect(resolveWeek(d, 'hoy').weekStart).toBe(SATURDAY);
+	});
+
+	it('keeps a stored week with the old start as history', async () => {
+		const d = deps();
+		await generateDraft(d, WEEK, 1);
+		saveConfig(d.db, saturdayConfig());
+		expect(resolveWeek(d, WEEK)).toEqual({
+			weekStart: WEEK,
+			prevWeek: SATURDAY,
+			nextWeek: '2026-11-21',
+			history: true
+		});
+		await expect(generateDraft(d, WEEK, 2)).rejects.toBeInstanceOf(HistoryWeekError);
+		await expect(swapDraftSlot(d, WEEK, { day: 1, meal: 'dinner' }, 2)).rejects.toBeInstanceOf(
+			HistoryWeekError
+		);
+		await expect(togglePin(d, WEEK, { day: 1, meal: 'dinner' })).rejects.toBeInstanceOf(
+			HistoryWeekError
+		);
+		expect(resolveWeek(d, '2026-11-08').weekStart).toBe(SATURDAY);
+	});
+
+	it('an existing draft keeps its meals after the settings change', async () => {
+		const d = deps();
+		const before = await generateDraft(d, WEEK, 1);
+		const c = structuredClone(DEFAULT_CONFIG);
+		c.plannedMeals.push({ weekday: 1, meal: 'lunch' });
+		c.quotas[0].count += 1;
+		expect(saveSettings(d, c)).toEqual({ ok: true });
+		expect((await loadWeek(d, WEEK)).week?.plan.meals).toEqual(before.plan.meals);
+		const again = await generateDraft(d, WEEK, 1);
+		expect(again.plan.meals).toContainEqual({ day: 1, meal: 'lunch' });
+	});
+
+	it('confirms a legacy week without "Libre" entries', async () => {
+		const { db, frozenId } = setup();
+		const legacy = {
+			weekStart: WEEK,
+			slots: [
+				...weekPlan(frozenId).slots,
+				{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
+			],
+			unmet: []
+		};
+		db.prepare('UPDATE weeks SET plan_json = ? WHERE week_start = ?').run(
+			JSON.stringify(legacy),
+			WEEK
+		);
+		const fake = fakeClient();
+		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
+		expect(fake.entries.some((e) => e.title === 'Libre')).toBe(false);
+		expect(fake.entries.filter((e) => e.recipeId).map((e) => [e.date, e.recipeId])).toEqual(
+			weekPlan(frozenId).slots.map((s) => [slotDate(WEEK, s.slot), s.recipeId])
+		);
+	});
+
+	it('names shopping lists from real dates', async () => {
+		const db = openDb(':memory:');
+		saveConfig(db, saturdayConfig());
+		saveDraft(db, {
+			weekStart: SATURDAY,
+			plan: {
+				weekStart: SATURDAY,
+				slots: [rs(0, 'dinner', 'r1'), rs(5, 'dinner', 'r6')],
+				unmet: [],
+				meals: [
+					{ day: 0, meal: 'dinner' },
+					{ day: 5, meal: 'dinner' }
+				],
+				secondSessionDay: 3
+			},
+			cookDouble: []
+		});
+		const fake = fakeClient();
+		await confirmWeek({ db, client: fake.client, today: SATURDAY }, SATURDAY);
+		expect(fake.lists.map((l) => l.name)).toEqual(['Compra sábado 14/11', 'Compra martes 17/11']);
+	});
+
+	it('imports an old exported config', () => {
+		const d = deps();
+		const { plannedMeals: _p, mainSessionDay: _m, secondSessionDay: _s, ...rest } = DEFAULT_CONFIG; // eslint-disable-line @typescript-eslint/no-unused-vars
+		const old = { ...rest, freeSlots: [{ day: 6, meal: 'dinner' }], midweekSessionDay: 4 };
+		expect(importSettings(d, JSON.stringify(old))).toEqual({ ok: true });
+		expect(getConfig(d.db).secondSessionDay).toBe(4);
+		expect(getConfig(d.db).plannedMeals).toEqual(DEFAULT_CONFIG.plannedMeals);
 	});
 });

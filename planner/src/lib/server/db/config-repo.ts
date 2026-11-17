@@ -5,7 +5,7 @@ import type { HouseholdConfig, MealTime, Slot, Weekday } from '../../core/types'
 
 const allDistinct = (keys: string[]) => new Set(keys).size === keys.length;
 export const DUPLICATE_TAG = 'Hay etiquetas repetidas en el reparto';
-export const DUPLICATE_SLOT = 'Hueco repetido';
+export const DUPLICATE_SLOT = 'Comida repetida';
 
 export const householdConfigSchema = z
 	.object({

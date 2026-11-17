@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { addDays, addMonths, slotDate } from '../core/dates';
+import { addDays, addMonths, slotDate, weekdayOf } from '../core/dates';
 import { householdFactor, round2 } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
@@ -8,9 +8,8 @@ import { sameSlot } from '../core/slot-key';
 import { dishIngredients, type DishIngredients } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { meetsRequirements } from '../core/requirements';
-import { ALL_SLOTS } from '../core/types';
+import { plannedSlots, secondDay } from '../core/week-days';
 import type {
-	Day,
 	FreezerItem,
 	HouseholdConfig,
 	Quota,
@@ -25,7 +24,8 @@ import {
 	DUPLICATE_TAG,
 	getConfig,
 	householdConfigSchema,
-	saveConfig
+	saveConfig,
+	upgradeConfig
 } from './db/config-repo';
 import {
 	addFreezerItem,
@@ -61,6 +61,18 @@ export class NoWeekError extends Error {
 	}
 }
 
+export class HistoryWeekError extends Error {
+	constructor(weekStart: string) {
+		super(`La semana ${weekStart} no empieza el día de la sesión principal`);
+		this.name = 'HistoryWeekError';
+	}
+}
+
+function requireCurrentStart(deps: PlannerDeps, weekStart: string): void {
+	if (weekdayOf(weekStart) !== getConfig(deps.db).mainSessionDay)
+		throw new HistoryWeekError(weekStart);
+}
+
 const inFlight = new Map<string, Promise<StoredWeek>>();
 
 async function ignoreNotFound(p: Promise<void>): Promise<void> {
@@ -89,12 +101,12 @@ function applyFreezer(
 	const isPast = (slot: Slot) => slotDate(weekStart, slot) < today;
 	const keptExtras = releaseWeek(db, weekStart);
 	for (const p of week.plan.slots) {
-		if (p.kind === 'recipe' && p.freezerItemId !== null && !isPast(p.slot)) {
+		if (p.freezerItemId !== null && !isPast(p.slot)) {
 			reserveItem(db, p.freezerItemId, { weekStart, slot: p.slot });
 		}
 	}
 	const factor = householdFactor(config.members);
-	for (const s of [sessions.sunday, sessions.midweek]) {
+	for (const s of [sessions.main, sessions.second]) {
 		if (!s) continue;
 		const frozenOn = addDays(weekStart, s.day);
 		for (const item of s.items) {
@@ -178,7 +190,6 @@ export interface WeekView {
 	groupSlug: string | null; // null when Mealie's user endpoint failed
 	mealieError: MealieError | null;
 	sessions: WeekSessions | null;
-	midweekDay: Day;
 	quotas: Quota[];
 	babyNotes: boolean;
 }
@@ -205,7 +216,6 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 		week,
 		recipes,
 		sessions,
-		midweekDay: config.midweekSessionDay,
 		quotas: config.quotas,
 		issues:
 			list.status === 'fulfilled'
@@ -229,7 +239,7 @@ function saveAndGet(
 	plan: WeekPlan,
 	cookDouble: string[]
 ): StoredWeek {
-	const inPlan = new Set(plan.slots.flatMap((s) => (s.kind === 'recipe' ? [s.recipeId] : [])));
+	const inPlan = new Set(plan.slots.map((s) => s.recipeId));
 	saveDraft(deps.db, { weekStart, plan, cookDouble: cookDouble.filter((id) => inPlan.has(id)) });
 	return getWeek(deps.db, weekStart)!;
 }
@@ -244,9 +254,7 @@ async function generateInput(
 		meetsRequirements(r, config.requirements)
 	);
 	const pinnedItems = new Set(
-		pinned.flatMap((s) =>
-			s.kind === 'recipe' && s.freezerItemId !== null ? [s.freezerItemId] : []
-		)
+		pinned.flatMap((s) => (s.freezerItemId !== null ? [s.freezerItemId] : []))
 	);
 	// R3 (amended): items frozen before this week, unreserved or reserved for this week (re-confirming
 	// releases those). This week's own extras are excluded, and a pinned item can't be placed twice.
@@ -266,7 +274,9 @@ async function generateInput(
 		config,
 		recentRecipeIds: recentRecipeIds(deps.db, weekStart, config.varietyWeeks),
 		freezer,
-		pinned
+		pinned,
+		meals: plannedSlots(config),
+		secondSessionDay: secondDay(config)
 	};
 }
 
@@ -275,8 +285,12 @@ export async function generateDraft(
 	weekStart: string,
 	seed: number
 ): Promise<StoredWeek> {
+	requireCurrentStart(deps, weekStart);
 	const existing = getWeek(deps.db, weekStart);
-	const pinned = existing?.plan.slots.filter((s) => s.pinned) ?? [];
+	const meals = plannedSlots(getConfig(deps.db));
+	// Pins on meals no longer planned are dropped, freeing their freezer items.
+	const pinned =
+		existing?.plan.slots.filter((s) => s.pinned && meals.some((m) => sameSlot(m, s.slot))) ?? [];
 	const input = await generateInput(deps, weekStart, pinned);
 	const plan = generateWeek(input, createRng(seed));
 	return saveAndGet(deps, weekStart, plan, existing?.cookDouble ?? []);
@@ -289,6 +303,7 @@ export async function swapDraftSlot(
 	seed: number
 ): Promise<{ week: StoredWeek; swapped: boolean }> {
 	const week = requireWeek(deps, weekStart);
+	requireCurrentStart(deps, weekStart);
 	const input = await generateInput(deps, weekStart, []);
 	const plan = swapSlot(week.plan, slot, input, createRng(seed));
 	if (plan === week.plan) return { week, swapped: false };
@@ -301,9 +316,10 @@ export async function togglePin(
 	slot: Slot
 ): Promise<StoredWeek> {
 	const week = requireWeek(deps, weekStart);
-	if (!week.plan.slots.some((s) => s.kind === 'recipe' && sameSlot(s.slot, slot))) return week;
+	requireCurrentStart(deps, weekStart);
+	if (!week.plan.slots.some((s) => sameSlot(s.slot, slot))) return week;
 	const slots = week.plan.slots.map((s) =>
-		s.kind === 'recipe' && sameSlot(s.slot, slot) ? { ...s, pinned: !s.pinned } : s
+		sameSlot(s.slot, slot) ? { ...s, pinned: !s.pinned } : s
 	);
 	return saveAndGet(deps, weekStart, { ...week.plan, slots }, week.cookDouble);
 }
@@ -311,7 +327,7 @@ export async function togglePin(
 export interface SessionsView {
 	week: StoredWeek | null;
 	sessions: WeekSessions | null;
-	dishes: { sunday: DishIngredients[]; midweek: DishIngredients[] | null } | null;
+	dishes: { main: DishIngredients[]; second: DishIngredients[] | null } | null;
 	recipesById: Map<string, Recipe>;
 	mealieError: MealieError | null;
 	babyNotes: boolean;
@@ -334,8 +350,8 @@ export async function loadSessions(deps: PlannerDeps, weekStart: string): Promis
 		return { week, sessions: null, dishes: null, recipesById, mealieError, babyNotes: notes };
 	const sessions = buildSessions(week.plan, recipesById, config, new Set(week.cookDouble));
 	const dishes = {
-		sunday: dishIngredients(sessions.sunday, recipesById),
-		midweek: sessions.midweek ? dishIngredients(sessions.midweek, recipesById) : null
+		main: dishIngredients(sessions.main, recipesById),
+		second: sessions.second ? dishIngredients(sessions.second, recipesById) : null
 	};
 	return { week, sessions, dishes, recipesById, mealieError, babyNotes: notes };
 }
@@ -497,7 +513,7 @@ function settingsIssue(
 ): [string, string] | null {
 	const [head, index, leaf] = path;
 	if (message === DUPLICATE_TAG) return ['total', DUPLICATE_TAG];
-	if (message === DUPLICATE_SLOT) return ['freeSlots', DUPLICATE_SLOT];
+	if (message === DUPLICATE_SLOT) return ['plannedMeals', DUPLICATE_SLOT];
 	switch (head) {
 		case 'members':
 			if (leaf === 'name') return [`members.${String(index)}.name`, 'Indica el nombre'];
@@ -506,15 +522,17 @@ function settingsIssue(
 		case 'quotas':
 			if (typeof index === 'number') return [`quota.${quotaTags[index]}`, INTEGER_ERROR];
 			return null; // the total is computed separately
-		case 'freeSlots':
-			return ['freeSlots', 'Hueco no válido'];
+		case 'plannedMeals':
+			return ['plannedMeals', 'Comida no válida'];
+		case 'mainSessionDay':
+			return ['mainSessionDay', 'Elige un día'];
+		case 'secondSessionDay':
+			return ['secondSessionDay', 'Elige otro día o «Ninguna»'];
 		case 'varietyWeeks':
 			return ['varietyWeeks', INTEGER_ERROR];
 		case 'favoriteWeight':
 		case 'repeatWeight':
 			return [head, POSITIVE_ERROR];
-		case 'midweekSessionDay':
-			return ['midweekSessionDay', 'Elige un día de lunes a viernes'];
 		case 'requirements':
 			return ['requirements', 'Requisito no válido'];
 		default:
@@ -531,11 +549,9 @@ export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): Setting
 			const mapped = settingsIssue(issue, tags);
 			if (mapped) errors[mapped[0]] ??= mapped[1];
 		}
-	const total =
-		input.quotas.reduce((sum, q) => sum + (Number.isFinite(q.count) ? q.count : 0), 0) +
-		input.freeSlots.length;
-	if (total !== ALL_SLOTS.length)
-		errors.total = `El reparto debe sumar ${ALL_SLOTS.length} comidas (ahora ${total})`;
+	const total = input.quotas.reduce((sum, q) => sum + (Number.isFinite(q.count) ? q.count : 0), 0);
+	if (total !== input.plannedMeals.length)
+		errors.total = `El reparto debe sumar ${input.plannedMeals.length} comidas (ahora ${total})`;
 	if (!parsed.success || errors.total) return { ok: false, errors };
 	const valid = parsed.data as HouseholdConfig;
 	saveConfig(deps.db, { ...valid, quotas: valid.quotas.filter((q) => q.count > 0) });
@@ -554,7 +570,7 @@ export function importSettings(deps: PlannerDeps, jsonText: string): SettingsRes
 	} catch {
 		return invalid;
 	}
-	const parsed = householdConfigSchema.safeParse(raw);
+	const parsed = householdConfigSchema.safeParse(upgradeConfig(raw));
 	if (!parsed.success) return invalid;
 	saveConfig(deps.db, parsed.data as HouseholdConfig);
 	return { ok: true };
