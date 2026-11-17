@@ -175,6 +175,20 @@ test('sections start closed and show a summary', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Guardar configuración' })).toBeVisible();
 });
 
+test('household settings and their save button are set apart from other options', async ({
+	page
+}) => {
+	await open(page);
+	const household = page.getByRole('region', { name: 'Configuración de la casa' });
+	for (const title of ['Familia', 'Reparto semanal', 'Variedad', 'Recetas'])
+		await expect(household.locator('summary .title', { hasText: title })).toHaveCount(1);
+	await expect(household.getByRole('button', { name: 'Guardar configuración' })).toBeVisible();
+	const others = page.getByRole('region', { name: 'Más opciones' });
+	for (const title of ['Mealie', 'Exportar configuración', 'Importar configuración', 'Apariencia'])
+		await expect(others.locator('summary .title', { hasText: title })).toHaveCount(1);
+	await expect(household.locator('summary .title', { hasText: 'Apariencia' })).toHaveCount(0);
+});
+
 test('an error opens its section and the summary link focuses the field', async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Variedad');

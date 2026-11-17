@@ -127,8 +127,10 @@
 	</div>
 	{#if href}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie link -->
-		<a class="mealie" {href} rel="external">
-			Abrir en Mealie <Icon name="external" size={18} />
+		<a class="mealie" {href} target="_blank" rel="external noopener noreferrer">
+			Abrir en Mealie <Icon name="external" size={18} /><span class="visually-hidden">
+				(se abre en una pestaña nueva)</span
+			>
 		</a>
 	{/if}
 </svelte:element>

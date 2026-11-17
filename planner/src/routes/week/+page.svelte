@@ -249,11 +249,17 @@
 {/if}
 
 {#if data.issues.length > 0}
-	<details class="card warning" open>
-		<summary
-			>⚠ {data.issues.length}
-			{data.issues.length === 1 ? 'receta no se puede usar' : 'recetas no se pueden usar'}</summary
-		>
+	<details class="card warning">
+		<summary>
+			<span class="warning-title"
+				>⚠ {data.issues.length}
+				{data.issues.length === 1 ? 'receta no se puede usar' : 'recetas no se pueden usar'}</span
+			>
+			<span class="toggle" aria-hidden="true">
+				<span class="when-closed">{data.issues.length === 1 ? 'Ver cuál' : 'Ver cuáles'}</span>
+				<span class="when-open">Ocultar</span>
+			</span>
+		</summary>
 		<p>Les falta información en Mealie. Complétala allí y volverán a salir.</p>
 		<ul class="issues">
 			{#each data.issues as issue (issue.slug)}
@@ -362,11 +368,45 @@
 
 	.warning summary {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
+		justify-content: space-between;
+		gap: 0.25rem 0.75rem;
 		min-height: 2.75rem;
 		color: var(--draft-text);
 		font-weight: 700;
 		cursor: pointer;
+		list-style: none;
+	}
+
+	.warning summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.toggle::after {
+		content: '';
+		width: 0.5rem;
+		height: 0.5rem;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: rotate(45deg) translate(-2px, -2px);
+	}
+
+	.warning[open] .toggle::after {
+		transform: rotate(-135deg) translate(-2px, -2px);
+	}
+
+	.warning:not([open]) .when-open,
+	.warning[open] .when-closed {
+		display: none;
 	}
 
 	.warning p {

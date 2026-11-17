@@ -217,9 +217,14 @@ test('"Cambiar" with no alternative says so politely', async ({ page, request })
 test('incomplete recipes show plain problems and a Mealie link in a new tab', async ({ page }) => {
 	await open(page);
 	const card = page.locator('details.warning');
-	await expect(card).toHaveAttribute('open', '');
-	await expect(card.locator('summary')).toHaveText('⚠ 1 receta no se puede usar');
+	await expect(card).not.toHaveAttribute('open', '');
+	const summary = card.locator('summary');
+	await expect(summary).toContainText('⚠ 1 receta no se puede usar');
+	await expect(summary).toContainText('Ver cuál');
+	expect(await summary.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
+	await summary.click();
 	await expect(card).toContainText('Les falta información en Mealie.');
+	await expect(summary).toContainText('Ocultar');
 	const recipe = card.locator('li', { hasText: 'Garbanzos con calabaza' });
 	await expect(recipe.locator('.chip')).toContainText(['Días en nevera']);
 	const link = recipe.getByRole('link', { name: /Abrir en Mealie/ });
@@ -605,10 +610,10 @@ test.describe('dish detail', () => {
 		await recipeName(page, '0-lunch').click();
 		const panel = page.getByRole('complementary', { name: 'Lentejas estofadas' });
 		await expect(panel.locator('img')).toHaveAttribute('src', /\/images\/min-original\.webp$/);
-		await expect(panel.getByRole('link', { name: 'Abrir en Mealie' })).toHaveAttribute(
-			'rel',
-			'external'
-		);
+		const mealie = panel.getByRole('link', { name: /^Abrir en Mealie/ });
+		await expect(mealie).toHaveAttribute('target', '_blank');
+		await expect(mealie).toHaveAttribute('rel', /noopener/);
+		await expect(mealie).toHaveAccessibleName(/se abre en una pestaña nueva/);
 
 		const other = (await recipeName(page, MONDAY_DINNER).textContent())!;
 		await recipeName(page, MONDAY_DINNER).click();
