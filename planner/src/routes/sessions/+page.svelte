@@ -79,13 +79,15 @@
 <div class="sessions">
 	{#each blocks as { key, session, dishes } (`${data.weekStart}-${key}`)}
 		<section class="card session" aria-labelledby="session-{key}">
-			<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
+			<div class="head">
+				<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
 
-			<fieldset class="tabs">
-				<legend class="visually-hidden">Mostrar</legend>
-				<label><input type="radio" name="view-{key}" value="cook" checked />Qué cocinar</label>
-				<label><input type="radio" name="view-{key}" value="ingredients" />Ingredientes</label>
-			</fieldset>
+				<fieldset class="tabs">
+					<legend class="visually-hidden">Mostrar</legend>
+					<label><input type="radio" name="view-{key}" value="cook" checked />Qué cocinar</label>
+					<label><input type="radio" name="view-{key}" value="ingredients" />Ingredientes</label>
+				</fieldset>
+			</div>
 
 			<div class="panels">
 				<div class="cook">
@@ -188,6 +190,21 @@
 		margin-top: var(--space);
 	}
 
+	.head {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		margin: calc(var(--space) * -1) calc(var(--space) * -1) 0;
+		padding: var(--space) var(--space) 0;
+		border-radius: var(--radius-card) var(--radius-card) 0 0;
+		background: var(--surface);
+	}
+
+	/* Keyboard focus must not land behind the sticky heading. */
+	.panels :global(:is(input, button)) {
+		scroll-margin-top: 8rem;
+	}
+
 	h2 {
 		margin: 0 0 0.75rem;
 		font-size: 1.25rem;
@@ -271,6 +288,16 @@
 	@media (min-width: 64rem) {
 		.tabs {
 			display: none;
+		}
+
+		.head {
+			padding-bottom: 0.25rem;
+			border-bottom: 1px solid var(--border);
+			margin-bottom: 0.75rem;
+		}
+
+		.panels :global(:is(input, button)) {
+			scroll-margin-top: 4rem;
 		}
 
 		.panels {

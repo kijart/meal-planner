@@ -107,6 +107,33 @@ test('phones show one tab at a time', async ({ page, request }) => {
 	await expect(sunday.locator('.name').first()).toBeHidden();
 });
 
+test('the session heading and tabs stay at the top while scrolling', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.setViewportSize({ width: 390, height: 500 });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const sunday = page.getByRole('region', { name: /^Domingo/ });
+	await sunday.getByRole('radio', { name: 'Ingredientes' }).check();
+	await sunday.getByRole('checkbox').last().scrollIntoViewIfNeeded();
+	expect((await sunday.boundingBox())!.y).toBeLessThan(-100);
+	const heading = await sunday.getByRole('heading', { level: 2 }).boundingBox();
+	expect(heading!.y).toBeGreaterThanOrEqual(0);
+	expect(heading!.y).toBeLessThan(20);
+	await expect(sunday.getByRole('radio', { name: 'Qué cocinar' })).toBeInViewport();
+	// A box hidden behind the sticky heading scrolls clear of it when it gets keyboard focus.
+	const headBottom = await sunday
+		.locator('.tabs')
+		.evaluate((tabs) => tabs.getBoundingClientRect().bottom);
+	const boxes = sunday.getByRole('checkbox');
+	const tops = await boxes.evaluateAll((all) => all.map((b) => b.getBoundingClientRect().top));
+	const hidden = tops.findIndex((top) => top > 0 && top < headBottom);
+	expect(hidden).toBeGreaterThan(-1);
+	await boxes.nth(hidden + 1).focus();
+	await page.keyboard.press('Shift+Tab');
+	await expect(boxes.nth(hidden)).toBeFocused();
+	const top = await boxes.nth(hidden).evaluate((b) => b.getBoundingClientRect().top);
+	expect(top).toBeGreaterThanOrEqual(headBottom - 1);
+});
+
 test('baby notes disappear when "Aptas para bebé" is off', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
