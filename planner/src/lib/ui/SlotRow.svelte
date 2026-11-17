@@ -13,9 +13,19 @@
 		actions: SlotActions;
 		weekStart: string;
 		locked: boolean;
+		noAlternative?: boolean;
 		onOpen?: (key: string) => void;
 	}
-	let { slot, planned, recipe, actions, weekStart, locked, onOpen }: Props = $props();
+	let {
+		slot,
+		planned,
+		recipe,
+		actions,
+		weekStart,
+		locked,
+		noAlternative = false,
+		onOpen
+	}: Props = $props();
 
 	const key = $derived(slotKey(slot));
 	const meal = $derived(MEAL_LABELS[slot.meal]);
@@ -46,6 +56,9 @@
 					<span class="chip">Del congelador</span>
 				{/if}
 			</p>
+			{#if noAlternative}
+				<p class="no-alternative">No hay otra receta que encaje</p>
+			{/if}
 		{/if}
 	</div>
 	{#if planned?.kind === 'recipe'}
@@ -86,6 +99,12 @@
 </article>
 
 <style>
+	.no-alternative {
+		margin: 0.25rem 0 0;
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+
 	.slot {
 		display: grid;
 		grid-template-columns: 4rem 1fr auto;

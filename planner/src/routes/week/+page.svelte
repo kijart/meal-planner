@@ -67,6 +67,7 @@
 		}
 	});
 	const confirming = createPending({ status: 'Confirmando semana…' });
+	const noAlternativeSlot = $derived(form && 'noAlternative' in form ? form.slot : null);
 
 	const slotActions = new Map(ALL_SLOTS.map((s) => [slotKey(s), createSlotActions(s)]));
 
@@ -199,6 +200,7 @@
 									actions={slotActions.get(slotKey(slot))!}
 									weekStart={data.weekStart}
 									locked={confirming.active}
+									noAlternative={noAlternativeSlot === slotKey(slot)}
 									onOpen={openDetail}
 								/>
 							</li>
@@ -216,7 +218,12 @@
 				active: generating.active,
 				disabled: confirming.active
 			}}
-			confirm={{ action: action('confirm'), submit: confirming.submit, active: confirming.active }}
+			confirm={{
+				action: action('confirm'),
+				submit: confirming.submit,
+				active: confirming.active,
+				disabled: generating.active
+			}}
 			detail={detail && wide.current ? detailPanel : undefined}
 		/>
 	</div>
@@ -272,7 +279,8 @@
 								href="{data.recipeBaseUrl}{encodeURIComponent(issue.slug)}"
 								target="_blank"
 								rel="noopener noreferrer"
-								>Abrir en Mealie <Icon name="external" size={16} /><span class="visually-hidden">
+								>Abrir<span class="visually-hidden"> {issue.name}</span> en Mealie
+								<Icon name="external" size={16} /><span class="visually-hidden">
 									(se abre en una pestaña nueva)</span
 								></a
 							>

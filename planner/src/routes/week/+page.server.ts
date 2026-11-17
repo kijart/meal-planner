@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { selectedWeekStart } from '#lib/core/dates.ts';
-import { parseSlotKey } from '#lib/core/slot-key.ts';
+import { parseSlotKey, slotKey } from '#lib/core/slot-key.ts';
 import { quotaSummary, sessionCounts, slotCooking } from '#lib/core/week-summary.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { plannerDeps } from '#lib/server/context.ts';
@@ -96,7 +96,7 @@ export const actions: Actions = {
 		const failed = await run(ctx, async () => {
 			({ swapped } = await swapDraftSlot(ctx.deps, ctx.weekStart, slot, randomSeed()));
 		});
-		return failed ?? (swapped ? null : { noAlternative: true });
+		return failed ?? (swapped ? null : { noAlternative: true, slot: slotKey(slot) });
 	},
 	pin: async ({ request, url }) => {
 		const slot = await slotFrom(request);

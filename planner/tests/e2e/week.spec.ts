@@ -212,6 +212,8 @@ test('"Cambiar" with no alternative says so politely', async ({ page, request })
 		'No hay otra receta que encaje para este hueco.'
 	);
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText(name!);
+	await expect(card(page, MONDAY_DINNER)).toContainText('No hay otra receta que encaje');
+	await expect(card(page, '2-dinner')).not.toContainText('No hay otra receta');
 });
 
 test('incomplete recipes show plain problems and a Mealie link in a new tab', async ({ page }) => {
@@ -227,11 +229,13 @@ test('incomplete recipes show plain problems and a Mealie link in a new tab', as
 	await expect(summary).toContainText('Ocultar');
 	const recipe = card.locator('li', { hasText: 'Garbanzos con calabaza' });
 	await expect(recipe.locator('.chip')).toContainText(['Días en nevera']);
-	const link = recipe.getByRole('link', { name: /Abrir en Mealie/ });
+	const link = recipe.getByRole('link', { name: /en Mealie/ });
 	await expect(link).toHaveAttribute('target', '_blank');
 	await expect(link).toHaveAttribute('rel', /noopener/);
 	await expect(link).toHaveAttribute('href', /\/g\/casa\/r\/garbanzos-con-calabaza$/);
-	await expect(link).toHaveAccessibleName(/se abre en una pestaña nueva/);
+	await expect(link).toHaveAccessibleName(
+		'Abrir Garbanzos con calabaza en Mealie (se abre en una pestaña nueva)'
+	);
 });
 
 test('has no axe violations after generating', async ({ page }) => {
@@ -443,6 +447,14 @@ test('generate blocks the page', async ({ page }) => {
 	await expect(page.locator('[data-slot]')).toHaveCount(9);
 	await expect(page.locator('main')).not.toHaveAttribute('aria-busy', /.*/);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+
+test('"Confirmar semana" is disabled while generating again', async ({ page }) => {
+	await freshWeek(page);
+	await page.route('**/week?/generate*', (r) => setTimeout(() => r.continue(), 800));
+	await page.getByRole('button', { name: 'Generar de nuevo' }).click();
+	await expect(page.getByRole('button', { name: 'Confirmar semana' })).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Confirmar semana' })).toBeEnabled();
 });
 
 test('failed confirm resets the busy state', async ({ page, request }) => {
