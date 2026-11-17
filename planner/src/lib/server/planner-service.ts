@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { addDays, addMonths, slotDate } from '../core/dates';
-import { householdFactor } from '../core/portions';
+import { householdFactor, round2 } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
 import { sameSlot } from '../core/slot-key';
@@ -29,6 +29,7 @@ import {
 } from './db/config-repo';
 import {
 	addFreezerItem,
+	getPortions,
 	listFreezer,
 	releaseWeek,
 	removeFreezerItem,
@@ -453,6 +454,14 @@ export function setFreezerPortions(deps: PlannerDeps, id: number, portions: numb
 	const parsed = portionsSchema(true).safeParse(portions);
 	if (!parsed.success) return { ok: false, errors: { portions: parsed.error.issues[0].message } };
 	updatePortions(deps.db, id, portions);
+	return { ok: true };
+}
+
+export function stepFreezerPortions(deps: PlannerDeps, id: number, delta: 1 | -1): FreezerResult {
+	const current = getPortions(deps.db, id);
+	if (current === null)
+		return { ok: false, errors: { portions: 'Ese plato ya no está en el congelador' } };
+	updatePortions(deps.db, id, round2(current + delta));
 	return { ok: true };
 }
 

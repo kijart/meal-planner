@@ -84,6 +84,12 @@ export function addFreezerItem(
 	return Number(res.lastInsertRowid);
 }
 
+export function getPortions(db: DatabaseSync, id: number): number | null {
+	const row = db.prepare('SELECT portions FROM freezer_items WHERE id = ?').get(id) as
+		{ portions: number } | undefined;
+	return row ? row.portions : null;
+}
+
 export function updatePortions(db: DatabaseSync, id: number, portions: number): void {
 	if (portions <= 0) removeFreezerItem(db, id);
 	else db.prepare('UPDATE freezer_items SET portions = ? WHERE id = ?').run(portions, id);

@@ -76,6 +76,12 @@ const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 
 
 export const portionsText = (n: number) => `${portionFormat.format(n)} raciones`;
 
+export function shortDateText(date: string, today: string): string {
+	const [y, m, d] = date.split('-');
+	const text = `${Number(d)} ${MONTHS[Number(m) - 1].slice(0, 3)}`;
+	return y === today.slice(0, 4) ? text : `${text} ${y}`;
+}
+
 export function dateText(date: string): string {
 	const [y, m, d] = date.split('-');
 	return `${d}/${m}/${y}`;

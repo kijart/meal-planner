@@ -1,8 +1,11 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import FreezerRow from '#lib/ui/FreezerRow.svelte';
+	import { round2 } from '#lib/core/portions.ts';
+	import { portionsText } from '#lib/ui/labels.ts';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -16,6 +19,16 @@
 	);
 
 	const adding = createPending();
+	// Stays as the user left it; a failed add opens it to show the errors.
+	let addOpen = $state(untrack(() => addForm !== null));
+	$effect(() => {
+		if (addForm) addOpen = true;
+	});
+
+	const total = $derived(round2(data.items.reduce((sum, i) => sum + i.portions, 0)));
+	const totalText = $derived(
+		`${data.items.length} ${data.items.length === 1 ? 'plato' : 'platos'} · ${portionsText(total)}`
+	);
 </script>
 
 <svelte:head>
@@ -30,8 +43,14 @@
 	<ErrorBanner message={generalError} />
 {/if}
 
-<section class="card" aria-labelledby="add-heading">
-	<h2 id="add-heading">Añadir al congelador</h2>
+{#if data.items.length === 0}
+	<p>El congelador está vacío</p>
+{:else}
+	<p class="summary">{totalText}</p>
+{/if}
+
+<details class="card add" bind:open={addOpen}>
+	<summary>＋ Añadir al congelador</summary>
 	<form method="POST" action="?/add" use:enhance={adding.submit} novalidate>
 		<div class="field">
 			{#if data.recipes}
@@ -92,42 +111,56 @@
 			><BusyLabel busy={adding.active} idle="Añadir" working="Añadiendo…" /></button
 		>
 	</form>
-</section>
+</details>
 
-<h2 class="inventory">Inventario</h2>
-{#if data.items.length === 0}
-	<p>El congelador está vacío</p>
-{:else}
-	<div class="scroll">
-		<table>
-			<caption>Platos en el congelador, ordenados por fecha de consumo</caption>
-			<thead>
-				<tr>
-					<th scope="col">Plato</th>
-					<th scope="col">Raciones</th>
-					<th scope="col">Congelado</th>
-					<th scope="col">Consumir antes de</th>
-					<th scope="col">Reservado para</th>
-					<th scope="col">Acciones</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each data.items as item (item.id)}
-					{@const mine = rowForm?.id === item.id ? rowForm : null}
-					<FreezerRow {item} today={data.today} error={mine?.errors.portions} raw={mine?.raw} />
-				{/each}
-			</tbody>
-		</table>
-	</div>
+{#if data.items.length > 0}
+	<h2 class="visually-hidden">Platos en el congelador, primero los que caducan antes</h2>
+	<ul class="items">
+		{#each data.items as item (item.id)}
+			{@const mine = rowForm?.id === item.id ? rowForm : null}
+			<FreezerRow {item} today={data.today} error={mine?.errors.portions} raw={mine?.raw} />
+		{/each}
+	</ul>
 {/if}
 
 <style>
-	section {
+	.summary {
+		margin: 0 0 var(--space);
+		color: var(--muted);
+		font-weight: 600;
+	}
+
+	.add {
 		margin-bottom: var(--space);
 	}
-	.inventory {
-		margin-top: calc(var(--space) * 1.5);
+
+	.add summary {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--accent);
+		font-weight: 600;
+		cursor: pointer;
 	}
+
+	.add[open] summary {
+		margin-bottom: var(--space);
+	}
+
+	.items {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 64rem) {
+		.items {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
 	.field {
 		margin-bottom: var(--space);
 	}
@@ -154,41 +187,5 @@
 		margin: 0.25rem 0 0;
 		color: var(--danger);
 		font-weight: 600;
-	}
-	.scroll {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-	caption {
-		text-align: left;
-		padding-bottom: 0.5rem;
-		color: var(--muted);
-	}
-	th {
-		padding: 0.5rem;
-		border-bottom: 1px solid var(--border);
-		text-align: left;
-	}
-
-	@media (max-width: 47.99rem) {
-		.scroll {
-			overflow-x: visible;
-		}
-		table,
-		caption,
-		tbody,
-		th {
-			display: block;
-		}
-		thead {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-		}
 	}
 </style>

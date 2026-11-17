@@ -13,6 +13,7 @@ import {
 	portionsText,
 	reservedText,
 	sessionHeading,
+	shortDateText,
 	TAG_LABELS,
 	unmetMessage,
 	weekHeading
@@ -152,5 +153,10 @@ describe('dish detail texts', () => {
 				{ day: 6, meal: 'dinner' }
 			])
 		).toEqual(['❄ Congela 1 para el jueves', '❄ Congela 2 para el sábado']);
+	});
+
+	it('writes short dates, with the year only when it is not this year', () => {
+		expect(shortDateText('2026-11-02', '2026-11-17')).toBe('2 nov');
+		expect(shortDateText('2027-02-02', '2026-11-17')).toBe('2 feb 2027');
 	});
 });

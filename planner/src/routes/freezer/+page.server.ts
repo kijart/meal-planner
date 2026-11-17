@@ -5,7 +5,8 @@ import {
 	addToFreezer,
 	loadFreezer,
 	removeFromFreezer,
-	setFreezerPortions
+	setFreezerPortions,
+	stepFreezerPortions
 } from '#lib/server/planner-service.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -60,6 +61,16 @@ export const actions: Actions = {
 		const result = setFreezerPortions(plannerDeps(), id, parsePortions(raw));
 		if (!result.ok)
 			return fail(400, { action: 'portions' as const, id, errors: result.errors, raw });
+		return null;
+	},
+	step: async ({ request }) => {
+		const data = await request.formData();
+		const id = Number(text(data, 'id'));
+		const delta = Number(text(data, 'delta'));
+		if (!Number.isInteger(id) || (delta !== 1 && delta !== -1))
+			return fail(400, { error: 'Elemento no válido' });
+		const result = stepFreezerPortions(plannerDeps(), id, delta);
+		if (!result.ok) return fail(400, { error: result.errors.portions });
 		return null;
 	},
 	remove: async ({ request }) => {

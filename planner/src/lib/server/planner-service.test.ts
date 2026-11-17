@@ -21,6 +21,7 @@ import {
 	addToFreezer,
 	removeFromFreezer,
 	setFreezerPortions,
+	stepFreezerPortions,
 	loadWeek,
 	swapDraftSlot,
 	toggleCookDouble,
@@ -878,6 +879,31 @@ describe('freezer', () => {
 		expect(listFreezer(db, TODAY, FACTOR)[0].portions).toBe(4.5);
 		expect(setFreezerPortions(d, frozenId, 0)).toEqual({ ok: true });
 		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(0);
+	});
+
+	it('stepFreezerPortions adds and removes one portion', () => {
+		const { db, frozenId } = setup();
+		const d = deps(db);
+		expect(stepFreezerPortions(d, frozenId, 1)).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY, FACTOR)[0].portions).toBe(4.1);
+		expect(stepFreezerPortions(d, frozenId, -1)).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY, FACTOR)[0].portions).toBe(3.1);
+	});
+
+	it('stepFreezerPortions removes the item below one portion', () => {
+		const { db, frozenId } = setup();
+		const d = deps(db);
+		setFreezerPortions(d, frozenId, 0.5);
+		expect(stepFreezerPortions(d, frozenId, -1)).toEqual({ ok: true });
+		expect(listFreezer(db, TODAY, FACTOR)).toHaveLength(0);
+	});
+
+	it('stepFreezerPortions reports a missing item', () => {
+		const { db } = setup();
+		expect(stepFreezerPortions(deps(db), 999, 1)).toEqual({
+			ok: false,
+			errors: { portions: 'Ese plato ya no está en el congelador' }
+		});
 	});
 
 	it('removeFromFreezer deletes the item', () => {

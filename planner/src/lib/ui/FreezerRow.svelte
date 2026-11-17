@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import type { FreezerItem } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
-	import { dateText, expiresSoon, portionsText, reservedText } from './labels.ts';
+	import { expiresSoon, reservedText, shortDateText } from './labels.ts';
 	import { createPending } from './pending.svelte.ts';
 
 	let {
@@ -16,8 +16,13 @@
 	let confirming = $state(false);
 	let confirmButton = $state<HTMLButtonElement>();
 	let removeButton = $state<HTMLButtonElement>();
+	let portionsForm = $state<HTMLFormElement>();
+	// Without JavaScript the typed portions need a visible "Guardar"; with it they save on change.
+	let scripted = $state(false);
+	onMount(() => (scripted = true));
 
 	const saving = createPending();
+	const stepping = createPending();
 	const removing = createPending({
 		after: async (result) => {
 			confirming = false;
@@ -32,49 +37,80 @@
 		// Wait for the swap to render, then move focus to the new button.
 		queueMicrotask(() => requestAnimationFrame(() => confirmButton?.focus()));
 	}
+
 	function cancel() {
 		confirming = false;
 		queueMicrotask(() => requestAnimationFrame(() => removeButton?.focus()));
 	}
 </script>
 
-<tr class="card" data-item={item.id}>
-	<th scope="row">{item.recipeName}</th>
-	<td class="portions">
-		<form method="POST" action="?/portions" use:enhance={saving.submit} novalidate class="inline">
-			<input type="hidden" name="id" value={item.id} />
-			<label class="visually-hidden" for="portions-{item.id}">Raciones de {item.recipeName}</label>
-			<input
-				id="portions-{item.id}"
-				name="portions"
-				type="number"
-				step="0.1"
-				min="0"
-				inputmode="decimal"
-				value={error !== undefined && raw !== undefined ? raw : item.portions}
-				aria-invalid={error ? 'true' : undefined}
-				aria-describedby={error ? `portions-error-${item.id}` : `portions-hint-${item.id}`}
-			/>
-			<button type="submit" disabled={saving.active}
-				><BusyLabel busy={saving.active} idle="Guardar" working="Guardando…" /><span
-					class="visually-hidden"
+<li class="card" data-item={item.id}>
+	<div class="top">
+		<h3 class="dish-name">{item.recipeName}</h3>
+		<div class="stepper">
+			<form method="POST" action="?/step" use:enhance={stepping.submit}>
+				<input type="hidden" name="id" value={item.id} />
+				<input type="hidden" name="delta" value="-1" />
+				<button
+					type="submit"
+					class="step"
+					disabled={stepping.active}
+					aria-label="Quitar una ración de {item.recipeName}">−</button
 				>
-					raciones de {item.recipeName}</span
-				></button
+			</form>
+			<form
+				method="POST"
+				action="?/portions"
+				use:enhance={saving.submit}
+				novalidate
+				bind:this={portionsForm}
 			>
-		</form>
-		<p class="hint" id="portions-hint-{item.id}">{portionsText(item.portions)}</p>
-		{#if error}<p class="error" id="portions-error-{item.id}">{error}</p>{/if}
-	</td>
-	<td data-label="Congelado">{dateText(item.frozenOn)}</td>
-	<td data-label="Consumir antes de">
-		{dateText(item.bestBefore)}
+				<input type="hidden" name="id" value={item.id} />
+				<input
+					name="portions"
+					type="number"
+					step="0.1"
+					min="0"
+					inputmode="decimal"
+					aria-label="Raciones de {item.recipeName}"
+					value={error !== undefined && raw !== undefined ? raw : item.portions}
+					aria-invalid={error ? 'true' : undefined}
+					aria-describedby={error ? `portions-error-${item.id}` : undefined}
+					onchange={() => portionsForm?.requestSubmit()}
+				/>
+				{#if !scripted}
+					<button type="submit"
+						>Guardar<span class="visually-hidden"> raciones de {item.recipeName}</span></button
+					>
+				{/if}
+			</form>
+			<form method="POST" action="?/step" use:enhance={stepping.submit}>
+				<input type="hidden" name="id" value={item.id} />
+				<input type="hidden" name="delta" value="1" />
+				<button
+					type="submit"
+					class="step"
+					disabled={stepping.active}
+					aria-label="Añadir una ración de {item.recipeName}">＋</button
+				>
+			</form>
+		</div>
+	</div>
+	{#if error}<p class="error" id="portions-error-{item.id}">{error}</p>{/if}
+
+	<ul class="chips">
+		<li class="chip">Congelado {shortDateText(item.frozenOn, today)}</li>
 		{#if expiresSoon(item.bestBefore, today)}
-			<strong class="soon">Caduca pronto</strong>
+			<li class="chip danger">Caduca pronto · {shortDateText(item.bestBefore, today)}</li>
+		{:else}
+			<li class="chip">Hasta {shortDateText(item.bestBefore, today)}</li>
 		{/if}
-	</td>
-	<td data-label="Reservado para">{reservedText(item.reservedFor)}</td>
-	<td class="actions">
+		{#if item.reservedFor}
+			<li class="chip info">Reservado · {reservedText(item.reservedFor)}</li>
+		{/if}
+	</ul>
+
+	<div class="actions">
 		{#if confirming}
 			<form method="POST" action="?/remove" use:enhance={removing.submit} class="inline">
 				<input type="hidden" name="id" value={item.id} />
@@ -90,87 +126,99 @@
 				>
 			</form>
 		{:else}
-			<button type="button" onclick={ask} bind:this={removeButton}
+			<button type="button" class="link" onclick={ask} bind:this={removeButton}
 				>Quitar<span class="visually-hidden"> {item.recipeName}</span></button
 			>
 		{/if}
-	</td>
-</tr>
+	</div>
+</li>
 
 <style>
-	input {
-		min-height: 2.75rem;
-		padding: 0 0.5rem;
+	.card {
+		margin: 0;
+	}
+
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.dish-name {
+		margin: 0;
+		font-size: 1.0625rem;
+		overflow-wrap: anywhere;
+	}
+
+	.stepper {
+		display: flex;
+		flex: none;
+		align-items: stretch;
 		border: 1px solid var(--control-border);
 		border-radius: var(--radius);
+		overflow: hidden;
+	}
+
+	.stepper form {
+		display: flex;
+	}
+
+	.step {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		border: 0;
+		border-radius: 0;
+		background: var(--skeleton);
+		color: var(--text);
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	.stepper input {
+		width: 3.75rem;
+		min-height: 2.75rem;
+		border: 0;
 		background: var(--surface);
 		color: var(--text);
 		font: inherit;
+		font-weight: 600;
+		text-align: center;
 	}
-	input[aria-invalid='true'] {
-		border-color: var(--danger);
-		border-width: 2px;
+
+	.stepper input[aria-invalid='true'] {
+		outline: 2px solid var(--danger);
+		outline-offset: -2px;
 	}
+
 	.error {
 		margin: 0.25rem 0 0;
 		color: var(--danger);
 		font-weight: 600;
 	}
-	.hint {
-		margin: 0.25rem 0 0;
-		color: var(--muted);
+
+	.chips {
+		margin-top: 0.5rem;
 	}
-	th,
-	td {
-		padding: 0.5rem;
-		border-bottom: 1px solid var(--border);
-		text-align: left;
-		vertical-align: top;
+
+	.actions {
+		margin-top: 0.5rem;
 	}
+
 	.inline {
 		display: flex;
 		gap: 0.5rem;
 		flex-wrap: wrap;
 	}
-	.soon {
-		display: block;
-		color: var(--danger);
-	}
-	tr.card {
+
+	.link {
+		min-height: 2.75rem;
 		padding: 0;
 		border: 0;
-		border-radius: 0;
 		background: none;
-	}
-
-	@media (max-width: 47.99rem) {
-		tr,
-		th,
-		td {
-			display: block;
-		}
-		tr.card {
-			margin-bottom: var(--space);
-			padding: var(--space);
-			border: 1px solid var(--border);
-			border-radius: var(--radius-card);
-			background: var(--surface);
-		}
-		th,
-		td {
-			padding: 0.25rem 0;
-			border: 0;
-		}
-		th[scope='row'] {
-			font-size: 1.125rem;
-			overflow-wrap: anywhere;
-		}
-		td[data-label]::before {
-			content: attr(data-label) ': ';
-			font-weight: 600;
-		}
-		td.actions {
-			padding-top: 0.5rem;
-		}
+		color: var(--accent);
+		font: inherit;
+		font-weight: 600;
+		text-decoration: underline;
 	}
 </style>

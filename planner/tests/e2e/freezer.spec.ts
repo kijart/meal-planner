@@ -1,12 +1,20 @@
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { addDays, addMonths, todayIn } from '../../src/lib/core/dates';
+import { shortDateText } from '../../src/lib/ui/labels';
 
 const MOCK = 'http://localhost:9926';
 const TODAY = todayIn('Europe/Madrid');
-const dmy = (d: string) => d.split('-').reverse().join('/');
+const short = (d: string) => shortDateText(d, TODAY);
+const item = (page: Page, name: string) => page.locator('[data-item]').filter({ hasText: name });
+const portionsField = (page: Page) => page.getByLabel('Raciones', { exact: true });
+
+async function openAdd(page: Page) {
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await page.getByText('Añadir al congelador').click();
+}
 
 async function seedFreezer(
 	request: APIRequestContext,
@@ -40,35 +48,74 @@ test.beforeEach(async ({ request }) => {
 	await seedFreezer(request);
 });
 
-test('adds a Mealie recipe with best-before = frozenOn + freezer months (4)', async ({ page }) => {
+test('the inventory comes first and the add form is collapsed', async ({ page, request }) => {
+	await seedFreezer(request, [
+		{ name: 'Guiso', portions: 2, bestBefore: addMonths(TODAY, 3) },
+		{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) }
+	]);
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
-	await page.getByLabel('Raciones').fill('3.1');
-	await page.getByLabel(/^Congelado el/).fill('2026-01-31');
-	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
-	const row = page.getByRole('row', { name: /Alubias blancas con verduras/ });
-	await expect(row).toBeVisible();
-	await expect(row.getByRole('spinbutton')).toHaveValue('3.1');
-	await expect(row).toContainText('31/01/2026');
-	await expect(row).toContainText(dmy(addMonths('2026-01-31', 4)));
-	await expect(row).toContainText('—');
+	await expect(page.locator('.summary')).toHaveText('2 platos · 3,5 raciones');
+	await expect(page.locator('[data-item] .dish-name')).toHaveText(['Sopa', 'Guiso']);
+	await expect(portionsField(page)).toBeHidden();
+	await page.getByText('Añadir al congelador').click();
+	await expect(portionsField(page)).toBeVisible();
 });
 
-test('editing portions to 0 removes the item', async ({ page, request }) => {
+test('adds a Mealie recipe with best-before = frozenOn + freezer months (4)', async ({ page }) => {
+	await openAdd(page);
+	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
+	await portionsField(page).fill('3.1');
+	await page.getByLabel(/^Congelado el/).fill('2026-01-31');
+	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+	const row = item(page, 'Alubias blancas con verduras');
+	await expect(row).toBeVisible();
+	await expect(row.getByRole('spinbutton')).toHaveValue('3.1');
+	await expect(row).toContainText(`Congelado ${short('2026-01-31')}`);
+	// Already past today, so the chip reads "Caduca pronto" rather than "Hasta".
+	await expect(row).toContainText(short(addMonths('2026-01-31', 4)));
+	await expect(row).not.toContainText('Reservado');
+});
+
+test('+ and − change portions and persist', async ({ page, request }) => {
 	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	const row = page.getByRole('row', { name: /Crema/ });
-	await row.getByRole('spinbutton').fill('0');
-	await row.getByRole('button', { name: /^Guardar/ }).click();
-	await expect(page.getByRole('row', { name: /Crema/ })).toHaveCount(0);
+	const row = item(page, 'Crema');
+	await row.getByRole('button', { name: 'Añadir una ración de Crema' }).click();
+	await expect(row.getByRole('spinbutton')).toHaveValue('3');
+	await row.getByRole('button', { name: 'Quitar una ración de Crema' }).click();
+	await row.getByRole('button', { name: 'Quitar una ración de Crema' }).click();
+	await expect(row.getByRole('spinbutton')).toHaveValue('1');
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('1');
+});
+
+test('− removes an item with one portion left', async ({ page, request }) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 1, bestBefore: addMonths(TODAY, 3) }]);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await item(page, 'Crema').getByRole('button', { name: 'Quitar una ración de Crema' }).click();
+	await expect(item(page, 'Crema')).toHaveCount(0);
+	await expect(page.getByText('El congelador está vacío')).toBeVisible();
+});
+
+test('typing portions saves them, and 0 removes the item', async ({ page, request }) => {
+	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
+	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	const field = item(page, 'Crema').getByRole('spinbutton');
+	await field.fill('3.1');
+	await field.press('Enter');
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('3.1');
+	await item(page, 'Crema').getByRole('spinbutton').fill('0');
+	await item(page, 'Crema').getByRole('spinbutton').press('Enter');
+	await expect(item(page, 'Crema')).toHaveCount(0);
 });
 
 test('negative portions show an inline error linked to the field', async ({ page }) => {
-	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await openAdd(page);
 	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
-	await page.getByLabel('Raciones').fill('-2');
+	await portionsField(page).fill('-2');
 	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
-	const input = page.getByLabel('Raciones');
+	const input = portionsField(page);
 	await expect(input).toHaveAttribute('aria-invalid', 'true');
 	const error = page.getByText('Las raciones no pueden ser negativas');
 	await expect(error).toBeVisible();
@@ -76,8 +123,8 @@ test('negative portions show an inline error linked to the field', async ({ page
 });
 
 test('a missing dish shows "Indica el plato"', async ({ page }) => {
-	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	await page.getByLabel('Raciones').fill('2');
+	await openAdd(page);
+	await portionsField(page).fill('2');
 	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
 	await expect(page.getByText('Indica el plato')).toBeVisible();
 });
@@ -87,29 +134,30 @@ test('works with an unauthorized Mealie using a free-text dish', async ({ page, 
 	const res = await page.goto('/freezer', { waitUntil: 'networkidle' });
 	expect(res?.status()).toBe(200);
 	await expect(page.getByRole('alert')).toContainText('No se puede conectar con Mealie');
+	await page.getByText('Añadir al congelador').click();
 	await expect(page.locator('select')).toHaveCount(0);
 	await page.getByRole('textbox', { name: 'Plato' }).fill('Boloñesa de lentejas');
-	await page.getByLabel('Raciones').fill('3.1');
+	await portionsField(page).fill('3.1');
 	await page.getByRole('button', { name: 'Añadir', exact: true }).click();
-	const row = page.getByRole('row', { name: /Boloñesa de lentejas/ });
-	await expect(row).toContainText(dmy(TODAY));
-	await expect(row).toContainText(dmy(addMonths(TODAY, 3)));
+	const row = item(page, 'Boloñesa de lentejas');
+	await expect(row).toContainText(`Congelado ${short(TODAY)}`);
+	await expect(row).toContainText(`Hasta ${short(addMonths(TODAY, 3))}`);
 });
 
 test('removal asks for confirmation in place and can be cancelled', async ({ page, request }) => {
 	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	const row = page.getByRole('row', { name: /Crema/ });
-	await row.getByRole('button', { name: /^Quitar/ }).click();
+	const row = item(page, 'Crema');
+	await row.getByRole('button', { name: 'Quitar Crema', exact: true }).click();
 	await expect(row.getByRole('button', { name: /^Confirmar/ })).toBeFocused();
 	await row.getByRole('button', { name: /^Cancelar/ }).click();
-	await expect(row.getByRole('button', { name: /^Quitar/ })).toBeFocused();
-	await row.getByRole('button', { name: /^Quitar/ }).click();
+	await expect(row.getByRole('button', { name: 'Quitar Crema', exact: true })).toBeFocused();
+	await row.getByRole('button', { name: 'Quitar Crema', exact: true }).click();
 	await row.getByRole('button', { name: /^Confirmar/ }).click();
-	await expect(page.getByRole('row', { name: /Crema/ })).toHaveCount(0);
+	await expect(item(page, 'Crema')).toHaveCount(0);
 });
 
-test('a failed remove returns focus to that row\'s "Quitar" button', async ({ page, request }) => {
+test('a failed remove returns focus to that item\'s "Quitar" button', async ({ page, request }) => {
 	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
 	await page.route('**/freezer?/remove*', (r) =>
 		r.fulfill({
@@ -122,34 +170,43 @@ test('a failed remove returns focus to that row\'s "Quitar" button', async ({ pa
 		})
 	);
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	const row = page.getByRole('row', { name: /Crema/ });
-	await row.getByRole('button', { name: /^Quitar/ }).click();
+	const row = item(page, 'Crema');
+	await row.getByRole('button', { name: 'Quitar Crema', exact: true }).click();
 	await row.getByRole('button', { name: /^Confirmar/ }).click();
 	await expect(page.getByRole('alert')).toContainText('Elemento no válido');
-	await expect(row.getByRole('button', { name: /^Quitar/ })).toBeFocused();
+	await expect(row.getByRole('button', { name: 'Quitar Crema', exact: true })).toBeFocused();
 });
 
-test('shows "Caduca pronto" and the reservation text', async ({ page, request }) => {
+test('an item that expires soon shows the red chip, a reserved one its reservation', async ({
+	page,
+	request
+}) => {
 	const week = addDays(TODAY, 7);
 	await seedFreezer(request, [
 		{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) },
 		{ name: 'Guiso', portions: 2, bestBefore: addMonths(TODAY, 3), reservedWeek: week }
 	]);
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	await expect(page.getByRole('row', { name: /Sopa/ })).toContainText('Caduca pronto');
-	const guiso = page.getByRole('row', { name: /Guiso/ });
+	await expect(item(page, 'Sopa').locator('.chip.danger')).toHaveText(
+		`Caduca pronto · ${short(addDays(TODAY, 10))}`
+	);
+	const guiso = item(page, 'Guiso');
 	await expect(guiso).not.toContainText('Caduca pronto');
 	const [, m, d] = week.split('-');
-	await expect(guiso).toContainText(`Semana del ${d}/${m} · Cena del lunes`);
+	await expect(guiso).toContainText(`Reservado · Semana del ${d}/${m} · Cena del lunes`);
 });
 
 test('has no axe violations', async ({ page, request }) => {
 	await seedFreezer(request, [{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) }]);
-	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	const results = await new AxeBuilder({ page })
-		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-		.analyze();
-	expect(results.violations).toEqual([]);
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		await page.goto('/freezer', { waitUntil: 'networkidle' });
+		await page.getByText('Añadir al congelador').click();
+		const results = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(results.violations).toEqual([]);
+	}
 });
 
 test.describe('on a phone', () => {
@@ -173,14 +230,13 @@ test.describe('on a phone', () => {
 		);
 		const cards = page.locator('[data-item].card');
 		await expect(cards).toHaveCount(2);
-		const card = cards.filter({ hasText: 'Crema de calabacín' });
-		await expect(card).toContainText('Crema de calabacín con queso y nueces');
+		const card = item(page, 'Crema de calabacín');
 		await expect(card.getByRole('spinbutton')).toHaveValue('2');
-		await card.getByRole('button', { name: /^Quitar/ }).click();
-		await expect(card.getByRole('button', { name: /^Confirmar/ })).toBeFocused();
-		await card.getByRole('button', { name: /^Cancelar/ }).click();
-		await expect(card.getByRole('button', { name: /^Quitar/ })).toBeFocused();
-		await card.getByRole('button', { name: /^Quitar/ }).click();
+		const remove = card.getByRole('button', {
+			name: 'Quitar Crema de calabacín con queso y nueces',
+			exact: true
+		});
+		await remove.click();
 		await card.getByRole('button', { name: /^Confirmar/ }).click();
 		await expect(cards).toHaveCount(1);
 	});
@@ -197,10 +253,10 @@ test.describe('on a phone', () => {
 
 test('the add button shows a spinner while saving', async ({ page }) => {
 	await page.route('**/freezer?/add*', (r) => setTimeout(() => r.continue(), 800));
-	await page.goto('/freezer', { waitUntil: 'networkidle' });
+	await openAdd(page);
 	await page.getByLabel('Plato').selectOption({ label: 'Alubias blancas con verduras' });
-	await page.getByLabel('Raciones').fill('3');
-	const button = page.getByRole('button', { name: /^Añad/ });
+	await portionsField(page).fill('3');
+	const button = page.locator('.add').getByRole('button');
 	await button.click();
 	await expect(button).toBeDisabled();
 	await expect(button).toContainText('Añadiendo…');
@@ -209,35 +265,42 @@ test('the add button shows a spinner while saving', async ({ page }) => {
 	await expect(button.locator('.spinner')).toHaveCount(0);
 });
 
-test('row save and remove show a busy state and ignore double submits', async ({
-	page,
-	request
-}) => {
+test('a stepper tap shows a busy state and ignores double taps', async ({ page, request }) => {
 	await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
-	let saves = 0;
-	await page.route('**/freezer?/portions*', (r) => {
-		saves++;
+	let steps = 0;
+	await page.route('**/freezer?/step*', (r) => {
+		steps++;
 		setTimeout(() => r.continue(), 800);
 	});
-	await page.route('**/freezer?/remove*', (r) => setTimeout(() => r.continue(), 800));
 	await page.goto('/freezer', { waitUntil: 'networkidle' });
-	const row = page.getByRole('row', { name: /Crema/ });
-	await row.getByRole('spinbutton').fill('3');
-	const save = row.getByRole('button', { name: /^Guard/ });
-	await save.click();
-	await expect(save).toBeDisabled();
-	await expect(save).toContainText('Guardando…');
-	await expect(save.locator('.spinner')).toBeVisible();
-	await save.click({ force: true });
-	await expect(save).toBeEnabled();
-	expect(saves).toBe(1);
-	await expect(save.locator('.spinner')).toHaveCount(0);
+	const plus = item(page, 'Crema').getByRole('button', { name: 'Añadir una ración de Crema' });
+	await plus.click();
+	await expect(plus).toBeDisabled();
+	await plus.click({ force: true });
+	await expect(plus).toBeEnabled();
+	expect(steps).toBe(1);
+	await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('3');
+});
 
-	await row.getByRole('button', { name: /^Quitar/ }).click();
-	const confirm = row.getByRole('button', { name: /^Confirmar|^Quitando/ });
-	await confirm.click();
-	await expect(confirm).toBeDisabled();
-	await expect(confirm).toContainText('Quitando…');
-	await expect(confirm.locator('.spinner')).toBeVisible();
-	await expect(page.getByRole('row', { name: /Crema/ })).toHaveCount(0);
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the stepper and the portions field work without JavaScript', async ({ page, request }) => {
+		await seedFreezer(request, [{ name: 'Crema', portions: 2, bestBefore: addMonths(TODAY, 3) }]);
+		await page.goto('/freezer');
+		await item(page, 'Crema').getByRole('button', { name: 'Añadir una ración de Crema' }).click();
+		await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('3');
+		await item(page, 'Crema').getByRole('spinbutton').fill('1.5');
+		await item(page, 'Crema')
+			.getByRole('button', { name: /^Guardar/ })
+			.click();
+		await expect(item(page, 'Crema').getByRole('spinbutton')).toHaveValue('1.5');
+	});
+
+	test('a failed add shows its errors without JavaScript', async ({ page }) => {
+		await page.goto('/freezer');
+		await page.getByText('Añadir al congelador').click();
+		await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+		await expect(page.getByText('Indica las raciones')).toBeVisible();
+	});
 });
