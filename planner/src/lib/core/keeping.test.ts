@@ -36,6 +36,10 @@ describe('cookingDayFor', () => {
 	it('returns null when no session reaches both eat days', () => {
 		expect(cookingDayFor(r(3, false), [1, 5], 3)).toBeNull();
 	});
+	it('without a second session a late non-freezable dish cannot be served', () => {
+		expect(cookingDayFor(r(2, false), [5], null)).toBeNull();
+		expect(cookingDayFor(r(2, false), [5], 3)).toEqual({ cookDay: 3, frozenDays: [] });
+	});
 	it('serves same-day Sunday with fridgeDays 0', () => {
 		expect(cookingDayFor(r(0, false), [0], 3)).toEqual({ cookDay: 0, frozenDays: [] });
 	});

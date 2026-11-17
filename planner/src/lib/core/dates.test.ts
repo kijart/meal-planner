@@ -4,7 +4,6 @@ import {
 	addMonths,
 	currentWeekStart,
 	dayName,
-	selectedWeekStart,
 	slotDate,
 	todayIn
 } from './dates';
@@ -16,15 +15,10 @@ describe('dates', () => {
 		expect(currentWeekStart('2026-11-14')).toBe('2026-11-08');
 		expect(currentWeekStart('2027-01-02')).toBe('2026-12-27');
 	});
-	it('selects the week from a valid Sunday param, else the current week', () => {
-		expect(selectedWeekStart('2026-11-22', '2026-11-14')).toBe('2026-11-22');
-		expect(selectedWeekStart(null, '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('', '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('2026-11-23', '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('2026-02-30', '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('2026-11-2', '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('2026-11-22x', '2026-11-14')).toBe('2026-11-08');
-		expect(selectedWeekStart('hoy', '2026-11-14')).toBe('2026-11-08');
+	it('finds the main session day on or before today', () => {
+		expect(currentWeekStart('2026-11-17', 6)).toBe('2026-11-14');
+		expect(currentWeekStart('2026-11-14', 6)).toBe('2026-11-14');
+		expect(currentWeekStart('2026-11-17')).toBe('2026-11-15');
 	});
 	it('computes slot dates across DST', () => {
 		expect(slotDate('2027-03-28', { day: 6, meal: 'lunch' })).toBe('2027-04-03');

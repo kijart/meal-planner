@@ -1,7 +1,7 @@
 import { addDays, slotDate } from './dates';
 import { cookingDayFor } from './keeping';
 import { householdFactor, recipeScale, round2 } from './portions';
-import { ALL_SLOTS } from './types';
+import { slotOrder } from './week-days';
 import type { Day, HouseholdConfig, Recipe, Slot, WeekPlan } from './types';
 
 export interface CookItem {
@@ -18,15 +18,13 @@ export interface Session {
 	baseRecipeIds: string[];
 }
 export interface WeekSessions {
-	sunday: Session;
-	midweek: Session | null;
+	main: Session;
+	second: Session | null;
 	thawReminders: { date: string; recipeId: string }[];
 }
 
-const slotIndex = (s: Slot) => ALL_SLOTS.findIndex((a) => a.day === s.day && a.meal === s.meal);
-
 function buildSession(day: Day, items: CookItem[], recipesById: Map<string, Recipe>): Session {
-	const sorted = [...items].sort((a, b) => slotIndex(a.eatSlots[0]) - slotIndex(b.eatSlots[0]));
+	const sorted = [...items].sort((a, b) => slotOrder(a.eatSlots[0]) - slotOrder(b.eatSlots[0]));
 	const bases = new Set<string>();
 	for (const item of sorted) {
 		for (const id of recipesById.get(item.recipeId)?.baseRecipeIds ?? []) bases.add(id);
@@ -41,12 +39,11 @@ export function buildSessions(
 	cookDouble: Set<string>
 ): WeekSessions {
 	const factor = householdFactor(config.members);
-	const midweekDay = config.midweekSessionDay;
+	const secondDay = plan.secondSessionDay;
 	const eatSlotsById = new Map<string, Slot[]>();
 	const thawSlots: { slot: Slot; recipeId: string }[] = [];
 
 	for (const p of plan.slots) {
-		if (p.kind !== 'recipe') continue;
 		if (p.freezerItemId !== null) {
 			thawSlots.push({ slot: p.slot, recipeId: p.recipeId });
 			continue;
@@ -57,15 +54,15 @@ export function buildSessions(
 		eatSlotsById.set(p.recipeId, list);
 	}
 
-	const sundayItems: CookItem[] = [];
-	const midweekItems: CookItem[] = [];
+	const mainItems: CookItem[] = [];
+	const secondItems: CookItem[] = [];
 	for (const [recipeId, slots] of eatSlotsById) {
 		const recipe = recipesById.get(recipeId)!;
-		const eatSlots = [...slots].sort((a, b) => slotIndex(a) - slotIndex(b));
+		const eatSlots = [...slots].sort((a, b) => slotOrder(a) - slotOrder(b));
 		const eatDays = eatSlots.map((s) => s.day);
 		// Null only for a user-pinned slot: cook on the latest feasible session, no freezing.
-		const cp = cookingDayFor(recipe, eatDays, midweekDay) ?? {
-			cookDay: (eatDays.every((d) => d >= midweekDay) ? midweekDay : 0) as Day,
+		const cp = cookingDayFor(recipe, eatDays, secondDay) ?? {
+			cookDay: (secondDay !== null && eatDays.every((d) => d >= secondDay) ? secondDay : 0) as Day,
 			frozenDays: []
 		};
 		const freezeSlots = eatSlots.filter((s) => cp.frozenDays.includes(s.day));
@@ -80,7 +77,7 @@ export function buildSessions(
 			freezeSlots,
 			extraFrozenPortions
 		};
-		(cp.cookDay === 0 ? sundayItems : midweekItems).push(item);
+		(cp.cookDay === 0 ? mainItems : secondItems).push(item);
 	}
 
 	const thawReminders = thawSlots
@@ -91,8 +88,9 @@ export function buildSessions(
 		.sort((a, b) => a.date.localeCompare(b.date));
 
 	return {
-		sunday: buildSession(0, sundayItems, recipesById),
-		midweek: midweekItems.length > 0 ? buildSession(midweekDay, midweekItems, recipesById) : null,
+		main: buildSession(0, mainItems, recipesById),
+		second:
+			secondItems.length > 0 ? buildSession(secondDay as Day, secondItems, recipesById) : null,
 		thawReminders
 	};
 }

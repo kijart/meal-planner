@@ -1,16 +1,17 @@
 import { canServe } from './keeping';
 import { weightedPick } from './random';
 import { sameSlot } from './slot-key';
-import {
-	ALL_SLOTS,
-	type FreezerItem,
-	type HouseholdConfig,
-	type PlannedSlot,
-	type ProteinTag,
-	type Recipe,
-	type Slot,
-	type UnmetQuota,
-	type WeekPlan
+import { slotOrder } from './week-days';
+import type {
+	Day,
+	FreezerItem,
+	HouseholdConfig,
+	PlannedSlot,
+	ProteinTag,
+	Recipe,
+	Slot,
+	UnmetQuota,
+	WeekPlan
 } from './types';
 
 export interface GenerateInput {
@@ -20,22 +21,22 @@ export interface GenerateInput {
 	recentRecipeIds: Set<string>; // recipes in confirmed weeks within varietyWeeks before weekStart
 	freezer: FreezerItem[]; // unreserved items only
 	pinned: PlannedSlot[];
+	meals: Slot[];
+	secondSessionDay: Day | null;
 }
 
-type RecipeSlot = Extract<PlannedSlot, { kind: 'recipe' }>;
 type Rng = () => number;
 
 const MAX_ATTEMPTS = 50;
 // Hard sub-quotas are filled first so the broader tags can't use up their recipes or slots.
 const HARD_TAGS: ProteinTag[] = ['pescado-azul', 'carne-blanca'];
 
-const slotIndex = (s: Slot) => ALL_SLOTS.findIndex((x) => sameSlot(x, s));
 const sortSlots = (slots: PlannedSlot[]) =>
-	[...slots].sort((a, b) => slotIndex(a.slot) - slotIndex(b.slot));
+	[...slots].sort((a, b) => slotOrder(a.slot) - slotOrder(b.slot));
 const totalMissing = (unmet: UnmetQuota[]) => unmet.reduce((n, u) => n + u.missing, 0);
 
 export function generateWeek(input: GenerateInput, rng: Rng): WeekPlan {
-	const fixed = fixedSlots(input);
+	const fixed = input.pinned.filter((p) => input.meals.some((m) => sameSlot(m, p.slot)));
 	const demand = demandList(input.config, fixed);
 	let best: { slots: PlannedSlot[]; unmet: UnmetQuota[] } | null = null;
 	for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -43,17 +44,24 @@ export function generateWeek(input: GenerateInput, rng: Rng): WeekPlan {
 		if (!best || totalMissing(result.unmet) < totalMissing(best.unmet)) best = result;
 		if (totalMissing(best.unmet) === 0) break;
 	}
-	return { weekStart: input.weekStart, slots: sortSlots(best!.slots), unmet: best!.unmet };
+	return {
+		weekStart: input.weekStart,
+		slots: sortSlots(best!.slots),
+		unmet: best!.unmet,
+		meals: input.meals,
+		secondSessionDay: input.secondSessionDay
+	};
 }
 
 // Re-picks one recipe slot under the same tag and constraints. Returns `plan` itself if nothing fits.
 export function swapSlot(plan: WeekPlan, slot: Slot, input: GenerateInput, rng: Rng): WeekPlan {
 	const target = plan.slots.find((s) => sameSlot(s.slot, slot));
-	if (!target || target.kind !== 'recipe' || target.pinned) return plan;
+	if (!target || target.pinned) return plan;
 	const others = plan.slots.filter((s) => s !== target);
-	const choice = pickRecipe(target.quotaTag, slot, others, input, rng, target.recipeId);
+	const planInput = { ...input, secondSessionDay: plan.secondSessionDay };
+	const choice = pickRecipe(target.quotaTag, slot, others, planInput, rng, target.recipeId);
 	if (!choice) return plan;
-	const replacement: RecipeSlot = {
+	const replacement: PlannedSlot = {
 		slot,
 		kind: 'recipe',
 		recipeId: choice.id,
@@ -64,16 +72,9 @@ export function swapSlot(plan: WeekPlan, slot: Slot, input: GenerateInput, rng: 
 	return { ...plan, slots: sortSlots([...others, replacement]) };
 }
 
-function fixedSlots(input: GenerateInput): PlannedSlot[] {
-	const free: PlannedSlot[] = input.config.freeSlots
-		.filter((f) => !input.pinned.some((p) => sameSlot(p.slot, f)))
-		.map((f) => ({ slot: f, kind: 'free', pinned: false }));
-	return [...input.pinned, ...free];
-}
-
 function demandList(config: HouseholdConfig, fixed: PlannedSlot[]): ProteinTag[] {
 	const ordered = [...config.quotas].sort((a, b) => hardRank(a.tag) - hardRank(b.tag));
-	const pinnedTags = fixed.flatMap((s) => (s.kind === 'recipe' ? [s.quotaTag] : []));
+	const pinnedTags = fixed.map((s) => s.quotaTag);
 	const demand: ProteinTag[] = [];
 	for (const quota of ordered) {
 		const pinnedCount = pinnedTags.filter((t) => t === quota.tag).length;
@@ -94,7 +95,7 @@ function fillWeek(
 	rng: Rng
 ): { slots: PlannedSlot[]; unmet: UnmetQuota[] } {
 	const slots = [...fixed];
-	const open = ALL_SLOTS.filter((s) => !fixed.some((f) => sameSlot(f.slot, s)));
+	const open = input.meals.filter((s) => !fixed.some((f) => sameSlot(f.slot, s)));
 	const remaining = [...demand];
 	const take = (i: number) => open.splice(i, 1)[0];
 
@@ -151,23 +152,22 @@ function pickRecipe(
 	rng: Rng,
 	excludeId?: string
 ): Recipe | undefined {
-	const { favoriteWeight, repeatWeight, midweekSessionDay } = input.config;
+	const { favoriteWeight, repeatWeight } = input.config;
+	const second = input.secondSessionDay;
 	const candidates: { recipe: Recipe; weight: number }[] = [];
 	for (const recipe of input.recipes) {
 		if (recipe.id === excludeId || !recipe.tags.includes(tag)) continue;
 		if (input.recentRecipeIds.has(recipe.id)) continue;
-		const uses = placed.filter(
-			(s): s is RecipeSlot => s.kind === 'recipe' && s.recipeId === recipe.id
-		);
+		const uses = placed.filter((s) => s.recipeId === recipe.id);
 		if (uses.length === 0) {
-			if (canServe(recipe, [slot.day], midweekSessionDay)) {
+			if (canServe(recipe, [slot.day], second)) {
 				candidates.push({ recipe, weight: recipe.favorite ? favoriteWeight : 1 });
 			}
 		} else if (uses.length === 1 && uses[0].freezerItemId === null) {
 			const otherDay = uses[0].slot.day;
 			if (
 				Math.abs(slot.day - otherDay) >= 2 &&
-				canServe(recipe, [slot.day, otherDay], midweekSessionDay)
+				canServe(recipe, [slot.day, otherDay], second)
 			) {
 				candidates.push({ recipe, weight: repeatWeight });
 			}

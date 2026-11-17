@@ -8,7 +8,7 @@ describe('slot keys', () => {
 	});
 
 	it('rejects keys that are not planner slots', () => {
-		for (const k of ['1-lunch', '7-dinner', 'x', '', '0-brunch', '01-dinner']) {
+		for (const k of ['7-dinner', 'x', '', '0-brunch', '01-dinner']) {
 			expect(parseSlotKey(k)).toBeNull();
 		}
 	});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { householdFactor, recipeScale } from './portions';
-import { ALL_SLOTS, DEFAULT_CONFIG, type Recipe } from './types';
+import { DEFAULT_CONFIG, WEEK_SLOTS, type Recipe } from './types';
 import { createRng, weightedPick } from './random';
 
 const r: Recipe = {
@@ -30,11 +30,11 @@ describe('portions', () => {
 });
 
 describe('types', () => {
-	it('has 9 slots and consistent default quotas', () => {
-		expect(ALL_SLOTS).toHaveLength(9);
-		expect(
-			DEFAULT_CONFIG.quotas.reduce((s, q) => s + q.count, 0) + DEFAULT_CONFIG.freeSlots.length
-		).toBe(9);
+	it('has 14 slots and default quotas summing the planned meals', () => {
+		expect(WEEK_SLOTS).toHaveLength(14);
+		expect(DEFAULT_CONFIG.quotas.reduce((s, q) => s + q.count, 0)).toBe(
+			DEFAULT_CONFIG.plannedMeals.length
+		);
 	});
 });
 

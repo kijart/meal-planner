@@ -1,4 +1,4 @@
-import type { Day, Slot } from './types';
+import type { Day, Slot, Weekday } from './types';
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
@@ -16,8 +16,8 @@ export function addDays(date: string, n: number): string {
 	return format(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n)));
 }
 
-export function currentWeekStart(today: string): string {
-	return addDays(today, -parse(today).getUTCDay());
+export function currentWeekStart(today: string, mainDay: Weekday = 0): string {
+	return addDays(today, -((parse(today).getUTCDay() - mainDay + 7) % 7));
 }
 
 export function isValidDate(date: string): boolean {
@@ -44,11 +44,11 @@ export function addMonths(date: string, n: number): string {
 	return format(new Date(Date.UTC(year, month, Math.min(d.getUTCDate(), lastDay))));
 }
 
-export function weekdayOf(date: string): Day {
-	return parse(date).getUTCDay() as Day;
+export function weekdayOf(date: string): Weekday {
+	return parse(date).getUTCDay() as Weekday;
 }
 
-export function dayName(day: Day): string {
+export function dayName(day: Weekday): string {
 	return DAY_NAMES[day];
 }
 

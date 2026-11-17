@@ -9,7 +9,7 @@ export function quotaSummary(
 ): { tag: ProteinTag; planned: number; target: number }[] {
 	return quotas.map((q) => ({
 		tag: q.tag,
-		planned: plan.slots.filter((s) => s.kind === 'recipe' && s.quotaTag === q.tag).length,
+		planned: plan.slots.filter((s) => s.quotaTag === q.tag).length,
 		target: q.count
 	}));
 }
@@ -17,13 +17,13 @@ export function quotaSummary(
 export function sessionCounts(
 	plan: WeekPlan,
 	sessions: WeekSessions
-): { sunday: number; midweek: { day: Day; count: number } | null; fromFreezer: number } {
+): { main: number; second: { day: Day; count: number } | null; fromFreezer: number } {
 	return {
-		sunday: sessions.sunday.items.length,
-		midweek: sessions.midweek
-			? { day: sessions.midweek.day, count: sessions.midweek.items.length }
+		main: sessions.main.items.length,
+		second: sessions.second
+			? { day: sessions.second.day, count: sessions.second.items.length }
 			: null,
-		fromFreezer: plan.slots.filter((s) => s.kind === 'recipe' && s.freezerItemId !== null).length
+		fromFreezer: plan.slots.filter((s) => s.freezerItemId !== null).length
 	};
 }
 
@@ -34,10 +34,9 @@ export function slotCooking(
 	const out: Record<string, { cookDay: Day | null; fromFreezer: boolean; thawOn: string | null }> =
 		{};
 	for (const p of plan.slots) {
-		if (p.kind !== 'recipe') continue;
 		let cookDay: Day | null = null;
 		let frozen = p.freezerItemId !== null;
-		for (const session of [sessions.sunday, sessions.midweek]) {
+		for (const session of [sessions.main, sessions.second]) {
 			for (const item of session?.items ?? []) {
 				if (item.recipeId !== p.recipeId || !item.eatSlots.some((s) => sameSlot(s, p.slot)))
 					continue;

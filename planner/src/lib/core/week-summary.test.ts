@@ -41,14 +41,16 @@ const slot = (
 const planOf = (...slots: PlannedSlot[]): WeekPlan => ({
 	weekStart: '2026-11-15',
 	slots,
-	unmet: []
+	unmet: [],
+	meals: slots.map((s) => s.slot),
+	secondSessionDay: 3
 });
 
 const sessionsOf = (plan: WeekPlan, ids: string[]) =>
 	buildSessions(
 		plan,
 		new Map(ids.map((id) => [id, recipe(id, { fridgeDays: 2, freezable: false })])),
-		{ ...DEFAULT_CONFIG, midweekSessionDay: 3 },
+		DEFAULT_CONFIG,
 		new Set()
 	);
 
@@ -58,8 +60,7 @@ describe('quotaSummary', () => {
 			slot(0, 'a', null, 'legumbre'),
 			slot(1, 'b', null, 'legumbre'),
 			slot(2, 'c', null, 'pescado'),
-			slot(3, 'd', null, 'pescado'),
-			{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
+			slot(3, 'd', null, 'pescado')
 		);
 		expect(
 			quotaSummary(plan, [
@@ -74,20 +75,20 @@ describe('quotaSummary', () => {
 });
 
 describe('sessionCounts', () => {
-	it('reports null midweek when nothing is cooked then', () => {
+	it('reports no second session when nothing is cooked then', () => {
 		const plan = planOf(slot(1, 'a'));
 		expect(sessionCounts(plan, sessionsOf(plan, ['a']))).toEqual({
-			sunday: 1,
-			midweek: null,
+			main: 1,
+			second: null,
 			fromFreezer: 0
 		});
 	});
 
-	it('counts freezer slots and the midweek session', () => {
+	it('counts freezer slots and the second session', () => {
 		const plan = planOf(slot(1, 'a'), slot(4, 'b'), slot(2, 'c', 7));
 		expect(sessionCounts(plan, sessionsOf(plan, ['a', 'b', 'c']))).toEqual({
-			sunday: 1,
-			midweek: { day: 3, count: 1 },
+			main: 1,
+			second: { day: 3, count: 1 },
 			fromFreezer: 1
 		});
 	});

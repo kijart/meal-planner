@@ -38,7 +38,9 @@ const slot = (
 const planOf = (...slots: PlannedSlot[]): WeekPlan => ({
 	weekStart: '2026-11-15',
 	slots,
-	unmet: []
+	unmet: [],
+	meals: slots.map((s) => s.slot),
+	secondSessionDay: 3
 });
 
 const byId = (...rs: Recipe[]) => new Map(rs.map((r) => [r.id, r]));
@@ -51,9 +53,9 @@ describe('buildSessions', () => {
 			DEFAULT_CONFIG,
 			new Set()
 		);
-		expect(s.sunday.day).toBe(0);
-		expect(s.sunday.items).toHaveLength(1);
-		const item = s.sunday.items[0];
+		expect(s.main.day).toBe(0);
+		expect(s.main.items).toHaveLength(1);
+		const item = s.main.items[0];
 		expect(item.eatSlots).toEqual([
 			{ day: 1, meal: 'dinner' },
 			{ day: 4, meal: 'dinner' }
@@ -62,7 +64,7 @@ describe('buildSessions', () => {
 		expect(item.portions).toBe(6.2);
 		expect(item.scale).toBe(3.1);
 		expect(s.thawReminders).toEqual([{ date: '2026-11-18', recipeId: 'a' }]);
-		expect(s.midweek).toBeNull();
+		expect(s.second).toBeNull();
 	});
 
 	it('puts a non-freezable late dish in the mid-week session', () => {
@@ -72,20 +74,20 @@ describe('buildSessions', () => {
 			DEFAULT_CONFIG,
 			new Set()
 		);
-		expect(s.sunday.items).toEqual([]);
-		expect(s.midweek?.day).toBe(3);
-		expect(s.midweek?.items[0].recipeId).toBe('b');
+		expect(s.main.items).toEqual([]);
+		expect(s.second?.day).toBe(3);
+		expect(s.second?.items[0].recipeId).toBe('b');
 	});
 
 	it('has no mid-week session when everything is cooked on Sunday', () => {
 		const s = buildSessions(planOf(slot(1, 'a')), byId(recipe('a')), DEFAULT_CONFIG, new Set());
-		expect(s.midweek).toBeNull();
+		expect(s.second).toBeNull();
 	});
 
 	it('adds only a thaw reminder for a freezer slot', () => {
 		const s = buildSessions(planOf(slot(2, 'a', 7)), byId(recipe('a')), DEFAULT_CONFIG, new Set());
-		expect(s.sunday.items).toEqual([]);
-		expect(s.midweek).toBeNull();
+		expect(s.main.items).toEqual([]);
+		expect(s.second).toBeNull();
 		expect(s.thawReminders).toEqual([{ date: '2026-11-16', recipeId: 'a' }]);
 	});
 
@@ -97,7 +99,7 @@ describe('buildSessions', () => {
 			DEFAULT_CONFIG,
 			new Set(['a', 'b'])
 		);
-		const [a, b] = s.sunday.items;
+		const [a, b] = s.main.items;
 		expect(a.extraFrozenPortions).toBe(3.1);
 		expect(a.portions).toBe(6.2);
 		expect(b.extraFrozenPortions).toBe(0);
@@ -114,7 +116,18 @@ describe('buildSessions', () => {
 			DEFAULT_CONFIG,
 			new Set()
 		);
-		expect(s.sunday.baseRecipeIds).toEqual(['arroz-integral']);
+		expect(s.main.baseRecipeIds).toEqual(['arroz-integral']);
+	});
+
+	it("uses the plan's second session day", () => {
+		const s = buildSessions(
+			{ ...planOf(slot(5, 'b')), secondSessionDay: 4 },
+			byId(recipe('b', { freezable: false, fridgeDays: 2 })),
+			DEFAULT_CONFIG,
+			new Set()
+		);
+		expect(s.second?.day).toBe(4);
+		expect(s.second?.items[0].recipeId).toBe('b');
 	});
 
 	it('falls back for an unservable pinned dish and skips unknown recipes', () => {
@@ -124,14 +137,14 @@ describe('buildSessions', () => {
 			DEFAULT_CONFIG,
 			new Set()
 		);
-		expect(late.midweek?.items[0].freezeSlots).toEqual([]);
-		expect(late.sunday.items).toEqual([]);
+		expect(late.second?.items[0].freezeSlots).toEqual([]);
+		expect(late.main.items).toEqual([]);
 		const mixed = buildSessions(
 			planOf(slot(1, 'b'), slot(6, 'b')),
 			byId(recipe('b', { freezable: false, fridgeDays: 1 })),
 			DEFAULT_CONFIG,
 			new Set()
 		);
-		expect(mixed.sunday.items[0].freezeSlots).toEqual([]);
+		expect(mixed.main.items[0].freezeSlots).toEqual([]);
 	});
 });

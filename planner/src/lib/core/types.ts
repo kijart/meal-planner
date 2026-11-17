@@ -1,5 +1,10 @@
-export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday (main session day)
+export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6; // week day: 0 = main session day
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday
 export type Meal = 'lunch' | 'dinner';
+export interface MealTime {
+	weekday: Weekday;
+	meal: Meal;
+}
 export interface Slot {
 	day: Day;
 	meal: Meal;
@@ -48,11 +53,12 @@ export interface Quota {
 export interface HouseholdConfig {
 	members: Member[];
 	quotas: Quota[];
-	freeSlots: Slot[];
+	plannedMeals: MealTime[];
+	mainSessionDay: Weekday;
+	secondSessionDay: Weekday | null;
 	varietyWeeks: number;
 	favoriteWeight: number;
 	repeatWeight: number;
-	midweekSessionDay: Day;
 	requirements: RequirementTag[];
 }
 export interface FreezerItem {
@@ -64,16 +70,14 @@ export interface FreezerItem {
 	bestBefore: string;
 	reservedFor: { weekStart: string; slot: Slot } | null;
 }
-export type PlannedSlot =
-	| { slot: Slot; kind: 'free'; pinned: boolean }
-	| {
-			slot: Slot;
-			kind: 'recipe';
-			recipeId: string;
-			quotaTag: ProteinTag;
-			pinned: boolean;
-			freezerItemId: number | null;
-	  };
+export interface PlannedSlot {
+	slot: Slot;
+	kind: 'recipe';
+	recipeId: string;
+	quotaTag: ProteinTag;
+	pinned: boolean;
+	freezerItemId: number | null;
+}
 export interface UnmetQuota {
 	tag: ProteinTag;
 	missing: number;
@@ -82,10 +86,17 @@ export interface WeekPlan {
 	weekStart: string;
 	slots: PlannedSlot[];
 	unmet: UnmetQuota[];
+	meals: Slot[]; // the meals it was generated for, in week order
+	secondSessionDay: Day | null;
 }
 
-// 9 slots ordered by day, lunch before dinner: 7 dinners plus Sunday and Saturday lunch.
-export const ALL_SLOTS: Slot[] = [
+export const WEEK_SLOTS: Slot[] = ([0, 1, 2, 3, 4, 5, 6] as Day[]).flatMap((day) => [
+	{ day, meal: 'lunch' as const },
+	{ day, meal: 'dinner' as const }
+]);
+
+// Before planned meals existed every week had these 9 slots, starting on Sunday.
+export const LEGACY_SLOTS: Slot[] = [
 	{ day: 0, meal: 'lunch' },
 	{ day: 0, meal: 'dinner' },
 	{ day: 1, meal: 'dinner' },
@@ -111,10 +122,20 @@ export const DEFAULT_CONFIG: HouseholdConfig = {
 		{ tag: 'huevo', count: 2 },
 		{ tag: 'carne-blanca', count: 1 }
 	],
-	freeSlots: [{ day: 6, meal: 'dinner' }],
+	plannedMeals: [
+		{ weekday: 0, meal: 'lunch' },
+		{ weekday: 0, meal: 'dinner' },
+		{ weekday: 1, meal: 'dinner' },
+		{ weekday: 2, meal: 'dinner' },
+		{ weekday: 3, meal: 'dinner' },
+		{ weekday: 4, meal: 'dinner' },
+		{ weekday: 5, meal: 'dinner' },
+		{ weekday: 6, meal: 'lunch' }
+	],
+	mainSessionDay: 0,
+	secondSessionDay: 3,
 	varietyWeeks: 3,
 	favoriteWeight: 2,
 	repeatWeight: 2,
-	midweekSessionDay: 3,
 	requirements: ['apto-bebe']
 };

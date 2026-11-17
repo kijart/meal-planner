@@ -3,12 +3,15 @@ import { generateWeek, swapSlot, type GenerateInput } from './generate';
 import { LIBRARY, LONE_LEGUMBRE } from './generate.fixtures';
 import { canServe } from './keeping';
 import { createRng } from './random';
+import { plannedSlots } from './week-days';
 import {
 	DEFAULT_CONFIG,
 	type Day,
 	type FreezerItem,
 	type PlannedSlot,
-	type WeekPlan
+	type Recipe,
+	type WeekPlan,
+	WEEK_SLOTS
 } from './types';
 
 type RecipeSlot = Extract<PlannedSlot, { kind: 'recipe' }>;
@@ -30,6 +33,8 @@ const baseInput = (overrides: Partial<GenerateInput> = {}): GenerateInput => ({
 	recentRecipeIds: new Set(['tortilla-patata', 'garbanzos-espinacas', 'salmon-horno']),
 	freezer: [FROZEN_TORTILLA],
 	pinned: [],
+	meals: plannedSlots(DEFAULT_CONFIG),
+	secondSessionDay: 3,
 	...overrides
 });
 
@@ -56,7 +61,7 @@ function expectRulesHold(plan: WeekPlan, input: GenerateInput) {
 		const fresh = uses.filter((s) => s.freezerItemId === null);
 		if (fresh.length > 0) {
 			const eatDays: Day[] = fresh.map((s) => s.slot.day);
-			expect(canServe(byId.get(id)!, eatDays, input.config.midweekSessionDay)).toBe(true);
+			expect(canServe(byId.get(id)!, eatDays, input.secondSessionDay)).toBe(true);
 		}
 	}
 }
@@ -65,23 +70,21 @@ describe('generateWeek', () => {
 	const input = baseInput();
 	const plan = generateWeek(input, createRng(42));
 
-	it('fills all 9 slots and meets every quota', () => {
-		expect(plan.slots).toHaveLength(9);
+	it('fills the 8 planned meals and meets every quota', () => {
+		expect(plan.slots).toHaveLength(8);
+		expect(plan.meals).toEqual(input.meals);
+		expect(plan.secondSessionDay).toBe(3);
 		expect(plan.unmet).toEqual([]);
 		expect(plan.weekStart).toBe('2026-11-15');
 	});
 
-	it('meets the quota counts per slot and leaves Saturday dinner free', () => {
+	it('meets the quota counts per slot and leaves Saturday dinner out', () => {
 		expect(countBy(plan, 'legumbre')).toBe(3);
 		expect(countBy(plan, 'pescado') + countBy(plan, 'pescado-azul')).toBe(2);
 		expect(countBy(plan, 'pescado-azul')).toBeGreaterThanOrEqual(1);
 		expect(countBy(plan, 'huevo')).toBe(2);
 		expect(countBy(plan, 'carne-blanca')).toBe(1);
-		expect(plan.slots.find((s) => s.slot.day === 6 && s.slot.meal === 'dinner')).toEqual({
-			slot: { day: 6, meal: 'dinner' },
-			kind: 'free',
-			pinned: false
-		});
+		expect(plan.slots.find((s) => s.slot.day === 6 && s.slot.meal === 'dinner')).toBeUndefined();
 	});
 
 	it('keeps every recipe slot servable, varied and within repeat limits', () => {
@@ -141,6 +144,61 @@ describe('generateWeek', () => {
 		expect(unmet).toBeDefined();
 		expect(unmet!.missing).toBeGreaterThanOrEqual(1);
 		expectRulesHold(smallPlan, smallInput);
+	});
+
+	it('fills only the given meals, including weekday lunches', () => {
+		const all = baseInput({
+			meals: WEEK_SLOTS,
+			config: {
+				...DEFAULT_CONFIG,
+				quotas: [
+					{ tag: 'legumbre', count: 4 },
+					{ tag: 'pescado-azul', count: 2 },
+					{ tag: 'pescado', count: 2 },
+					{ tag: 'huevo', count: 3 },
+					{ tag: 'carne-blanca', count: 2 },
+					{ tag: 'carne', count: 1 }
+				]
+			}
+		});
+		const full = generateWeek(all, createRng(42));
+		expect(recipeSlots(full)).toHaveLength(14);
+		expect(full.meals).toEqual(WEEK_SLOTS);
+		expectRulesHold(full, all);
+	});
+
+	it('drops pins on meals no longer planned', () => {
+		const pin: PlannedSlot = {
+			slot: { day: 1, meal: 'lunch' },
+			kind: 'recipe',
+			recipeId: 'lentejas',
+			quotaTag: 'legumbre',
+			pinned: true,
+			freezerItemId: null
+		};
+		const result = generateWeek(baseInput({ pinned: [pin] }), createRng(42));
+		expect(result.slots.find((s) => s.slot.day === 1 && s.slot.meal === 'lunch')).toBeUndefined();
+	});
+
+	it('without a second session never places short-keeping non-freezable dishes late', () => {
+		const short: Recipe[] = LIBRARY.filter((r) => r.tags.includes('legumbre')).map((r) => ({
+			...r,
+			freezable: false,
+			fridgeDays: 2
+		}));
+		const result = generateWeek(
+			baseInput({
+				recipes: short,
+				freezer: [],
+				recentRecipeIds: new Set(),
+				meals: WEEK_SLOTS.filter((s) => s.meal === 'dinner'),
+				secondSessionDay: null,
+				config: { ...DEFAULT_CONFIG, quotas: [{ tag: 'legumbre', count: 7 }] }
+			}),
+			createRng(42)
+		);
+		for (const s of recipeSlots(result)) expect(s.slot.day).toBeLessThanOrEqual(2);
+		expect(result.unmet.reduce((n, u) => n + u.missing, 0)).toBe(4);
 	});
 
 	it('is deterministic for the same seed', () => {
