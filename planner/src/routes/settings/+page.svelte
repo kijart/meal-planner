@@ -114,7 +114,11 @@
 	// Following a same-page link scrolls but does not move focus to a field.
 	function focusTarget(event: MouseEvent) {
 		const id = (event.currentTarget as HTMLAnchorElement).hash.slice(1);
-		document.getElementById(id)?.focus();
+		const target = document.getElementById(id);
+		// Only Chromium opens a closed section when following a link into it.
+		const section = target?.closest('details');
+		if (section) section.open = true;
+		target?.focus();
 	}
 	function anchorOf(key: string): string {
 		if (key === 'total') return 'reparto';
@@ -402,7 +406,9 @@
 									<th scope="row">{MEAL_LABELS[meal]}</th>
 									{#each WEEK_DAYS as day (day)}
 										<td class:na={!offered(day, meal)}>
-											{#if offered(day, meal)}
+											{#if !offered(day, meal)}
+												<span class="visually-hidden">No se planifica</span>
+											{:else}
 												<input
 													type="checkbox"
 													name="freeSlot"
@@ -417,6 +423,7 @@
 							{/each}
 						</tbody>
 					</table>
+					<p class="hint">Las casillas rayadas no se planifican.</p>
 				</fieldset>
 				<div class="progress">
 					<progress

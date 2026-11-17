@@ -202,6 +202,19 @@ test('an error opens its section and the summary link focuses the field', async 
 	await expect(page.getByLabel('Preferir favoritas')).toBeFocused();
 });
 
+test('an error link reopens a section closed after saving and focuses the field', async ({
+	page
+}) => {
+	await open(page);
+	await openSection(page, 'Variedad');
+	await page.getByLabel('Preferir favoritas').fill('0');
+	await save(page);
+	await sectionSummary(page, 'Variedad').click();
+	await expect(page.getByLabel('Preferir favoritas')).toBeHidden();
+	await page.getByRole('link', { name: 'Indica un número mayor que 0' }).click();
+	await expect(page.getByLabel('Preferir favoritas')).toBeFocused();
+});
+
 test("a person error link focuses that person's field", async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Familia');
@@ -238,6 +251,8 @@ test('free slots grid keeps accessible names and fits a small phone', async ({ p
 	await expect(page.getByRole('checkbox', { name: 'Cena del sábado' })).toBeChecked();
 	await expect(page.getByRole('checkbox', { name: 'Comida del domingo' })).not.toBeChecked();
 	await expect(page.getByRole('checkbox', { name: 'Comida del lunes' })).toHaveCount(0);
+	await expect(page.getByRole('cell', { name: 'No se planifica' })).toHaveCount(5);
+	await expect(page.getByText('Las casillas rayadas no se planifican.')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
