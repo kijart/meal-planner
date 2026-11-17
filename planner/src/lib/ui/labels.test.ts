@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
 	dateText,
+	eatDaysText,
 	expiresSoon,
+	freezeChips,
 	forecastLineText,
 	cookingText,
 	keepingText,
@@ -124,5 +126,37 @@ describe('dish detail texts', () => {
 	it('describes keeping, in singular and plural', () => {
 		expect(keepingText(true, 3)).toBe('Se congela · aguanta 3 días en nevera');
 		expect(keepingText(false, 1)).toBe('No se congela · aguanta 1 día en nevera');
+	});
+
+	it('names the days a dish is eaten', () => {
+		expect(
+			eatDaysText([
+				{ day: 0, meal: 'lunch' },
+				{ day: 1, meal: 'dinner' }
+			])
+		).toBe('Domingo y lunes');
+		expect(
+			eatDaysText([
+				{ day: 6, meal: 'lunch' },
+				{ day: 6, meal: 'dinner' }
+			])
+		).toBe('Sábado');
+		expect(
+			eatDaysText([
+				{ day: 2, meal: 'dinner' },
+				{ day: 3, meal: 'dinner' },
+				{ day: 4, meal: 'dinner' }
+			])
+		).toBe('Martes, miércoles y jueves');
+	});
+
+	it('says how many portions to freeze for each day', () => {
+		expect(
+			freezeChips([
+				{ day: 4, meal: 'dinner' },
+				{ day: 6, meal: 'lunch' },
+				{ day: 6, meal: 'dinner' }
+			])
+		).toEqual(['❄ Congela 1 para el jueves', '❄ Congela 2 para el sábado']);
 	});
 });

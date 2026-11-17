@@ -1,6 +1,6 @@
 import type { Meal, ProteinTag, RequirementTag, UnmetQuota } from '../core/types';
 import { addDays, currentWeekStart, dayName, weekdayOf } from '../core/dates';
-import type { Day } from '../core/types';
+import type { Day, Slot } from '../core/types';
 
 export const TAG_LABELS: Record<ProteinTag, string> = {
 	legumbre: 'Legumbre',
@@ -130,3 +130,19 @@ export const thawText = (date: string) =>
 
 export const keepingText = (freezable: boolean, fridgeDays: number) =>
 	`${freezable ? 'Se congela' : 'No se congela'} · aguanta ${fridgeDays} ${fridgeDays === 1 ? 'día' : 'días'} en nevera`;
+
+function listText(items: string[]): string {
+	return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
+}
+
+export function eatDaysText(slots: Slot[]): string {
+	const days = [...new Set(slots.map((s) => s.day))].map((d) => dayName(d).toLowerCase());
+	const text = listText(days);
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function freezeChips(slots: Slot[]): string[] {
+	const counts = new Map<Day, number>();
+	for (const s of slots) counts.set(s.day, (counts.get(s.day) ?? 0) + 1);
+	return [...counts].map(([day, n]) => `❄ Congela ${n} para el ${dayName(day).toLowerCase()}`);
+}
