@@ -62,11 +62,15 @@ export function mealieErrorText(status: number | null): string {
 	return status === null || status === 401 || status === 403 ? MEALIE_UNREACHABLE : MEALIE_REJECTED;
 }
 
+// A week starts on its own main session day, so its start's weekday finds the current week.
 export function noWeekText(weekStart: string, today: string): string {
-	return weekStart === currentWeekStart(today)
+	return weekStart === currentWeekStart(today, weekdayOf(weekStart))
 		? 'Aún no hay plan para esta semana'
 		: `Aún no hay plan para la ${weekHeading(weekStart).replace(/^S/, 's')}`;
 }
+
+export const historyText = (weekStart: string) =>
+	`Esta semana empieza el ${dayName(weekdayOf(weekStart)).toLowerCase()}, de antes de cambiar el día de la sesión principal.`;
 
 export function sessionHeading(weekStart: string, day: Day): string {
 	const [, m, d] = addDays(weekStart, day).split('-');

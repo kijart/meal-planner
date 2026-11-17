@@ -22,6 +22,7 @@
 		recipeBaseUrl: string | null;
 		weekStart: string;
 		locked: boolean;
+		readonly?: boolean;
 		actions: SlotActions;
 		onClose: () => void;
 		/** `aside` when it takes the summary's place in the side column. */
@@ -36,6 +37,7 @@
 		recipeBaseUrl,
 		weekStart,
 		locked,
+		readonly = false,
 		actions,
 		onClose,
 		as = 'section',
@@ -98,34 +100,36 @@
 			<li>Para el bebé: {recipe.toddlerNotes}</li>
 		{/if}
 	</ul>
-	<div class="actions">
-		<form method="POST" action="?/swap&week={weekStart}" use:enhance={actions.swap}>
-			<input type="hidden" name="slot" value={key} />
-			<button disabled={planned.pinned || locked} aria-busy={swapping ? 'true' : undefined}>
-				{#if swapping}
-					<span class="spinner" aria-hidden="true"></span>
-				{:else}
-					<Icon name="swap" size={20} />
-				{/if}
-				Cambiar<span class="visually-hidden"> {where}</span>
-			</button>
-		</form>
-		<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
-			<input type="hidden" name="slot" value={key} />
-			<button
-				aria-pressed={planned.pinned}
-				disabled={locked || pinning}
-				aria-busy={pinning ? 'true' : undefined}
-			>
-				{#if pinning}
-					<span class="spinner" aria-hidden="true"></span>
-				{:else}
-					<Icon name="pin" size={20} />
-				{/if}
-				{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {where}</span>
-			</button>
-		</form>
-	</div>
+	{#if !readonly}
+		<div class="actions">
+			<form method="POST" action="?/swap&week={weekStart}" use:enhance={actions.swap}>
+				<input type="hidden" name="slot" value={key} />
+				<button disabled={planned.pinned || locked} aria-busy={swapping ? 'true' : undefined}>
+					{#if swapping}
+						<span class="spinner" aria-hidden="true"></span>
+					{:else}
+						<Icon name="swap" size={20} />
+					{/if}
+					Cambiar<span class="visually-hidden"> {where}</span>
+				</button>
+			</form>
+			<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
+				<input type="hidden" name="slot" value={key} />
+				<button
+					aria-pressed={planned.pinned}
+					disabled={locked || pinning}
+					aria-busy={pinning ? 'true' : undefined}
+				>
+					{#if pinning}
+						<span class="spinner" aria-hidden="true"></span>
+					{:else}
+						<Icon name="pin" size={20} />
+					{/if}
+					{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {where}</span>
+				</button>
+			</form>
+		</div>
+	{/if}
 	{#if href}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie link -->
 		<a class="mealie" {href} target="_blank" rel="external noopener noreferrer">

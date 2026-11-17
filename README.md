@@ -5,10 +5,12 @@
 A small family meal planner that sits next to a self-hosted [Mealie](https://mealie.io).
 Mealie keeps the recipes. The planner (a SvelteKit app, UI in Spanish) builds the week:
 
-- 7 dinners plus Sunday and Saturday lunch;
+- the meals each household chooses (lunch and dinner, any day of the week);
 - protein quotas and variety across weeks;
-- cooking sessions on Sunday and mid-week, with the fridge and freezer in mind;
+- a main cooking session that starts the week, and an optional second one, with the fridge and freezer in mind;
 - portions scaled to the family.
+
+All of this is set in **Ajustes**: "Reparto semanal" (which meals are planned and how many of each type) and "Días de cocina" (the main session day, where the planner's week starts, and the second session day or none). A week keeps the settings it was generated with until it is generated again. Weeks stored before a change of the main session day stay viewable as read-only history.
 
 When you confirm a week, the planner writes the meal plan and the shopping lists to Mealie.
 
@@ -103,7 +105,7 @@ Keep that archive off this host.
 
 Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data.
 
-Settings alone (family, quotas, free slots) can also be exported and imported as JSON from **Ajustes**.
+Settings alone (family, quotas, planned meals, cooking days) can also be exported and imported as JSON from **Ajustes**. Files exported by older versions still import.
 
 ## Development
 

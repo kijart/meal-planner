@@ -17,7 +17,7 @@
 	import SlotRow from '#lib/ui/SlotRow.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
 	import WeekSummary from '#lib/ui/WeekSummary.svelte';
-	import { unmetMessage, weekHeading } from '#lib/ui/labels.ts';
+	import { historyText, unmetMessage, weekHeading } from '#lib/ui/labels.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -147,6 +147,7 @@
 				recipeBaseUrl={data.recipeBaseUrl}
 				weekStart={data.weekStart}
 				locked={confirming.active}
+				readonly={data.history}
 				actions={slotActions.get(detail.key)!}
 				onClose={closeDetail}
 				{as}
@@ -166,11 +167,15 @@
 
 <WeekHeader
 	path="/week"
-	weekStart={data.weekStart}
+	prevWeek={data.prevWeek}
+	nextWeek={data.nextWeek}
 	heading={weekHeading(data.weekStart)}
 	bind:headingEl={heading}
 />
 
+{#if data.history}
+	<p class="history">{historyText(data.weekStart)}</p>
+{/if}
 {#if data.plan}
 	<p class="pill-row">
 		<span class="pill" class:draft={!data.confirmed} class:ok={data.confirmed}
@@ -205,6 +210,7 @@
 									weekStart={data.weekStart}
 									locked={confirming.active}
 									noAlternative={noAlternativeSlot === slotKey(slot)}
+									readonly={data.history}
 									onOpen={openDetail}
 								/>
 							</li>
@@ -217,12 +223,14 @@
 			quotaSummary={data.quotaSummary ?? []}
 			sessionCounts={data.sessionCounts}
 			weekStart={data.weekStart}
-			generate={{
-				action: action('generate'),
-				submit: generating.submit,
-				active: generating.active,
-				disabled: confirming.active
-			}}
+			generate={data.history
+				? undefined
+				: {
+						action: action('generate'),
+						submit: generating.submit,
+						active: generating.active,
+						disabled: confirming.active
+					}}
 			confirm={{
 				action: action('confirm'),
 				submit: confirming.submit,
@@ -310,7 +318,8 @@
 		gap: 0.75rem;
 	}
 
-	.pill-row {
+	.pill-row,
+	.history {
 		margin: 0 0 0.75rem;
 	}
 

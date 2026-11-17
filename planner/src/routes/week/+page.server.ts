@@ -9,6 +9,7 @@ import {
 	confirmWeek,
 	generateDraft,
 	loadWeek,
+	HistoryWeekError,
 	NoWeekError,
 	swapDraftSlot,
 	togglePin
@@ -39,6 +40,11 @@ async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) 
 		if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
 		if (e instanceof NoWeekError)
 			return fail(409, { error: noWeekText(ctx.weekStart, ctx.deps.today) });
+		if (e instanceof HistoryWeekError)
+			return fail(409, {
+				error:
+					'Esta semana es de antes de cambiar el día de la sesión principal: no se puede cambiar.'
+			});
 		throw e;
 	}
 	return null;
@@ -49,12 +55,15 @@ async function slotFrom(request: Request) {
 }
 
 export const load: PageServerLoad = async ({ url }) => {
-	const { deps, weekStart } = context(url);
+	const { deps, weekStart, prevWeek, nextWeek, history } = context(url);
 	const view = await loadWeek(deps, weekStart);
 	const plan = view.week?.plan ?? null;
 	const publicUrl = getEnv().MEALIE_PUBLIC_URL;
 	return {
 		weekStart,
+		prevWeek,
+		nextWeek,
+		history,
 		noWeek: noWeekText(weekStart, deps.today),
 		plan,
 		quotaSummary: plan && quotaSummary(plan, view.quotas),

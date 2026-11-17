@@ -11,6 +11,7 @@ import {
 	formStatusText,
 	mealieErrorText,
 	noWeekText,
+	historyText,
 	portionsText,
 	requirementsSummary,
 	reservedText,
@@ -37,8 +38,15 @@ describe('labels', () => {
 		expect(weekHeading('2026-12-27')).toBe('Semana del 27 de diciembre al 2 de enero');
 	});
 
+	it('explains a week from before changing the main day', () => {
+		expect(historyText('2026-11-15')).toBe(
+			'Esta semana empieza el domingo, de antes de cambiar el día de la sesión principal.'
+		);
+	});
+
 	it('says "esta semana" only for the current week', () => {
 		expect(noWeekText('2026-11-08', '2026-11-14')).toBe('Aún no hay plan para esta semana');
+		expect(noWeekText('2026-11-14', '2026-11-17')).toBe('Aún no hay plan para esta semana');
 		expect(noWeekText('2026-11-15', '2026-11-14')).toBe(
 			'Aún no hay plan para la semana del 15 al 21 de noviembre'
 		);

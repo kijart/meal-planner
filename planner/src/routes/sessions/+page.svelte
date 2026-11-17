@@ -53,7 +53,12 @@
 	<title>Sesiones de cocina · Meal Planner</title>
 </svelte:head>
 
-<WeekHeader path="/sessions" weekStart={data.weekStart} heading="Sesiones de cocina" />
+<WeekHeader
+	path="/sessions"
+	prevWeek={data.prevWeek}
+	nextWeek={data.nextWeek}
+	heading="Sesiones de cocina"
+/>
 <p class="week">{weekHeading(data.weekStart)}</p>
 
 {#if data.mealieError}

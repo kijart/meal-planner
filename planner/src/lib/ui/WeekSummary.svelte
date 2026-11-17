@@ -22,7 +22,7 @@
 			fromFreezer: number;
 		} | null;
 		weekStart: string;
-		generate: Action;
+		generate?: Action; // absent: the week can't be generated again
 		confirm: Action;
 		/** Shown in place of the summary panel (wide screens only). */
 		detail?: Snippet;
@@ -65,11 +65,13 @@
 		</aside>
 	{/if}
 	<div class="actions">
-		<form class="generate" method="POST" action={generate.action} use:enhance={generate.submit}>
-			<button disabled={generate.active || generate.disabled}>
-				<BusyLabel busy={generate.active} idle="Generar de nuevo" working="Generando…" />
-			</button>
-		</form>
+		{#if generate}
+			<form class="generate" method="POST" action={generate.action} use:enhance={generate.submit}>
+				<button disabled={generate.active || generate.disabled}>
+					<BusyLabel busy={generate.active} idle="Generar de nuevo" working="Generando…" />
+				</button>
+			</form>
+		{/if}
 		<form class="confirm" method="POST" action={confirm.action} use:enhance={confirm.submit}>
 			<button class="primary" disabled={confirm.active || confirm.disabled}>
 				<BusyLabel busy={confirm.active} idle="Confirmar semana" working="Confirmando…" />

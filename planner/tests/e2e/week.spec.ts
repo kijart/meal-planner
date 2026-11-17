@@ -524,6 +524,36 @@ test('a Saturday week shows Saturday first and weekday lunches', async ({ page, 
 	}
 });
 
+test('a week from before changing the main day is read-only history', async ({ page, request }) => {
+	const sunday = addDays(CURRENT_WEEK, 84);
+	await seedPlan(request, sunday);
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
+		JSON.stringify({ ...DEFAULT_CONFIG, mainSessionDay: 6, secondSessionDay: 2 })
+	);
+	try {
+		await page.goto(`/week?week=${sunday}`, { waitUntil: 'networkidle' });
+		await expect(
+			page.getByText(
+				'Esta semana empieza el domingo, de antes de cambiar el día de la sesión principal.'
+			)
+		).toBeVisible();
+		await expect(page.locator('[data-slot]')).toHaveCount(7);
+		await expect(page.getByRole('button', { name: 'Generar de nuevo' })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: /^Cambiar/ })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: /^Fijar/ })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Confirmar semana' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Semana siguiente' })).toHaveAttribute(
+			'href',
+			new RegExp(`week=${addDays(sunday, 6)}$`)
+		);
+	} finally {
+		db.prepare('DELETE FROM config').run();
+		db.prepare('DELETE FROM weeks WHERE week_start = ?').run(sunday);
+		db.close();
+	}
+});
+
 test('a failed request does not leave the in-flight status behind', async ({ page }) => {
 	await freshWeek(page);
 	await page.route('**/week?/swap*', (r) => r.abort());

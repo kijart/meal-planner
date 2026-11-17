@@ -12,11 +12,13 @@ function context(url: URL) {
 }
 
 export const load: PageServerLoad = async ({ url }) => {
-	const { deps, weekStart } = context(url);
+	const { deps, weekStart, prevWeek, nextWeek } = context(url);
 	const view = await loadSessions(deps, weekStart);
 	const failed = view.mealieError !== null;
 	return {
 		weekStart,
+		prevWeek,
+		nextWeek,
 		hasWeek: view.week !== null,
 		confirmed: view.week?.confirmedAt != null,
 		noWeek: noWeekText(weekStart, deps.today),

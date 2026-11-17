@@ -127,6 +127,8 @@ test('help page explains the weekly flow and links to each page', async ({ page 
 	for (const name of ['Semana', 'Sesiones', 'Congelador', 'Ajustes']) {
 		await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 	}
+	await expect(main).toContainText('Días de cocina');
+	await expect(main).not.toContainText('Debe sumar 9');
 });
 
 test('serves the favicon, manifest and icons', async ({ page, request }) => {

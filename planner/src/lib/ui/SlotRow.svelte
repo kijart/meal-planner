@@ -14,6 +14,7 @@
 		weekStart: string;
 		locked: boolean;
 		noAlternative?: boolean;
+		readonly?: boolean;
 		onOpen?: (key: string) => void;
 	}
 	let {
@@ -24,6 +25,7 @@
 		weekStart,
 		locked,
 		noAlternative = false,
+		readonly = false,
 		onOpen
 	}: Props = $props();
 
@@ -60,7 +62,7 @@
 			{/if}
 		{/if}
 	</div>
-	{#if planned}
+	{#if planned && !readonly}
 		<div class="actions">
 			<form method="POST" action="?/swap&week={weekStart}" use:enhance={actions.swap}>
 				<input type="hidden" name="slot" value={key} />

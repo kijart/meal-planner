@@ -10,9 +10,8 @@
 <h1>Cómo usar el planificador</h1>
 
 <p>
-	El planificador propone las cenas y las comidas del fin de semana, organiza el batch cooking del
-	domingo (y del miércoles si hace falta) y lleva el congelador. Las recetas, el calendario y la
-	lista de la compra viven en Mealie.
+	El planificador propone las comidas de la semana, organiza el batch cooking de los días de cocina
+	y lleva el congelador. Las recetas, el calendario y la lista de la compra viven en Mealie.
 </p>
 
 <details class="card">
@@ -42,12 +41,16 @@
 			coman más, sube su número y las cantidades se recalculan.
 		</li>
 		<li>
-			<strong>Reparto semanal:</strong> cuántas comidas de cada tipo, con − y ＋, y qué huecos quedan
-			libres en la cuadrícula de la semana. Debe sumar 9.
+			<strong>Reparto semanal:</strong> qué comidas y cenas se planifican, marcadas en la cuadrícula de
+			la semana, y cuántas de cada tipo, con − y ＋. El reparto debe sumar las comidas marcadas.
 		</li>
 		<li>
-			<strong>Variedad:</strong> semanas sin repetir un plato, cuánto preferir las favoritas y el día
-			de la sesión entre semana.
+			<strong>Días de cocina:</strong> el día de la sesión principal, que es cuando empieza la semana
+			en el planificador, y el de la segunda sesión, o «Ninguna». Lo que se come el día de una sesión
+			se cocina en esa sesión.
+		</li>
+		<li>
+			<strong>Variedad:</strong> semanas sin repetir un plato y cuánto preferir las favoritas.
 		</li>
 		<li>
 			<strong>Recetas:</strong> qué deben cumplir todas las recetas (aptas para bebé, bajas en sal). Cuando
