@@ -79,6 +79,8 @@ describe('labels', () => {
 		expect(sessionHeading('2026-11-15', 0)).toBe('Domingo 15/11');
 		expect(sessionHeading('2026-11-15', 3)).toBe('Miércoles 18/11');
 		expect(portionsText(6.2)).toBe('6,2 raciones');
+		expect(portionsText(1)).toBe('1 ración');
+		expect(portionsText(1.001)).toBe('1 ración');
 	});
 });
 

@@ -21,18 +21,25 @@ function withFraction(value: number): string {
 
 const decimal = (value: number) => String(value).replace('.', ',');
 
+// Scaled quantities carry float noise (2.0000000001) that must not round up.
+const NOISE = 1e-9;
+const SMALLER: Record<string, string> = { kg: 'g', L: 'ml' };
+
 export function quantityText(quantity: number | null, unit: string | null): string {
 	if (quantity === null) return '';
+	if (unit !== null && unit in SMALLER && quantity < 1) {
+		return quantityText(quantity * 1000, SMALLER[unit]);
+	}
 	let shown: number;
 	let text: string;
 	if (COUNTABLE.has(unit)) {
-		shown = Math.max(0.5, Math.ceil(quantity * 2) / 2);
+		shown = Math.max(0.5, Math.ceil(quantity * 2 - NOISE) / 2);
 		text = withFraction(shown);
 	} else if (unit !== null && SPOONS.has(unit)) {
 		shown = Math.max(0.25, Math.round(quantity * 4) / 4);
 		text = withFraction(shown);
 	} else if (unit === 'g' || unit === 'ml') {
-		const step = quantity < 100 ? 5 : 10;
+		const step = quantity < 10 ? 1 : quantity < 100 ? 5 : 10;
 		shown = Math.max(step, Math.round(quantity / step) * step);
 		text = String(shown);
 	} else {
@@ -50,5 +57,5 @@ export function ingredientText(line: {
 }): string {
 	return line.quantity === null
 		? `${line.food} (al gusto)`
-		: `${quantityText(line.quantity, line.unit)} ${line.food}`;
+		: `${quantityText(line.quantity, line.unit)} ${line.unit === null ? '' : 'de '}${line.food}`;
 }

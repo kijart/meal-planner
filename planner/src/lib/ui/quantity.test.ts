@@ -11,14 +11,31 @@ describe('quantityText', () => {
 		expect(quantityText(1.2, 'lata')).toBe('1½ latas');
 	});
 
+	it('ignores float noise when rounding up', () => {
+		expect(quantityText(2.0000000001, null)).toBe('2');
+		expect(quantityText(0.1 + 0.2 + 0.7, 'diente')).toBe('1 diente');
+	});
+
 	it('rounds grams and millilitres to 5 below 100 and to 10 from 100', () => {
 		expect(quantityText(234, 'g')).toBe('230 g');
 		expect(quantityText(104, 'g')).toBe('100 g');
 		expect(quantityText(47, 'ml')).toBe('45 ml');
 	});
 
+	it('keeps whole grams and millilitres below 10', () => {
+		expect(quantityText(2.4, 'g')).toBe('2 g');
+		expect(quantityText(7.6, 'ml')).toBe('8 ml');
+		expect(quantityText(0.2, 'g')).toBe('1 g');
+	});
+
 	it('keeps two decimals for kilos and litres', () => {
 		expect(quantityText(1.234, 'kg')).toBe('1,23 kg');
+	});
+
+	it('shows less than a kilo or a litre in grams or millilitres', () => {
+		expect(quantityText(0.004, 'kg')).toBe('4 g');
+		expect(quantityText(0.234, 'kg')).toBe('230 g');
+		expect(quantityText(0.25, 'L')).toBe('250 ml');
 	});
 
 	it('rounds spoons and pinches to quarters', () => {
@@ -34,6 +51,12 @@ describe('quantityText', () => {
 describe('ingredientText', () => {
 	it('joins quantity and food, or says "al gusto"', () => {
 		expect(ingredientText({ food: 'sal', quantity: null, unit: null })).toBe('sal (al gusto)');
-		expect(ingredientText({ food: 'ajo', quantity: 1.56, unit: 'diente' })).toBe('2 dientes ajo');
+		expect(ingredientText({ food: 'ajo', quantity: 1.56, unit: 'diente' })).toBe(
+			'2 dientes de ajo'
+		);
+		expect(ingredientText({ food: 'lentejas', quantity: 300, unit: 'g' })).toBe(
+			'300 g de lentejas'
+		);
+		expect(ingredientText({ food: 'cebolla', quantity: 2, unit: null })).toBe('2 cebolla');
 	});
 });

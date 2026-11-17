@@ -74,7 +74,10 @@ export function sessionHeading(weekStart: string, day: Day): string {
 
 const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 
-export const portionsText = (n: number) => `${portionFormat.format(n)} raciones`;
+export function portionsText(n: number): string {
+	const text = portionFormat.format(n);
+	return `${text} ${text === '1' ? 'ración' : 'raciones'}`;
+}
 
 export function shortDateText(date: string, today: string): string {
 	const [y, m, d] = date.split('-');
