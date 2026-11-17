@@ -57,7 +57,7 @@ describe('MealieClient', () => {
 		expect(res.recipes.map((r) => r.requirements)).toEqual([['apto-bebe'], []]);
 		expect(res.recipes[0].favorite).toBe(true);
 		expect(res.issues).toMatchObject([
-			{ slug: 'b', problems: ['Falta fridge_days', 'Falta freezable'] }
+			{ slug: 'b', problems: ['Días en nevera', 'Si se congela'] }
 		]);
 		const paths = fetch.mock.calls.map((c) => new URL(String(c[0])).pathname);
 		expect(paths).not.toContain('/api/recipes/c');

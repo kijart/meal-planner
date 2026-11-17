@@ -10,6 +10,7 @@
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import DishDetail from '#lib/ui/DishDetail.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { announce, liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import { createSlotActions } from '#lib/ui/slot-actions.svelte.ts';
@@ -248,11 +249,35 @@
 {/if}
 
 {#if data.issues.length > 0}
-	<details>
-		<summary>Recetas incompletas ({data.issues.length})</summary>
-		<ul>
+	<details class="card warning" open>
+		<summary
+			>⚠ {data.issues.length}
+			{data.issues.length === 1 ? 'receta no se puede usar' : 'recetas no se pueden usar'}</summary
+		>
+		<p>Les falta información en Mealie. Complétala allí y volverán a salir.</p>
+		<ul class="issues">
 			{#each data.issues as issue (issue.slug)}
-				<li>{issue.name}: {issue.problems.join(', ')}</li>
+				<li>
+					<div class="issue-head">
+						<span class="issue-name">{issue.name}</span>
+						{#if data.recipeBaseUrl}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie URL -->
+							<a
+								href="{data.recipeBaseUrl}{encodeURIComponent(issue.slug)}"
+								target="_blank"
+								rel="noopener noreferrer"
+								>Abrir en Mealie <Icon name="external" size={16} /><span class="visually-hidden">
+									(se abre en una pestaña nueva)</span
+								></a
+							>
+						{/if}
+					</div>
+					<ul class="chips">
+						{#each issue.problems as problem (problem)}
+							<li class="chip danger"><span class="visually-hidden">Falta: </span>{problem}</li>
+						{/each}
+					</ul>
+				</li>
 			{/each}
 		</ul>
 	</details>
@@ -328,12 +353,50 @@
 		padding: var(--space) var(--space) calc(var(--space) + env(safe-area-inset-bottom));
 	}
 
-	details {
+	.warning {
 		margin-top: 2rem;
+		border-color: var(--draft-text);
+		background: var(--draft-bg);
 	}
 
-	summary {
-		min-height: 1.5rem;
+	.warning summary {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--draft-text);
+		font-weight: 700;
 		cursor: pointer;
+	}
+
+	.warning p {
+		margin: 0.25rem 0 0.75rem;
+	}
+
+	.issues {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.issue-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+	}
+
+	.issue-name {
+		font-weight: 600;
+	}
+
+	.issue-head a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-height: 2.75rem;
+		font-weight: 600;
 	}
 </style>

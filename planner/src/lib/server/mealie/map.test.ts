@@ -72,12 +72,7 @@ describe('mapRecipe', () => {
 				slug: 'lentejas',
 				name: 'Lentejas',
 				requirements: ['apto-bebe'],
-				problems: [
-					'Falta fridge_days',
-					'Falta freezable',
-					'Raciones no válidas',
-					'Sin etiqueta de proteína'
-				]
+				problems: ['Días en nevera', 'Si se congela', 'Raciones', 'Tipo de proteína']
 			}
 		});
 	});
@@ -120,7 +115,7 @@ describe('mapRecipe', () => {
 
 	it('rejects invalid fridge_days', () => {
 		const r = mapRecipe(raw({ extras: { fridge_days: '-1', freezable: 'true' } }), new Set());
-		expect(r).toMatchObject({ issue: { problems: ['Falta fridge_days'] } });
+		expect(r).toMatchObject({ issue: { problems: ['Días en nevera'] } });
 	});
 
 	it('falls back to recipeYieldQuantity for servings', () => {

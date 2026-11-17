@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Icon from '#lib/ui/Icon.svelte';
 </script>
 
 <svelte:head>
@@ -14,37 +15,39 @@
 	lista de la compra viven en Mealie.
 </p>
 
-<section class="card" aria-labelledby="help-nav">
-	<h2 id="help-nav">Moverse por la aplicación</h2>
+<details class="card">
+	<summary><Icon name="help" size={20} /> Moverse por la aplicación</summary>
 	<ul>
 		<li>
 			En el móvil, las pestañas están abajo: Semana, Sesiones, Congelador y Ajustes. En el ordenador
 			forman la barra de arriba.
 		</li>
-		<li>
-			El botón <strong>?</strong> abre esta ayuda desde cualquier página.
-		</li>
+		<li>El botón <strong>?</strong> abre esta ayuda desde cualquier página.</li>
 		<li>
 			Los botones indican cuándo están trabajando: se desactivan y muestran un círculo girando hasta
 			que termina la acción.
 		</li>
 	</ul>
-</section>
+</details>
 
-<section class="card" aria-labelledby="help-start">
-	<h2 id="help-start">Una vez al principio: <a href={resolve('/settings')}>Ajustes</a></h2>
+<details class="card">
+	<summary><Icon name="settings" size={20} /> Al principio: Ajustes</summary>
+	<p>
+		Cada sección de <a href={resolve('/settings')}>Ajustes</a> muestra un resumen; tócala para
+		abrirla. Los cambios de la casa se guardan con <strong>Guardar configuración</strong>.
+	</p>
 	<ul>
 		<li>
-			<strong>Familia:</strong> cada miembro con su factor de ración. Cuando los niños coman más, sube
-			su número y las cantidades se recalculan.
+			<strong>Familia:</strong> cuánto come cada persona (1 = un adulto, 0,5 = la mitad). Cuando los niños
+			coman más, sube su número y las cantidades se recalculan.
 		</li>
 		<li>
-			<strong>Reparto semanal:</strong> cuántas comidas de cada tipo (legumbre, pescado, huevo, carne)
-			y qué huecos quedan libres. Debe sumar 9.
+			<strong>Reparto semanal:</strong> cuántas comidas de cada tipo, con − y ＋, y qué huecos quedan
+			libres en la cuadrícula de la semana. Debe sumar 9.
 		</li>
 		<li>
-			<strong>Variedad:</strong> semanas sin repetir un plato, peso de las favoritas y día de la sesión
-			entre semana.
+			<strong>Variedad:</strong> semanas sin repetir un plato, cuánto preferir las favoritas y el día
+			de la sesión entre semana.
 		</li>
 		<li>
 			<strong>Recetas:</strong> qué deben cumplir todas las recetas (aptas para bebé, bajas en sal). Cuando
@@ -52,84 +55,104 @@
 			sus notas.
 		</li>
 		<li>
-			<strong>Apariencia:</strong> tema automático (el del sistema), claro u oscuro. Se guarda en cada
-			dispositivo.
+			<strong>Apariencia:</strong> tema automático, claro u oscuro, guardado en cada dispositivo.
 		</li>
 		<li>
-			<strong>Contraseña:</strong> si el planner tiene contraseña, «Recordarme en este dispositivo» mantiene
-			la sesión abierta unos meses. «Cerrar sesión» está al final de Ajustes.
+			<strong>Sesión:</strong> si el planner tiene contraseña, «Recordarme en este dispositivo» mantiene
+			la sesión abierta unos meses; «Cerrar sesión» está en la última sección.
 		</li>
 	</ul>
-</section>
+</details>
 
-<section class="card" aria-labelledby="help-plan">
-	<h2 id="help-plan">El fin de semana: <a href={resolve('/week')}>Semana</a></h2>
+<details class="card">
+	<summary><Icon name="week" size={20} /> El fin de semana: Semana</summary>
 	<ol>
-		<li>Ve a «Semana siguiente» y pulsa <strong>Generar semana</strong>.</li>
+		<li>
+			Ve a «Semana siguiente» en <a href={resolve('/week')}>Semana</a> y pulsa
+			<strong>Generar semana</strong>.
+		</li>
 		<li>
 			Pulsa el nombre de un plato para ver su ficha: la foto, cuándo se cocina, cuánto aguanta, la
-			nota para el bebé, los botones <strong>Cambiar</strong> y <strong>Fijar</strong> y el enlace
-			<strong>Abrir en Mealie</strong>.
+			nota para el bebé y el enlace <strong>Abrir en Mealie</strong>.
 		</li>
 		<li>
-			Si un plato no convence, pulsa el icono <strong>↻ Cambiar</strong>. Para conservar uno al
-			volver a generar, pulsa el icono <strong>📌 Fijar</strong>.
+			Si un plato no convence, pulsa <strong>↻ Cambiar</strong>. Para conservarlo al volver a
+			generar, pulsa <strong>📌 Fijar</strong>.
 		</li>
 		<li>
-			En el ordenador, el panel de resumen del lateral muestra el reparto de la semana por tipo de
-			plato y las sesiones de cocina.
+			Si avisa de que faltan recetas de un tipo, añade recetas en Mealie o revisa Recetas y el
+			reparto en Ajustes.
 		</li>
 		<li>
-			Si avisa de que faltan recetas de un tipo, añade recetas en Mealie o ajusta el reparto en
-			Ajustes.
+			Si aparece «recetas no se pueden usar», a esas recetas les falta información en Mealie:
+			ábrelas desde el aviso y complétala.
 		</li>
 		<li>
-			Pulsa <strong>Confirmar semana</strong>, fijo en la parte inferior en el móvil y en el panel
-			lateral en el ordenador: el plan pasa al calendario de Mealie y se crean las listas de la
-			compra de cada sesión.
+			Pulsa <strong>Confirmar semana</strong>: el plan pasa al calendario de Mealie y se crean las
+			listas de la compra de cada sesión.
 		</li>
 	</ol>
-</section>
+</details>
 
-<section class="card" aria-labelledby="help-cook">
-	<h2 id="help-cook">Antes de cocinar: <a href={resolve('/sessions')}>Sesiones</a></h2>
+<details class="card">
+	<summary><Icon name="sessions" size={20} /> Antes de cocinar: Sesiones</summary>
 	<ul>
 		<li>
-			Qué cocinar en cada sesión, cuántas raciones, qué va al congelador y las notas para el bebé.
+			En <a href={resolve('/sessions')}>Sesiones</a>, cada sesión tiene dos pestañas en el móvil:
+			<strong>Qué cocinar</strong> e <strong>Ingredientes</strong>. En el ordenador se ven las dos a
+			la vez.
 		</li>
-		<li>La lista de ingredientes, para marcar lo que ya hay en casa.</li>
 		<li>
-			<strong>Cocinar doble para congelar</strong> en los platos que congelan bien. Después, vuelve a
-			Semana y confirma de nuevo para que la lista de la compra lo incluya.
+			Cada plato dice cuántas raciones hacer, qué días se come y qué congelar. La nota del bebé va
+			en amarillo.
+		</li>
+		<li>
+			Los ingredientes van por plato, con cantidades redondeadas. Marca lo que ya hay en casa: el
+			contador lo suma.
+		</li>
+		<li>
+			El interruptor <strong>Cocinar doble para congelar</strong> está en los platos que congelan bien.
+			Después, vuelve a Semana y confirma de nuevo para que la lista de la compra lo incluya.
 		</li>
 	</ul>
-</section>
+</details>
 
-<section class="card" aria-labelledby="help-daily">
-	<h2 id="help-daily">Día a día</h2>
+<details class="card">
+	<summary><Icon name="freezer" size={20} /> Congelador y día a día</summary>
 	<ul>
 		<li>
-			<a href={resolve('/freezer')}>Congelador</a>: lo que hay congelado. El planificador lo propone
-			en semanas siguientes y descuenta las raciones cuando pasa el día en que se comen.
+			<a href={resolve('/freezer')}>Congelador</a> muestra primero lo que caduca antes. Cambia las
+			raciones con − y ＋, y añade platos con <strong>Añadir al congelador</strong>.
 		</li>
 		<li>
-			Para cocinar, abre la receta en Mealie desde la ficha del plato. Su calendario se puede
-			suscribir desde el móvil.
+			El planificador propone lo congelado en semanas siguientes y descuenta las raciones cuando
+			pasa el día en que se comen.
 		</li>
 		<li>
 			<strong>Los cambios de la semana se hacen aquí</strong> y se vuelven a confirmar: lo que se edita
 			directamente en Mealie se sobrescribe.
 		</li>
 	</ul>
-</section>
+</details>
 
 <style>
-	section {
-		margin-block: var(--space);
+	details {
+		margin-block: 0.75rem;
 	}
 
-	h2 {
-		margin-top: 0;
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-height: 2.75rem;
+		font-size: 1.0625rem;
+		font-weight: 650;
+		cursor: pointer;
+	}
+
+	summary :global(svg) {
+		flex: none;
+		color: var(--accent);
 	}
 
 	li + li {

@@ -116,7 +116,7 @@ function fakeClient(opts: FakeOptions = {}) {
 						slug: 'rota',
 						name: 'Receta rota',
 						requirements: ['apto-bebe'],
-						problems: ['Falta fridge_days']
+						problems: ['Días en nevera']
 					}
 				]
 			};
@@ -480,8 +480,8 @@ describe('week page service', () => {
 
 	it('loadWeek filters issues by the requirements', async () => {
 		const issues: RecipeIssue[] = [
-			{ slug: 'a', name: 'A', requirements: [], problems: ['Falta freezable'] },
-			{ slug: 'b', name: 'B', requirements: ['apto-bebe'], problems: ['Falta freezable'] }
+			{ slug: 'a', name: 'A', requirements: [], problems: ['Si se congela'] },
+			{ slug: 'b', name: 'B', requirements: ['apto-bebe'], problems: ['Si se congela'] }
 		];
 		const deps = libraryDeps({ issues });
 		expect((await loadWeek(deps, WEEK)).issues.map((i) => i.slug)).toEqual(['b']);

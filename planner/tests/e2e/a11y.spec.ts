@@ -23,6 +23,24 @@ for (const { path, link } of pages) {
 	});
 }
 
+test('help sections open and use the tab icons', async ({ page }) => {
+	await page.goto('/help', { waitUntil: 'networkidle' });
+	const sections = page.locator('details.card');
+	await expect(sections).toHaveCount(5);
+	await expect(page.locator('details.card[open]')).toHaveCount(0);
+	await expect(sections.locator('summary svg')).toHaveCount(5);
+	const week = page.locator('details.card', { hasText: 'El fin de semana' });
+	await week.locator('summary').click();
+	await expect(week.getByText('Generar semana')).toBeVisible();
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		const results = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(results.violations).toEqual([]);
+	}
+});
+
 test.describe('theme cookie', () => {
 	const setTheme = (context: BrowserContext, value: string) =>
 		context.addCookies([{ name: 'theme', value, url: 'http://localhost:4173' }]);
@@ -91,11 +109,12 @@ test('first Tab focuses the skip link', async ({ page }) => {
 });
 
 test('help page explains the weekly flow and links to each page', async ({ page }) => {
-	await page.goto('/help');
+	await page.goto('/help', { waitUntil: 'networkidle' });
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'Cómo usar el planificador' })
 	).toBeVisible();
 	const main = page.getByRole('main');
+	for (const summary of await main.locator('summary').all()) await summary.click();
 	for (const name of ['Semana', 'Sesiones', 'Congelador', 'Ajustes']) {
 		await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 	}

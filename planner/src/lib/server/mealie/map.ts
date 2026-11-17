@@ -97,10 +97,10 @@ export function mapRecipe(
 	const requirements = REQUIREMENT_TAGS.filter((t) => slugs.has(t));
 
 	const problems: string[] = [];
-	if (fridgeDays === null) problems.push('Falta fridge_days');
-	if (freezable === null) problems.push('Falta freezable');
-	if (servings === null) problems.push('Raciones no válidas');
-	if (tags.length === 0) problems.push('Sin etiqueta de proteína');
+	if (fridgeDays === null) problems.push('Días en nevera');
+	if (freezable === null) problems.push('Si se congela');
+	if (servings === null) problems.push('Raciones');
+	if (tags.length === 0) problems.push('Tipo de proteína');
 	if (problems.length > 0 || fridgeDays === null || freezable === null || servings === null) {
 		return { issue: { slug: raw.slug, name: raw.name, requirements, problems } };
 	}

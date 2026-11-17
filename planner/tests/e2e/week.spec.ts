@@ -214,12 +214,19 @@ test('"Cambiar" with no alternative says so politely', async ({ page, request })
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText(name!);
 });
 
-test('lists the incomplete recipe under "Recetas incompletas"', async ({ page }) => {
+test('incomplete recipes show plain problems and a Mealie link in a new tab', async ({ page }) => {
 	await open(page);
-	const details = page.locator('details', { hasText: 'Recetas incompletas (1)' });
-	await details.getByText('Recetas incompletas (1)').click();
-	await expect(details).toContainText('Garbanzos con calabaza');
-	await expect(details).toContainText('Falta fridge_days');
+	const card = page.locator('details.warning');
+	await expect(card).toHaveAttribute('open', '');
+	await expect(card.locator('summary')).toHaveText('⚠ 1 receta no se puede usar');
+	await expect(card).toContainText('Les falta información en Mealie.');
+	const recipe = card.locator('li', { hasText: 'Garbanzos con calabaza' });
+	await expect(recipe.locator('.chip')).toContainText(['Días en nevera']);
+	const link = recipe.getByRole('link', { name: /Abrir en Mealie/ });
+	await expect(link).toHaveAttribute('target', '_blank');
+	await expect(link).toHaveAttribute('rel', /noopener/);
+	await expect(link).toHaveAttribute('href', /\/g\/casa\/r\/garbanzos-con-calabaza$/);
+	await expect(link).toHaveAccessibleName(/se abre en una pestaña nueva/);
 });
 
 test('has no axe violations after generating', async ({ page }) => {
