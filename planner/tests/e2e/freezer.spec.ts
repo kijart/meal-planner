@@ -250,6 +250,21 @@ test('has no axe violations', async ({ page, request }) => {
 test.describe('on a phone', () => {
 	test.use({ viewport: { width: 390, height: 844 } });
 
+	test('the add form fits the screen with long recipe names', async ({ page }) => {
+		await openAdd(page);
+		const dish = page.getByLabel('Plato');
+		await dish.evaluate((select) => {
+			const option = document.createElement('option');
+			option.text = 'Guiso de garbanzos con espinacas, bacalao y huevo duro al estilo de la abuela';
+			select.append(option);
+		});
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			390
+		);
+		const box = await dish.boundingBox();
+		expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+	});
+
 	test('items are cards without horizontal scroll and keep the remove flow', async ({
 		page,
 		request

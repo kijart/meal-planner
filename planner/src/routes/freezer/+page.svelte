@@ -178,6 +178,12 @@
 		color: var(--text);
 		font: inherit;
 	}
+	/* A select is as wide as its longest option; long Mealie names must not widen the page. */
+	select {
+		width: 100%;
+		max-width: 100%;
+		text-overflow: ellipsis;
+	}
 	input[aria-invalid='true'],
 	select[aria-invalid='true'] {
 		border-color: var(--danger);
