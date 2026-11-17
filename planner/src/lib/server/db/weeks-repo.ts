@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { addDays } from '../../core/dates';
-import type { WeekPlan } from '../../core/types';
+import { LEGACY_SLOTS, type Slot, type WeekPlan } from '../../core/types';
 
 export interface MealieRefs {
 	planEntryIds: string[];
@@ -22,10 +22,29 @@ interface WeekRow {
 	confirmed_at: string | null;
 }
 
+type LegacyPlan = Omit<WeekPlan, 'meals' | 'secondSessionDay' | 'slots'> & {
+	slots: (WeekPlan['slots'][number] | { slot: Slot; kind: 'free' })[];
+	meals?: Slot[];
+	secondSessionDay?: WeekPlan['secondSessionDay'];
+};
+
+// Weeks stored before planned meals existed: the old 9 meals minus their free slots.
+function toPlan(json: string): WeekPlan {
+	const plan = JSON.parse(json) as LegacyPlan;
+	if (plan.meals) return plan as WeekPlan;
+	const free = plan.slots.filter((s) => s.kind === 'free').map((s) => s.slot);
+	return {
+		...plan,
+		slots: plan.slots.filter((s): s is WeekPlan['slots'][number] => s.kind === 'recipe'),
+		meals: LEGACY_SLOTS.filter((m) => !free.some((f) => f.day === m.day && f.meal === m.meal)),
+		secondSessionDay: plan.secondSessionDay ?? 3
+	};
+}
+
 function toWeek(r: WeekRow): StoredWeek {
 	return {
 		weekStart: r.week_start,
-		plan: JSON.parse(r.plan_json) as WeekPlan,
+		plan: toPlan(r.plan_json),
 		cookDouble: JSON.parse(r.cook_double_json) as string[],
 		mealie: r.mealie_json === null ? null : (JSON.parse(r.mealie_json) as MealieRefs),
 		confirmedAt: r.confirmed_at
@@ -74,9 +93,7 @@ export function recentRecipeIds(db: DatabaseSync, weekStart: string, weeks: numb
 		.all(addDays(weekStart, -7 * weeks), weekStart) as { plan_json: string }[];
 	const ids = new Set<string>();
 	for (const r of rows) {
-		for (const s of (JSON.parse(r.plan_json) as WeekPlan).slots) {
-			if (s.kind === 'recipe') ids.add(s.recipeId);
-		}
+		for (const s of toPlan(r.plan_json).slots) ids.add(s.recipeId);
 	}
 	return ids;
 }

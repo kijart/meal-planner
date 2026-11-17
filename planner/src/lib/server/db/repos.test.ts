@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_CONFIG } from '../../core/types';
 import type { PlannedSlot, WeekPlan } from '../../core/types';
 import { openDb } from './db';
+import { migrations } from './migrations';
 import { getConfig, saveConfig } from './config-repo';
 import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './weeks-repo';
 import { addFreezerItem, listFreezer, removeFreezerItem, updatePortions } from './freezer-repo';
@@ -20,8 +22,70 @@ const recipeSlot = (day: 0 | 1 | 2, recipeId: string): PlannedSlot => ({
 const plan = (weekStart: string, ...ids: string[]): WeekPlan => ({
 	weekStart,
 	slots: ids.map((id, i) => recipeSlot(i as 0 | 1 | 2, id)),
-	unmet: []
+	unmet: [],
+	meals: ids.map((_, i) => ({ day: i as 0 | 1 | 2, meal: 'dinner' as const })),
+	secondSessionDay: 3
 });
+
+const OLD_CONFIG = {
+	members: DEFAULT_CONFIG.members,
+	quotas: DEFAULT_CONFIG.quotas,
+	freeSlots: [{ day: 6, meal: 'dinner' }],
+	varietyWeeks: 3,
+	favoriteWeight: 2,
+	repeatWeight: 2,
+	midweekSessionDay: 3,
+	requirements: ['apto-bebe']
+};
+const LEGACY_DAYS: [number, string][] = [
+	[0, 'lunch'],
+	[0, 'dinner'],
+	[1, 'dinner'],
+	[2, 'dinner'],
+	[3, 'dinner'],
+	[4, 'dinner'],
+	[5, 'dinner'],
+	[6, 'lunch']
+];
+const LEGACY_PLAN = {
+	weekStart: '2026-11-15',
+	slots: [
+		...LEGACY_DAYS.map(([day, meal], i) => ({
+			slot: { day, meal },
+			kind: 'recipe',
+			recipeId: `r${i}`,
+			quotaTag: 'legumbre',
+			pinned: false,
+			freezerItemId: null
+		})),
+		{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
+	],
+	unmet: []
+};
+
+// A database as it was before planned meals existed, with the given rows, then opened (migrated).
+function legacyDb(dir: string, config: object | null): DatabaseSync {
+	const path = join(dir, 'planner.db');
+	const old = new DatabaseSync(path);
+	old.exec(migrations[0]);
+	old.exec('PRAGMA user_version = 1');
+	if (config)
+		old.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(config));
+	old
+		.prepare('INSERT INTO weeks (week_start, plan_json, cook_double_json) VALUES (?, ?, ?)')
+		.run('2026-11-15', JSON.stringify(LEGACY_PLAN), '[]');
+	old.close();
+	return openDb(path);
+}
+
+function withDir(fn: (dir: string) => void) {
+	const dir = mkdtempSync(join(tmpdir(), 'planner-db-'));
+	try {
+		fn(dir);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
 const item = {
 	recipeId: 'r1',
 	recipeName: 'Lentejas',
@@ -37,7 +101,7 @@ describe('openDb', () => {
 		try {
 			const path = join(dir, 'nested', 'planner.db');
 			const db = openDb(path);
-			expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+			expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: migrations.length });
 			expect(db.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
 			saveConfig(db, DEFAULT_CONFIG);
 			db.close();
@@ -85,12 +149,51 @@ describe('config-repo', () => {
 
 	it('saves and reads back a valid config', () => {
 		const db = openDb(':memory:');
-		const c = { ...DEFAULT_CONFIG, varietyWeeks: 2, midweekSessionDay: 4 as const };
+		const c = {
+			...DEFAULT_CONFIG,
+			varietyWeeks: 2,
+			mainSessionDay: 6 as const,
+			secondSessionDay: null
+		};
 		saveConfig(db, c);
 		expect(getConfig(db)).toEqual(c);
 	});
 
-	it('rejects quotas plus free slots that do not total 9', () => {
+	it('reads a config saved before planned meals existed', () => {
+		const db = openDb(':memory:');
+		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(OLD_CONFIG));
+		const c = getConfig(db);
+		expect(c.plannedMeals).toHaveLength(8);
+		expect(c.plannedMeals).not.toContainEqual({ weekday: 6, meal: 'dinner' });
+		expect(c.mainSessionDay).toBe(0);
+		expect(c.secondSessionDay).toBe(3);
+		expect('freeSlots' in c).toBe(false);
+		expect('midweekSessionDay' in c).toBe(false);
+		expect(() => saveConfig(db, getConfig(db))).not.toThrow();
+		expect(getConfig(db)).toEqual(c);
+	});
+
+	it('rejects a second session on the main day', () => {
+		const db = openDb(':memory:');
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, mainSessionDay: 3 })).toThrow();
+	});
+
+	it('requires quotas to sum the planned meals', () => {
+		const db = openDb(':memory:');
+		const plannedMeals = [
+			...DEFAULT_CONFIG.plannedMeals,
+			{ weekday: 1 as const, meal: 'lunch' as const }
+		];
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, plannedMeals })).toThrow('deben sumar 9');
+	});
+
+	it('rejects no planned meals', () => {
+		const db = openDb(':memory:');
+		const quotas = DEFAULT_CONFIG.quotas.map((q) => ({ ...q, count: 0 }));
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas, plannedMeals: [] })).toThrow();
+	});
+
+	it('rejects quotas that do not total the planned meals', () => {
 		const db = openDb(':memory:');
 		const quotas = DEFAULT_CONFIG.quotas.map((q) =>
 			q.tag === 'legumbre' ? { ...q, count: 1 } : q
@@ -99,16 +202,13 @@ describe('config-repo', () => {
 		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
 	});
 
-	it('rejects duplicate free slots', () => {
+	it('rejects duplicate planned meals', () => {
 		const db = openDb(':memory:');
-		const freeSlots = [
-			{ day: 6 as const, meal: 'dinner' as const },
-			{ day: 6 as const, meal: 'dinner' as const }
+		const plannedMeals = [
+			...DEFAULT_CONFIG.plannedMeals.slice(1),
+			{ weekday: 1 as const, meal: 'dinner' as const }
 		];
-		const quotas = DEFAULT_CONFIG.quotas.map((q) =>
-			q.tag === 'legumbre' ? { ...q, count: 2 } : q
-		);
-		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas, freeSlots })).toThrow();
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, plannedMeals })).toThrow();
 		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
 	});
 
@@ -142,6 +242,26 @@ describe('weeks-repo', () => {
 			cookDouble: ['b'],
 			mealie: null,
 			confirmedAt: null
+		});
+	});
+
+	it('reads a week stored before planned meals existed', () =>
+		withDir((dir) => {
+			const week = getWeek(legacyDb(dir, OLD_CONFIG), '2026-11-15')!;
+			expect(week.plan.meals).toHaveLength(8);
+			expect(week.plan.meals).not.toContainEqual({ day: 6, meal: 'dinner' });
+			expect(week.plan.slots).toHaveLength(8);
+			expect(week.plan.slots.every((s) => s.kind === 'recipe')).toBe(true);
+			expect(week.plan.secondSessionDay).toBe(3);
+		}));
+
+	it('migrates the second session day of stored weeks from the config', () => {
+		withDir((dir) => {
+			const db = legacyDb(dir, { ...OLD_CONFIG, midweekSessionDay: 2 });
+			expect(getWeek(db, '2026-11-15')!.plan.secondSessionDay).toBe(2);
+		});
+		withDir((dir) => {
+			expect(getWeek(legacyDb(dir, null), '2026-11-15')!.plan.secondSessionDay).toBe(3);
 		});
 	});
 
