@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
-import { selectedWeekStart } from '#lib/core/dates.ts';
 import { plannerDeps } from '#lib/server/context.ts';
+import { resolveWeek } from '#lib/server/week-context.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
 import { loadSessions, NoWeekError, toggleCookDouble } from '#lib/server/planner-service.ts';
 import { mealieErrorText, noWeekText } from '#lib/ui/labels.ts';
@@ -8,7 +8,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 function context(url: URL) {
 	const deps = plannerDeps();
-	return { deps, weekStart: selectedWeekStart(url.searchParams.get('week'), deps.today) };
+	return { deps, ...resolveWeek(deps, url.searchParams.get('week')) };
 }
 
 export const load: PageServerLoad = async ({ url }) => {

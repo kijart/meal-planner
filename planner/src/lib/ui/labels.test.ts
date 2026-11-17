@@ -15,6 +15,7 @@ import {
 	requirementsSummary,
 	reservedText,
 	sessionHeading,
+	slotWhere,
 	shortDateText,
 	TAG_LABELS,
 	unmetMessage,
@@ -22,6 +23,9 @@ import {
 	cookingDaysSummary,
 	weekHeading
 } from './labels';
+
+const SUN = '2026-11-15';
+const SAT = '2026-11-14';
 
 describe('labels', () => {
 	it('formats the week heading within one month', () => {
@@ -79,6 +83,7 @@ describe('labels', () => {
 	it('formats session headings and portions', () => {
 		expect(sessionHeading('2026-11-15', 0)).toBe('Domingo 15/11');
 		expect(sessionHeading('2026-11-15', 3)).toBe('Miércoles 18/11');
+		expect(sessionHeading(SAT, 0)).toBe('Sábado 14/11');
 		expect(portionsText(6.2)).toBe('6,2 raciones');
 		expect(portionsText(1)).toBe('1 ración');
 		expect(portionsText(1.001)).toBe('1 ración');
@@ -93,6 +98,9 @@ describe('freezer labels', () => {
 		expect(reservedText(null)).toBe('—');
 		expect(reservedText({ weekStart: '2026-11-15', slot: { day: 1, meal: 'dinner' } })).toBe(
 			'Semana del 15/11 · Cena del lunes'
+		);
+		expect(reservedText({ weekStart: SAT, slot: { day: 2, meal: 'dinner' } })).toBe(
+			'Semana del 14/11 · Cena del lunes'
 		);
 	});
 });
@@ -117,8 +125,13 @@ describe('formStatusText', () => {
 
 describe('dish detail texts', () => {
 	it('says when a dish is cooked, by session day', () => {
-		expect(cookingText(0)).toBe('Se cocina el domingo');
-		expect(cookingText(3)).toBe('Se cocina el miércoles');
+		expect(cookingText(SUN, 0)).toBe('Se cocina el domingo');
+		expect(cookingText(SUN, 3)).toBe('Se cocina el miércoles');
+		expect(cookingText(SAT, 3)).toBe('Se cocina el martes');
+	});
+	it('names a slot from its real date', () => {
+		expect(slotWhere(SUN, { day: 1, meal: 'dinner' })).toBe('cena del lunes');
+		expect(slotWhere(SAT, { day: 2, meal: 'lunch' })).toBe('comida del lunes');
 	});
 	it('dates the thaw reminder with its weekday', () => {
 		expect(thawText('2026-11-21')).toBe('Descongelar el sábado 21');
@@ -131,19 +144,25 @@ describe('dish detail texts', () => {
 
 	it('names the days a dish is eaten', () => {
 		expect(
-			eatDaysText([
+			eatDaysText(SUN, [
 				{ day: 0, meal: 'lunch' },
 				{ day: 1, meal: 'dinner' }
 			])
 		).toBe('Domingo y lunes');
 		expect(
-			eatDaysText([
+			eatDaysText(SAT, [
+				{ day: 0, meal: 'dinner' },
+				{ day: 2, meal: 'lunch' }
+			])
+		).toBe('Sábado y lunes');
+		expect(
+			eatDaysText(SUN, [
 				{ day: 6, meal: 'lunch' },
 				{ day: 6, meal: 'dinner' }
 			])
 		).toBe('Sábado');
 		expect(
-			eatDaysText([
+			eatDaysText(SUN, [
 				{ day: 2, meal: 'dinner' },
 				{ day: 3, meal: 'dinner' },
 				{ day: 4, meal: 'dinner' }
@@ -153,12 +172,13 @@ describe('dish detail texts', () => {
 
 	it('says how many portions to freeze for each day', () => {
 		expect(
-			freezeChips([
+			freezeChips(SUN, [
 				{ day: 4, meal: 'dinner' },
 				{ day: 6, meal: 'lunch' },
 				{ day: 6, meal: 'dinner' }
 			])
 		).toEqual(['❄ Congela 1 para el jueves', '❄ Congela 2 para el sábado']);
+		expect(freezeChips(SAT, [{ day: 6, meal: 'dinner' }])).toEqual(['❄ Congela 1 para el viernes']);
 	});
 
 	it('writes short dates, with the year only when it is not this year', () => {

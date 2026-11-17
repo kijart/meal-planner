@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { addDays, addMonths, todayIn } from '../../src/lib/core/dates';
+import { addDays, addMonths, currentWeekStart, todayIn } from '../../src/lib/core/dates';
 import { shortDateText } from '../../src/lib/ui/labels';
 
 const MOCK = 'http://localhost:9926';
@@ -219,7 +219,7 @@ test('an item that expires soon shows the red chip, a reserved one its reservati
 	page,
 	request
 }) => {
-	const week = addDays(TODAY, 7);
+	const week = addDays(currentWeekStart(TODAY), 7);
 	await seedFreezer(request, [
 		{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) },
 		{ name: 'Guiso', portions: 2, bestBefore: addMonths(TODAY, 3), reservedWeek: week }

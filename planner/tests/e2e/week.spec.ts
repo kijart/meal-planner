@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
 import { weekHeading } from '../../src/lib/ui/labels';
+import { DEFAULT_CONFIG } from '../../src/lib/core/types';
 
 const MOCK = 'http://localhost:9926';
 const MONDAY_DINNER = '1-dinner';
@@ -490,6 +491,37 @@ test('confirm after a no-alternative result still announces "Confirmando semana�
 	await page.getByRole('button', { name: 'Confirmar semana' }).click();
 	await expect(page.getByRole('status')).toHaveText('Confirmando semana…');
 	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
+});
+
+test('a Saturday week shows Saturday first and weekday lunches', async ({ page, request }) => {
+	await request.get('/week');
+	const weekStart = currentWeekStart(todayIn('Europe/Madrid'), 6);
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
+		JSON.stringify({
+			...DEFAULT_CONFIG,
+			mainSessionDay: 6,
+			secondSessionDay: 2,
+			plannedMeals: [...DEFAULT_CONFIG.plannedMeals, { weekday: 1, meal: 'lunch' }],
+			quotas: DEFAULT_CONFIG.quotas.map((q) =>
+				q.tag === 'legumbre' ? { ...q, count: q.count + 1 } : q
+			)
+		})
+	);
+	try {
+		await page.goto(`/week?week=${weekStart}`, { waitUntil: 'networkidle' });
+		await submit(page, page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }));
+		const days = page.locator('[aria-labelledby^="day-"]');
+		await expect(days.first().getByRole('heading', { level: 2 })).toHaveText(/^Sábado/);
+		const monday = days.filter({ has: page.getByRole('heading', { name: /^Lunes/ }) });
+		await expect(monday.getByRole('heading', { name: 'Comida' })).toBeVisible();
+		await expect(monday.getByRole('button', { name: 'Cambiar comida del lunes' })).toBeVisible();
+		await expect(page.getByText('Libre', { exact: true })).toHaveCount(0);
+	} finally {
+		db.prepare('DELETE FROM config').run();
+		db.prepare('DELETE FROM weeks WHERE week_start = ?').run(weekStart);
+		db.close();
+	}
 });
 
 test('a failed request does not leave the in-flight status behind', async ({ page }) => {

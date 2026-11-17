@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { dayName } from '#lib/core/dates.ts';
+	import { weekdayOfDay } from '#lib/core/week-days.ts';
 	import type { Day, ProteinTag } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
 	import { TAG_LABELS } from './labels';
@@ -20,12 +21,14 @@
 			second: { day: Day; count: number } | null;
 			fromFreezer: number;
 		} | null;
+		weekStart: string;
 		generate: Action;
 		confirm: Action;
 		/** Shown in place of the summary panel (wide screens only). */
 		detail?: Snippet;
 	}
-	let { quotaSummary, sessionCounts, generate, confirm, detail }: Props = $props();
+	let { quotaSummary, sessionCounts, weekStart, generate, confirm, detail }: Props = $props();
+	const sessionDay = (day: Day) => dayName(weekdayOfDay(weekStart, day));
 
 	const platos = (n: number) => `${n} ${n === 1 ? 'plato' : 'platos'}`;
 </script>
@@ -47,10 +50,10 @@
 			{#if sessionCounts}
 				<h2>Sesiones</h2>
 				<ul>
-					<li><span>Domingo</span><span>{platos(sessionCounts.main)}</span></li>
+					<li><span>{sessionDay(0)}</span><span>{platos(sessionCounts.main)}</span></li>
 					{#if sessionCounts.second}
 						<li>
-							<span>{dayName(sessionCounts.second.day)}</span>
+							<span>{sessionDay(sessionCounts.second.day)}</span>
 							<span>{platos(sessionCounts.second.count)}</span>
 						</li>
 					{/if}

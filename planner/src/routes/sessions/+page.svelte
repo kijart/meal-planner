@@ -101,9 +101,9 @@
 								<ul class="chips">
 									<li class="chip portions">{portionsText(item.portions)}</li>
 									{#if item.eatSlots.length > 0}
-										<li class="chip">{eatDaysText(item.eatSlots)}</li>
+										<li class="chip">{eatDaysText(data.weekStart, item.eatSlots)}</li>
 									{/if}
-									{#each freezeChips(item.freezeSlots) as chip (chip)}
+									{#each freezeChips(data.weekStart, item.freezeSlots) as chip (chip)}
 										<li class="chip info">{chip}</li>
 									{/each}
 								</ul>

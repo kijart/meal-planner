@@ -4,7 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { beforeNavigate, pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { dayName, slotDate } from '#lib/core/dates.ts';
+	import { dayName, slotDate, weekdayOf } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import { WEEK_SLOTS, type Day } from '#lib/core/types.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
@@ -57,7 +57,7 @@
 	});
 
 	const dayLabel = (day: Day) =>
-		`${dayName(day)} ${Number(slotDate(data.weekStart, { day, meal: 'lunch' }).slice(-2))}`;
+		`${dayName(weekdayOf(slotDate(data.weekStart, { day, meal: 'lunch' })))} ${Number(slotDate(data.weekStart, { day, meal: 'lunch' }).slice(-2))}`;
 
 	// Generating swaps the page content; move focus to the heading so it isn't lost.
 	let heading: HTMLHeadingElement | undefined = $state();
@@ -73,7 +73,9 @@
 	const confirming = createPending({ status: 'Confirmando semana…' });
 	const noAlternativeSlot = $derived(form && 'noAlternative' in form ? form.slot : null);
 
-	const slotActions = new Map(WEEK_SLOTS.map((s) => [slotKey(s), createSlotActions(s)]));
+	const slotActions = new Map(
+		WEEK_SLOTS.map((s) => [slotKey(s), createSlotActions(s, () => data.weekStart)])
+	);
 
 	// The open detail lives in shallow-routing state, so Back closes it and a reload drops it.
 	const wide = new MediaQuery('min-width: 64rem');
@@ -214,6 +216,7 @@
 		<WeekSummary
 			quotaSummary={data.quotaSummary ?? []}
 			sessionCounts={data.sessionCounts}
+			weekStart={data.weekStart}
 			generate={{
 				action: action('generate'),
 				submit: generating.submit,

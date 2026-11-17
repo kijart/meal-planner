@@ -24,12 +24,6 @@ export function isValidDate(date: string): boolean {
 	return /^\d{4}-\d{2}-\d{2}$/.test(date) && format(parse(date)) === date;
 }
 
-export function selectedWeekStart(param: string | null, today: string): string {
-	return param && isValidDate(param) && parse(param).getUTCDay() === 0
-		? param
-		: currentWeekStart(today);
-}
-
 export function slotDate(weekStart: string, slot: Slot): string {
 	return addDays(weekStart, slot.day);
 }

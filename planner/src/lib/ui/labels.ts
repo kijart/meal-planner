@@ -1,6 +1,7 @@
 import type { Meal, ProteinTag, RequirementTag, UnmetQuota } from '../core/types';
 import { addDays, currentWeekStart, dayName, weekdayOf } from '../core/dates';
 import type { Day, Slot, Weekday } from '../core/types';
+import { weekdayOfDay } from '../core/week-days';
 
 export const TAG_LABELS: Record<ProteinTag, string> = {
 	legumbre: 'Legumbre',
@@ -69,7 +70,7 @@ export function noWeekText(weekStart: string, today: string): string {
 
 export function sessionHeading(weekStart: string, day: Day): string {
 	const [, m, d] = addDays(weekStart, day).split('-');
-	return `${dayName(day)} ${d}/${m}`;
+	return `${dayName(weekdayOfDay(weekStart, day))} ${d}/${m}`;
 }
 
 const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
@@ -104,7 +105,8 @@ export function reservedText(
 	if (!reservedFor) return '—';
 	const [, m, d] = reservedFor.weekStart.split('-');
 	const { day, meal } = reservedFor.slot;
-	return `Semana del ${d}/${m} · ${MEAL_LABELS[meal]} del ${dayName(day).toLowerCase()}`;
+	const weekday = dayName(weekdayOfDay(reservedFor.weekStart, day)).toLowerCase();
+	return `Semana del ${d}/${m} · ${MEAL_LABELS[meal]} del ${weekday}`;
 }
 
 export function formStatusText(form: unknown): string {
@@ -123,7 +125,14 @@ export function formStatusText(form: unknown): string {
 	return '';
 }
 
-export const cookingText = (day: Day) => `Se cocina el ${dayName(day).toLowerCase()}`;
+const weekdayName = (weekStart: string, day: Day) =>
+	dayName(weekdayOfDay(weekStart, day)).toLowerCase();
+
+export const cookingText = (weekStart: string, day: Day) =>
+	`Se cocina el ${weekdayName(weekStart, day)}`;
+
+export const slotWhere = (weekStart: string, slot: Slot) =>
+	`${MEAL_LABELS[slot.meal].toLowerCase()} del ${weekdayName(weekStart, slot.day)}`;
 
 export const thawText = (date: string) =>
 	`Descongelar el ${dayName(weekdayOf(date)).toLowerCase()} ${Number(date.slice(-2))}`;
@@ -135,16 +144,16 @@ function listText(items: string[]): string {
 	return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
 }
 
-export function eatDaysText(slots: Slot[]): string {
-	const days = [...new Set(slots.map((s) => s.day))].map((d) => dayName(d).toLowerCase());
+export function eatDaysText(weekStart: string, slots: Slot[]): string {
+	const days = [...new Set(slots.map((s) => s.day))].map((d) => weekdayName(weekStart, d));
 	const text = listText(days);
 	return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function freezeChips(slots: Slot[]): string[] {
+export function freezeChips(weekStart: string, slots: Slot[]): string[] {
 	const counts = new Map<Day, number>();
 	for (const s of slots) counts.set(s.day, (counts.get(s.day) ?? 0) + 1);
-	return [...counts].map(([day, n]) => `❄ Congela ${n} para el ${dayName(day).toLowerCase()}`);
+	return [...counts].map(([day, n]) => `❄ Congela ${n} para el ${weekdayName(weekStart, day)}`);
 }
 
 export function familySummary(members: { factor: number }[]): string {

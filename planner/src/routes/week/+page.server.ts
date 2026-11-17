@@ -1,9 +1,9 @@
 import { fail } from '@sveltejs/kit';
-import { selectedWeekStart } from '#lib/core/dates.ts';
 import { parseSlotKey, slotKey } from '#lib/core/slot-key.ts';
 import { quotaSummary, sessionCounts, slotCooking } from '#lib/core/week-summary.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { plannerDeps } from '#lib/server/context.ts';
+import { resolveWeek } from '#lib/server/week-context.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
 import {
 	confirmWeek,
@@ -29,7 +29,7 @@ const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 function context(url: URL) {
 	const deps = plannerDeps();
-	return { deps, weekStart: selectedWeekStart(url.searchParams.get('week'), deps.today) };
+	return { deps, ...resolveWeek(deps, url.searchParams.get('week')) };
 }
 
 async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) {

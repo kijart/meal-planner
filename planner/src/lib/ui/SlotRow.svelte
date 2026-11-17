@@ -3,7 +3,7 @@
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import type { PlannedSlot, Slot } from '#lib/core/types.ts';
 	import Icon from './Icon.svelte';
-	import { MEAL_LABELS, TAG_LABELS } from './labels';
+	import { MEAL_LABELS, TAG_LABELS, slotWhere } from './labels';
 	import type { SlotActions } from './slot-actions.svelte.ts';
 
 	interface Props {
@@ -29,7 +29,8 @@
 
 	const key = $derived(slotKey(slot));
 	const meal = $derived(MEAL_LABELS[slot.meal]);
-	const where = $derived(actions.where);
+	// Extra screen-reader context so the repeated "Cambiar"/"Fijar" buttons are distinguishable.
+	const where = $derived(slotWhere(weekStart, slot));
 	const swapping = $derived(actions.swapping);
 	const pinning = $derived(actions.pinning);
 </script>

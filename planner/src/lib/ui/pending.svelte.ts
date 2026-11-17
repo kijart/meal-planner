@@ -6,7 +6,7 @@ import { pageBusy } from './page-busy.svelte.ts';
 interface Options {
 	blockPage?: boolean;
 	/** Live-region text while the action runs. */
-	status?: string;
+	status?: string | (() => string);
 	after?: (result: ActionResult) => void | Promise<void>;
 }
 
@@ -19,13 +19,14 @@ export function createPending({ blockPage = false, status, after }: Options = {}
 			return;
 		}
 		active = true;
-		if (status) announce(status);
+		const text = typeof status === 'function' ? status() : status;
+		if (text) announce(text);
 		if (blockPage) pageBusy.active = true;
 		return async ({ result, update }) => {
 			try {
 				await update();
 			} finally {
-				if (status && liveStatus.text === status) liveStatus.text = '';
+				if (text && liveStatus.text === text) liveStatus.text = '';
 				active = false;
 				if (blockPage) pageBusy.active = false;
 			}

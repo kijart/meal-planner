@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { dayName, slotDate } from '#lib/core/dates.ts';
+	import { dayName, slotDate, weekdayOf } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import type { Day, PlannedSlot, Slot } from '#lib/core/types.ts';
 	import Icon from './Icon.svelte';
-	import { cookingText, keepingText, MEAL_LABELS, TAG_LABELS, thawText } from './labels';
+	import { cookingText, keepingText, MEAL_LABELS, slotWhere, TAG_LABELS, thawText } from './labels';
 	import type { SlotActions } from './slot-actions.svelte.ts';
 
 	interface Props {
@@ -43,11 +43,12 @@
 	}: Props = $props();
 
 	const key = $derived(slotKey(slot));
+	const where = $derived(slotWhere(weekStart, slot));
 	const swapping = $derived(actions.swapping.active);
 	const pinning = $derived(actions.pinning.active);
 	const context = $derived(
 		[
-			`${dayName(slot.day)} ${Number(slotDate(weekStart, slot).slice(-2))}`,
+			`${dayName(weekdayOf(slotDate(weekStart, slot)))} ${Number(slotDate(weekStart, slot).slice(-2))}`,
 			MEAL_LABELS[slot.meal],
 			TAG_LABELS[planned.quotaTag]
 		].join(' · ')
@@ -90,7 +91,7 @@
 				<li>{thawText(cooking.thawOn)}</li>
 			{/if}
 		{:else if cooking?.cookDay != null}
-			<li>{cookingText(cooking.cookDay)}</li>
+			<li>{cookingText(weekStart, cooking.cookDay)}</li>
 		{/if}
 		<li>{keepingText(recipe.freezable, recipe.fridgeDays)}</li>
 		{#if recipe.toddlerNotes}
@@ -106,7 +107,7 @@
 				{:else}
 					<Icon name="swap" size={20} />
 				{/if}
-				Cambiar<span class="visually-hidden"> {actions.where}</span>
+				Cambiar<span class="visually-hidden"> {where}</span>
 			</button>
 		</form>
 		<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
@@ -121,7 +122,7 @@
 				{:else}
 					<Icon name="pin" size={20} />
 				{/if}
-				{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {actions.where}</span>
+				{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {where}</span>
 			</button>
 		</form>
 	</div>
