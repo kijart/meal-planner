@@ -1074,6 +1074,14 @@ describe('settings', () => {
 		expect(
 			saveSettings(deps(), config({ mainSessionDay: 9 } as unknown as Partial<HouseholdConfig>))
 		).toMatchObject({ ok: false, errors: { mainSessionDay: 'Elige un día' } });
+		const none = config({
+			plannedMeals: [],
+			quotas: DEFAULT_CONFIG.quotas.map((q) => ({ ...q, count: 0 }))
+		});
+		expect(saveSettings(deps(), none)).toMatchObject({
+			ok: false,
+			errors: { plannedMeals: 'Marca al menos una comida' }
+		});
 		expect(saveSettings(deps(), config({ secondSessionDay: 0 }))).toMatchObject({
 			ok: false,
 			errors: { secondSessionDay: 'Elige otro día o «Ninguna»' }

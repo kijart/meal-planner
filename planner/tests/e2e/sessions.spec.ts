@@ -17,7 +17,7 @@ const LENTEJAS = 'bcc6d2de-2d68-4bb7-a365-88636ad74bf4'; // freezable, has toddl
 const HUMMUS = '9d6311ac-cc25-4694-ab35-f2a27fa5fb66'; // has the "Sal y comino al gusto" free-text ingredient twice
 const TOGGLE = 'Cocinar doble para congelar';
 
-const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
+const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'), 0);
 
 async function seedWeek(request: APIRequestContext, weeks = true) {
 	// The app opens (and migrates) its database lazily: touch a page first.
@@ -313,4 +313,24 @@ test.describe('without JavaScript', () => {
 		await box.check();
 		await expect(box).toBeChecked();
 	});
+});
+
+test('a week from before changing the main day says so', async ({ page, request }) => {
+	await seedWeek(request);
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	try {
+		db.prepare('DELETE FROM config').run();
+		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
+			JSON.stringify({ ...DEFAULT_CONFIG, mainSessionDay: 6, secondSessionDay: 2 })
+		);
+		await page.goto(`/sessions?week=${CURRENT_WEEK}`, { waitUntil: 'networkidle' });
+		await expect(
+			page.getByText(
+				'Esta semana empieza el domingo, de antes de cambiar el día de la sesión principal.'
+			)
+		).toBeVisible();
+	} finally {
+		db.prepare('DELETE FROM config').run();
+		db.close();
+	}
 });

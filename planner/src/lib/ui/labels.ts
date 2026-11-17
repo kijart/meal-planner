@@ -123,7 +123,7 @@ export function formStatusText(form: unknown): string {
 		themeSaved?: unknown;
 	};
 	if (f.confirmed) return 'Semana guardada en Mealie';
-	if (f.noAlternative) return 'No hay otra receta que encaje para este hueco.';
+	if (f.noAlternative) return 'No hay otra receta que encaje para esta comida.';
 	if (f.saved) return f.action === 'import' ? 'Configuración importada' : 'Configuración guardada';
 	if (f.themeSaved) return 'Tema guardado';
 	return '';
@@ -134,6 +134,11 @@ const weekdayName = (weekStart: string, day: Day) =>
 
 export const cookingText = (weekStart: string, day: Day) =>
 	`Se cocina el ${weekdayName(weekStart, day)}`;
+
+export const STALE_WEEK = 'Esta semana ya no está en el planificador. Abre Semana de nuevo.';
+
+export const mayNotKeepText = (weekStart: string, eatSlots: Slot[]) =>
+	`⚠ Puede no aguantar hasta el ${weekdayName(weekStart, eatSlots[eatSlots.length - 1].day)}`;
 
 export const slotWhere = (weekStart: string, slot: Slot) =>
 	`${MEAL_LABELS[slot.meal].toLowerCase()} del ${weekdayName(weekStart, slot.day)}`;

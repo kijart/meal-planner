@@ -400,9 +400,15 @@
 						</div>
 					{/each}
 				</div>
-				<fieldset id="planned-meals" tabindex="-1">
+				<fieldset
+					id="planned-meals"
+					tabindex="-1"
+					aria-describedby={errors.plannedMeals ? errId('plannedMeals') : undefined}
+				>
 					<legend>Comidas que se planifican</legend>
-					{#if errors.plannedMeals}<p class="error">{errors.plannedMeals}</p>{/if}
+					{#if errors.plannedMeals}
+						<p class="error" id={errId('plannedMeals')}>{errors.plannedMeals}</p>
+					{/if}
 					<table class="slots">
 						<thead>
 							<tr>
@@ -434,7 +440,7 @@
 				</fieldset>
 				<div class="progress">
 					<progress
-						max={mealCount}
+						max={Math.max(mealCount, 1)}
 						value={Math.min(quotaTotal, mealCount)}
 						aria-label="Comidas repartidas"
 					></progress>

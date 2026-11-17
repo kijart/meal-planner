@@ -14,7 +14,7 @@ import {
 	swapDraftSlot,
 	togglePin
 } from '#lib/server/planner-service.ts';
-import { mealieErrorText, noWeekText } from '#lib/ui/labels.ts';
+import { mealieErrorText, noWeekText, STALE_WEEK } from '#lib/ui/labels.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 interface RecipeCard {
@@ -30,10 +30,14 @@ const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 function context(url: URL) {
 	const deps = plannerDeps();
-	return { deps, ...resolveWeek(deps, url.searchParams.get('week')) };
+	const param = url.searchParams.get('week');
+	const week = resolveWeek(deps, param);
+	return { deps, ...week, stale: param !== null && param !== week.weekStart };
 }
 
 async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) {
+	// Acting on another week than the one shown would be a surprise: refuse instead.
+	if (ctx.stale) return fail(409, { error: STALE_WEEK });
 	try {
 		await fn();
 	} catch (e) {
@@ -99,7 +103,7 @@ export const actions: Actions = {
 	},
 	swap: async ({ request, url }) => {
 		const slot = await slotFrom(request);
-		if (!slot) return fail(400, { error: 'Hueco no válido' });
+		if (!slot) return fail(400, { error: 'Comida no válida' });
 		const ctx = context(url);
 		let swapped = true;
 		const failed = await run(ctx, async () => {
@@ -109,7 +113,7 @@ export const actions: Actions = {
 	},
 	pin: async ({ request, url }) => {
 		const slot = await slotFrom(request);
-		if (!slot) return fail(400, { error: 'Hueco no válido' });
+		if (!slot) return fail(400, { error: 'Comida no válida' });
 		const ctx = context(url);
 		return run(ctx, () => togglePin(ctx.deps, ctx.weekStart, slot));
 	},

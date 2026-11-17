@@ -281,6 +281,8 @@ describe('weeks-repo', () => {
 		// 3 weeks before 2026-11-22 = 2026-11-01 inclusive.
 		expect(recentRecipeIds(db, '2026-11-22', 3)).toEqual(new Set(['old-ok', 'same-week']));
 		expect(recentRecipeIds(db, '2026-11-15', 3)).toEqual(new Set(['too-old', 'old-ok']));
+		// A confirmed week that overlaps (after a change of main day) counts too.
+		expect(recentRecipeIds(db, '2026-11-14', 3)).toContain('same-week');
 	});
 });
 

@@ -9,6 +9,8 @@
 	import {
 		eatDaysText,
 		freezeChips,
+		historyText,
+		mayNotKeepText,
 		portionsText,
 		sessionHeading,
 		weekHeading
@@ -59,6 +61,9 @@
 	nextWeek={data.nextWeek}
 	heading="Sesiones de cocina"
 />
+{#if data.history}
+	<p class="history">{historyText(data.weekStart)}</p>
+{/if}
 <p class="week">{weekHeading(data.weekStart)}</p>
 
 {#if data.mealieError}
@@ -111,6 +116,9 @@
 									{#each freezeChips(data.weekStart, item.freezeSlots) as chip (chip)}
 										<li class="chip info">{chip}</li>
 									{/each}
+									{#if item.mayNotKeep}
+										<li class="chip danger">{mayNotKeepText(data.weekStart, item.eatSlots)}</li>
+									{/if}
 								</ul>
 								{#if recipe?.toddlerNotes}
 									<p class="baby">
@@ -178,6 +186,10 @@
 </div>
 
 <style>
+	.history {
+		margin: 0 0 0.75rem;
+	}
+
 	.week {
 		font-weight: 600;
 	}

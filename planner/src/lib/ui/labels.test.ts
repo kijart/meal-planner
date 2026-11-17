@@ -17,6 +17,7 @@ import {
 	reservedText,
 	sessionHeading,
 	slotWhere,
+	mayNotKeepText,
 	shortDateText,
 	TAG_LABELS,
 	unmetMessage,
@@ -117,7 +118,7 @@ describe('formStatusText', () => {
 	it('maps action results to their status text', () => {
 		expect(formStatusText({ confirmed: true })).toBe('Semana guardada en Mealie');
 		expect(formStatusText({ noAlternative: true })).toBe(
-			'No hay otra receta que encaje para este hueco.'
+			'No hay otra receta que encaje para esta comida.'
 		);
 		expect(formStatusText({ saved: true, action: 'save' })).toBe('Configuración guardada');
 		expect(formStatusText({ saved: true, action: 'import' })).toBe('Configuración importada');
@@ -136,6 +137,11 @@ describe('dish detail texts', () => {
 		expect(cookingText(SUN, 0)).toBe('Se cocina el domingo');
 		expect(cookingText(SUN, 3)).toBe('Se cocina el miércoles');
 		expect(cookingText(SAT, 3)).toBe('Se cocina el martes');
+	});
+	it('warns when a pinned dish may not keep until its last day', () => {
+		expect(mayNotKeepText(SAT, [{ day: 5, meal: 'dinner' }])).toBe(
+			'⚠ Puede no aguantar hasta el jueves'
+		);
 	});
 	it('names a slot from its real date', () => {
 		expect(slotWhere(SUN, { day: 1, meal: 'dinner' })).toBe('cena del lunes');

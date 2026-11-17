@@ -84,13 +84,16 @@ export function markConfirmed(
 	);
 }
 
+// Includes a confirmed week starting a few days later: after a change of main day the two overlap.
 export function recentRecipeIds(db: DatabaseSync, weekStart: string, weeks: number): Set<string> {
 	const rows = db
 		.prepare(
 			`SELECT plan_json FROM weeks
-			 WHERE confirmed_at IS NOT NULL AND week_start >= ? AND week_start < ?`
+			 WHERE confirmed_at IS NOT NULL AND week_start >= ? AND week_start < ? AND week_start != ?`
 		)
-		.all(addDays(weekStart, -7 * weeks), weekStart) as { plan_json: string }[];
+		.all(addDays(weekStart, -7 * weeks), addDays(weekStart, 7), weekStart) as {
+		plan_json: string;
+	}[];
 	const ids = new Set<string>();
 	for (const r of rows) {
 		for (const s of toPlan(r.plan_json).slots) ids.add(s.recipeId);

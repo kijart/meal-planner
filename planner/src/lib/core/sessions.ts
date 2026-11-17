@@ -11,6 +11,7 @@ export interface CookItem {
 	eatSlots: Slot[];
 	freezeSlots: Slot[];
 	extraFrozenPortions: number;
+	mayNotKeep: boolean; // a pinned dish no session can serve fresh until its last day
 }
 export interface Session {
 	day: Day;
@@ -61,7 +62,8 @@ export function buildSessions(
 		const eatSlots = [...slots].sort((a, b) => slotOrder(a) - slotOrder(b));
 		const eatDays = eatSlots.map((s) => s.day);
 		// Null only for a user-pinned slot: cook on the latest feasible session, no freezing.
-		const cp = cookingDayFor(recipe, eatDays, secondDay) ?? {
+		const feasible = cookingDayFor(recipe, eatDays, secondDay);
+		const cp = feasible ?? {
 			cookDay: (secondDay !== null && eatDays.every((d) => d >= secondDay) ? secondDay : 0) as Day,
 			frozenDays: []
 		};
@@ -75,7 +77,8 @@ export function buildSessions(
 			scale: recipeScale(portions, recipe),
 			eatSlots,
 			freezeSlots,
-			extraFrozenPortions
+			extraFrozenPortions,
+			mayNotKeep: feasible === null
 		};
 		(cp.cookDay === 0 ? mainItems : secondItems).push(item);
 	}

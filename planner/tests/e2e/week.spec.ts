@@ -9,7 +9,7 @@ import { DEFAULT_CONFIG } from '../../src/lib/core/types';
 const MOCK = 'http://localhost:9926';
 const MONDAY_DINNER = '1-dinner';
 
-const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'));
+const CURRENT_WEEK = currentWeekStart(todayIn('Europe/Madrid'), 0);
 
 interface Call {
 	method: string;
@@ -210,7 +210,7 @@ test('"Cambiar" with no alternative says so politely', async ({ page, request })
 	const name = await recipeName(page, MONDAY_DINNER).textContent();
 	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Cambiar/ }));
 	await expect(page.getByRole('status')).toHaveText(
-		'No hay otra receta que encaje para este hueco.'
+		'No hay otra receta que encaje para esta comida.'
 	);
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText(name!);
 	await expect(card(page, MONDAY_DINNER)).toContainText('No hay otra receta que encaje');
@@ -485,7 +485,7 @@ test('confirm after a no-alternative result still announces "Confirmando semana�
 	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
 	await submit(page, card(page, MONDAY_DINNER).getByRole('button', { name: /^Cambiar/ }));
 	await expect(page.getByRole('status')).toHaveText(
-		'No hay otra receta que encaje para este hueco.'
+		'No hay otra receta que encaje para esta comida.'
 	);
 	await page.route('**/week?/confirm*', (r) => setTimeout(() => r.continue(), 800));
 	await page.getByRole('button', { name: 'Confirmar semana' }).click();
@@ -552,6 +552,40 @@ test('a week from before changing the main day is read-only history', async ({ p
 		db.prepare('DELETE FROM weeks WHERE week_start = ?').run(sunday);
 		db.close();
 	}
+});
+
+test('an action on a week that is no longer valid changes nothing', async ({ request }) => {
+	await request.get('/week');
+	const sunday = addDays(CURRENT_WEEK, 91);
+	const saturday = currentWeekStart(todayIn('Europe/Madrid'), 6);
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
+		JSON.stringify({ ...DEFAULT_CONFIG, mainSessionDay: 6, secondSessionDay: 2 })
+	);
+	try {
+		const res = await request.post(`/week?/generate&week=${sunday}`, {
+			headers: { origin: 'http://localhost:4173' },
+			form: {},
+			maxRedirects: 0
+		});
+		expect(res.status()).toBe(409);
+		expect(await res.text()).toContain('Esta semana ya no está en el planificador');
+		expect(db.prepare('SELECT 1 FROM weeks WHERE week_start = ?').get(saturday)).toBeUndefined();
+	} finally {
+		db.prepare('DELETE FROM config').run();
+		db.close();
+	}
+});
+
+test('a swap with an unknown meal is rejected in plain words', async ({ request }) => {
+	await request.get('/week');
+	const res = await request.post(`/week?/swap&week=${CURRENT_WEEK}`, {
+		headers: { origin: 'http://localhost:4173' },
+		form: { slot: 'x' },
+		maxRedirects: 0
+	});
+	expect(res.status()).toBe(400);
+	expect(await res.text()).toContain('Comida no válida');
 });
 
 test('a failed request does not leave the in-flight status behind', async ({ page }) => {

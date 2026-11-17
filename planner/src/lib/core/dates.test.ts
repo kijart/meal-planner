@@ -3,15 +3,15 @@ import { addDays, addMonths, currentWeekStart, dayName, slotDate, todayIn } from
 
 describe('dates', () => {
 	it('finds the Sunday on or before today', () => {
-		expect(currentWeekStart('2026-11-13')).toBe('2026-11-08');
-		expect(currentWeekStart('2026-11-15')).toBe('2026-11-15');
-		expect(currentWeekStart('2026-11-14')).toBe('2026-11-08');
-		expect(currentWeekStart('2027-01-02')).toBe('2026-12-27');
+		expect(currentWeekStart('2026-11-13', 0)).toBe('2026-11-08');
+		expect(currentWeekStart('2026-11-15', 0)).toBe('2026-11-15');
+		expect(currentWeekStart('2026-11-14', 0)).toBe('2026-11-08');
+		expect(currentWeekStart('2027-01-02', 0)).toBe('2026-12-27');
 	});
 	it('finds the main session day on or before today', () => {
 		expect(currentWeekStart('2026-11-17', 6)).toBe('2026-11-14');
 		expect(currentWeekStart('2026-11-14', 6)).toBe('2026-11-14');
-		expect(currentWeekStart('2026-11-17')).toBe('2026-11-15');
+		expect(currentWeekStart('2026-11-17', 0)).toBe('2026-11-15');
 	});
 	it('computes slot dates across DST', () => {
 		expect(slotDate('2027-03-28', { day: 6, meal: 'lunch' })).toBe('2027-04-03');

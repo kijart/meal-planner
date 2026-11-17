@@ -26,7 +26,8 @@ const item = (recipeId: string, scale: number): CookItem => ({
 	scale,
 	eatSlots: [],
 	freezeSlots: [],
-	extraFrozenPortions: 0
+	extraFrozenPortions: 0,
+	mayNotKeep: false
 });
 
 const session = (items: CookItem[]): Session => ({ day: 0, items, baseRecipeIds: [] });

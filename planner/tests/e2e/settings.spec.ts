@@ -267,6 +267,21 @@ test('the planned meals grid has 14 meals and drives the total', async ({ page }
 	await expect(page.getByText('Cuántas comidas de cada tipo. Debe sumar 9.')).toBeVisible();
 });
 
+test('unticking every meal asks for one, described on the grid', async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Reparto semanal');
+	const grid = page.getByRole('group', { name: 'Comidas que se planifican' });
+	const ticked = grid.getByRole('checkbox', { checked: true });
+	while ((await ticked.count()) > 0) await ticked.first().uncheck();
+	await save(page);
+	await expect(page.getByRole('alert')).toContainText('Marca al menos una comida');
+	await expect(grid).toHaveAccessibleDescription(/Marca al menos una comida/);
+	await expect(page.getByRole('progressbar', { name: 'Comidas repartidas' })).not.toHaveAttribute(
+		'max',
+		'0'
+	);
+});
+
 test('cooking days can be changed and saved', async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Días de cocina');

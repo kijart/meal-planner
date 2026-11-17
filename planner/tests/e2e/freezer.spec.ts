@@ -219,7 +219,7 @@ test('an item that expires soon shows the red chip, a reserved one its reservati
 	page,
 	request
 }) => {
-	const week = addDays(currentWeekStart(TODAY), 7);
+	const week = addDays(currentWeekStart(TODAY, 0), 7);
 	await seedFreezer(request, [
 		{ name: 'Sopa', portions: 1.5, bestBefore: addDays(TODAY, 10) },
 		{ name: 'Guiso', portions: 2, bestBefore: addMonths(TODAY, 3), reservedWeek: week }

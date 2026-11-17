@@ -22,6 +22,7 @@ import { transaction } from './db/db';
 import {
 	DUPLICATE_SLOT,
 	DUPLICATE_TAG,
+	NO_MEALS,
 	getConfig,
 	householdConfigSchema,
 	saveConfig,
@@ -518,7 +519,7 @@ function settingsIssue(
 ): [string, string] | null {
 	const [head, index, leaf] = path;
 	if (message === DUPLICATE_TAG) return ['total', DUPLICATE_TAG];
-	if (message === DUPLICATE_SLOT) return ['plannedMeals', DUPLICATE_SLOT];
+	if (message === DUPLICATE_SLOT || message === NO_MEALS) return ['plannedMeals', message];
 	switch (head) {
 		case 'members':
 			if (leaf === 'name') return [`members.${String(index)}.name`, 'Indica el nombre'];

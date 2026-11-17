@@ -138,6 +138,7 @@ describe('buildSessions', () => {
 			new Set()
 		);
 		expect(late.second?.items[0].freezeSlots).toEqual([]);
+		expect(late.second?.items[0].mayNotKeep).toBe(true);
 		expect(late.main.items).toEqual([]);
 		const mixed = buildSessions(
 			planOf(slot(1, 'b'), slot(6, 'b')),
@@ -146,5 +147,8 @@ describe('buildSessions', () => {
 			new Set()
 		);
 		expect(mixed.main.items[0].freezeSlots).toEqual([]);
+		expect(mixed.main.items[0].mayNotKeep).toBe(true);
+		const fine = buildSessions(planOf(slot(1, 'a')), byId(recipe('a')), DEFAULT_CONFIG, new Set());
+		expect(fine.main.items[0].mayNotKeep).toBe(false);
 	});
 });

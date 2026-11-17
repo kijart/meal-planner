@@ -16,7 +16,7 @@ export function addDays(date: string, n: number): string {
 	return format(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n)));
 }
 
-export function currentWeekStart(today: string, mainDay: Weekday = 0): string {
+export function currentWeekStart(today: string, mainDay: Weekday): string {
 	return addDays(today, -((parse(today).getUTCDay() - mainDay + 7) % 7));
 }
 
