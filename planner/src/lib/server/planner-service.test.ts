@@ -712,11 +712,11 @@ describe('sessions page service', () => {
 		const view = await loadSessions(deps(), WEEK);
 		expect(view.week).toBeNull();
 		expect(view.sessions).toBeNull();
-		expect(view.forecasts).toBeNull();
+		expect(view.dishes).toBeNull();
 		expect(view.mealieError).toBeNull();
 	});
 
-	it('loadSessions builds sessions and forecasts for a stored week', async () => {
+	it('loadSessions builds sessions and per-dish ingredients for a stored week', async () => {
 		const d = deps();
 		saveDraft(d.db, { weekStart: WEEK, plan: weekPlan(1), cookDouble: ['r2'] });
 		const view = await loadSessions(d, WEEK);
@@ -729,8 +729,8 @@ describe('sessions page service', () => {
 		]);
 		expect(view.sessions?.sunday.items[1].extraFrozenPortions).toBe(3.1);
 		expect(view.sessions?.midweek?.day).toBe(3);
-		expect(view.forecasts?.sunday.lines).toEqual([]);
-		expect(view.forecasts?.midweek).not.toBeNull();
+		expect(view.dishes?.sunday.map((d) => d.recipeId)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+		expect(view.dishes?.midweek).not.toBeNull();
 		expect(view.recipesById.get('r1')?.name).toBe('Receta r1');
 	});
 

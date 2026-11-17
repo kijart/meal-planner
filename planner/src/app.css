@@ -17,6 +17,10 @@
 	--ok-bg: light-dark(#dff3e6, #1d3a2a);
 	--ok-text: light-dark(#14502f, #a9e8c4);
 	--skeleton: light-dark(#e6e9e6, #2a312d);
+	--info-bg: light-dark(#e3eefa, #1c2c3d);
+	--info-text: light-dark(#1d4a73, #b5d4f4);
+	--danger-bg: light-dark(#fbe3e1, #3d1d1b);
+	--danger-text: light-dark(#8c1d16, #f5c2be);
 	--nav-height: 4.5rem;
 	--font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	color-scheme: light dark;
@@ -126,6 +130,33 @@ button:disabled {
 
 button[aria-pressed='true']:disabled {
 	border-color: var(--accent);
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin: 0.25rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chip {
+	padding: 0.0625rem 0.5rem;
+	border-radius: 999px;
+	background: var(--skeleton);
+	font-size: 0.8125rem;
+}
+
+.chip.info {
+	background: var(--info-bg);
+	color: var(--info-text);
+}
+
+.chip.danger {
+	background: var(--danger-bg);
+	color: var(--danger-text);
+	font-weight: 600;
 }
 
 .visually-hidden {

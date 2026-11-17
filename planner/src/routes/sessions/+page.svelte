@@ -1,12 +1,19 @@
 <script lang="ts">
-	import { dayName } from '#lib/core/dates.ts';
-	import type { Forecast } from '#lib/core/forecast.ts';
+	import { onMount } from 'svelte';
+	import type { DishIngredients } from '#lib/core/forecast.ts';
 	import type { Session } from '#lib/core/sessions.ts';
 	import { resolve } from '$app/paths';
 	import CookDoubleToggle from '#lib/ui/CookDoubleToggle.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
-	import { forecastLineText, portionsText, sessionHeading, weekHeading } from '#lib/ui/labels.ts';
+	import {
+		eatDaysText,
+		freezeChips,
+		portionsText,
+		sessionHeading,
+		weekHeading
+	} from '#lib/ui/labels.ts';
+	import { ingredientText } from '#lib/ui/quantity.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -14,23 +21,27 @@
 	const weekHref = $derived(`${resolve('/week')}?week=${data.weekStart}`);
 
 	const blocks = $derived.by(() => {
-		const list: { key: string; session: Session; forecast: Forecast }[] = [];
-		if (data.sessions && data.forecasts) {
-			list.push({ key: 'sunday', session: data.sessions.sunday, forecast: data.forecasts.sunday });
-			if (data.sessions.midweek && data.forecasts.midweek) {
-				list.push({
-					key: 'midweek',
-					session: data.sessions.midweek,
-					forecast: data.forecasts.midweek
-				});
+		const list: { key: string; session: Session; dishes: DishIngredients[] }[] = [];
+		if (data.sessions && data.dishes) {
+			list.push({ key: 'sunday', session: data.sessions.sunday, dishes: data.dishes.sunday });
+			if (data.sessions.midweek && data.dishes.midweek) {
+				list.push({ key: 'midweek', session: data.sessions.midweek, dishes: data.dishes.midweek });
 			}
 		}
 		return list;
 	});
 
-	const freezeText = (slots: { day: number }[]) =>
-		'Congelar: ' +
-		slots.map((s) => dayName(s.day as Parameters<typeof dayName>[0]).toLowerCase()).join(', ');
+	const lineCount = (dishes: DishIngredients[]) =>
+		dishes.reduce((n, d) => n + d.lines.length + d.unparsed.length, 0);
+
+	// The counter needs JavaScript; without it the boxes still tick.
+	let mounted = $state(false);
+	onMount(() => (mounted = true));
+	let ticked: Record<string, number> = $state({});
+	const countTicked = (key: string, panel: EventTarget | null) => {
+		if (panel instanceof HTMLElement)
+			ticked[key] = panel.querySelectorAll('input[type=checkbox]:checked').length;
+	};
 </script>
 
 <svelte:head>
@@ -61,67 +72,95 @@
 {/if}
 
 <div class="sessions">
-	{#each blocks as { key, session, forecast } (key)}
-		<section class="card" aria-labelledby="session-{key}">
+	{#each blocks as { key, session, dishes } (key)}
+		<section class="card session" aria-labelledby="session-{key}">
 			<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
 
-			<h3>Qué cocinar</h3>
-			<ul class="dishes">
-				{#each session.items as item (item.recipeId)}
-					{@const recipe = data.recipesById[item.recipeId]}
-					{@const doubled = data.cookDouble.includes(item.recipeId)}
-					<li data-recipe={item.recipeId}>
-						<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
-						<p class="portions">{portionsText(item.portions)}</p>
-						{#if item.freezeSlots.length > 0}
-							<p>{freezeText(item.freezeSlots)}</p>
-						{/if}
-						{#if recipe?.toddlerNotes}
-							<p>Para el bebé: {recipe.toddlerNotes}</p>
-						{/if}
-						{#if recipe?.freezable}
-							<CookDoubleToggle
-								action="?/cookDouble&week={data.weekStart}"
-								recipeId={item.recipeId}
-								recipeName={recipe.name}
-								{doubled}
-							/>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-
-			{#if session.baseRecipeIds.length > 0}
-				<h3>Bases</h3>
-				<ul>
-					{#each session.baseRecipeIds as id (id)}
-						<li>{data.recipesById[id]?.name ?? 'Receta no disponible'}</li>
-					{/each}
-				</ul>
-			{/if}
-
-			<fieldset>
-				<legend>Ingredientes</legend>
-				<ul class="checklist">
-					{#each forecast.lines as line, i (i)}
-						<li>
-							<label for="chk-{key}-{i}">
-								<input type="checkbox" id="chk-{key}-{i}" />
-								{forecastLineText(line)}
-							</label>
-						</li>
-					{/each}
-				</ul>
+			<fieldset class="tabs">
+				<legend class="visually-hidden">Mostrar</legend>
+				<label><input type="radio" name="view-{key}" value="cook" checked />Qué cocinar</label>
+				<label><input type="radio" name="view-{key}" value="ingredients" />Ingredientes</label>
 			</fieldset>
 
-			{#if forecast.unparsed.length > 0}
-				<h3>Revisar a mano</h3>
-				<ul>
-					{#each forecast.unparsed as u, i (i)}
-						<li>{u.text} ({u.recipeName})</li>
+			<div class="panels">
+				<div class="cook">
+					<h3 class="panel-title">Qué cocinar</h3>
+					<ul class="dishes">
+						{#each session.items as item (item.recipeId)}
+							{@const recipe = data.recipesById[item.recipeId]}
+							{@const doubled = data.cookDouble.includes(item.recipeId)}
+							<li data-recipe={item.recipeId}>
+								<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
+								<ul class="chips">
+									<li class="chip portions">{portionsText(item.portions)}</li>
+									{#if item.eatSlots.length > 0}
+										<li class="chip">{eatDaysText(item.eatSlots)}</li>
+									{/if}
+									{#each freezeChips(item.freezeSlots) as chip (chip)}
+										<li class="chip info">{chip}</li>
+									{/each}
+								</ul>
+								{#if recipe?.toddlerNotes}
+									<p class="baby">
+										<span aria-hidden="true">👶</span>
+										<span class="visually-hidden">Para el bebé:</span>
+										{recipe.toddlerNotes}
+									</p>
+								{/if}
+								{#if recipe?.freezable}
+									<CookDoubleToggle
+										action="?/cookDouble&week={data.weekStart}"
+										recipeId={item.recipeId}
+										recipeName={recipe.name}
+										{doubled}
+									/>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+
+					{#if session.baseRecipeIds.length > 0}
+						<h3>Bases</h3>
+						<ul>
+							{#each session.baseRecipeIds as id (id)}
+								<li>{data.recipesById[id]?.name ?? 'Receta no disponible'}</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+
+				<div class="ingredients" onchange={(e) => countTicked(key, e.currentTarget)}>
+					<h3 class="panel-title">Ingredientes</h3>
+					{#if mounted}
+						<p class="count" aria-live="polite">
+							{ticked[key] ?? 0} de {lineCount(dishes)} en casa
+						</p>
+					{/if}
+					{#each dishes as dish (dish.recipeId)}
+						<div class="dish">
+							<h4>{dish.recipeName}</h4>
+							<ul class="checklist">
+								{#each dish.lines as line, i (i)}
+									<li>
+										<label>
+											<input type="checkbox" />
+											{ingredientText(line)}
+										</label>
+									</li>
+								{/each}
+								{#each dish.unparsed as text, i (`u${i}`)}
+									<li>
+										<label>
+											<input type="checkbox" />
+											{text}
+										</label>
+									</li>
+								{/each}
+							</ul>
+						</div>
 					{/each}
-				</ul>
-			{/if}
+				</div>
+			</div>
 		</section>
 	{/each}
 </div>
@@ -141,18 +180,11 @@
 	.sessions {
 		display: grid;
 		gap: var(--space);
-		align-items: start;
 		margin-top: var(--space);
 	}
 
-	@media (min-width: 64rem) {
-		.sessions {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
 	h2 {
-		margin: 0 0 0.5rem;
+		margin: 0 0 0.75rem;
 		font-size: 1.25rem;
 	}
 
@@ -164,45 +196,138 @@
 		color: var(--muted);
 	}
 
+	h4 {
+		margin: 0.75rem 0 0;
+		font-size: 1rem;
+	}
+
+	.panel-title {
+		margin-top: 0;
+	}
+
 	ul {
 		margin: 0;
 		padding-left: 1.25rem;
-	}
-
-	.dishes,
-	.checklist {
-		padding: 0;
-		list-style: none;
-	}
-
-	.dishes li {
-		margin-bottom: 0.75rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--border);
-	}
-
-	.dishes li:last-child {
-		margin-bottom: 0;
-		padding-bottom: 0;
-		border-bottom: 0;
 	}
 
 	p {
 		margin: 0 0 0.25rem;
 	}
 
+	.tabs {
+		display: flex;
+		margin: 0 0 var(--space);
+		padding: 0.1875rem;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--skeleton);
+	}
+
+	.tabs label {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.75rem;
+		border-radius: calc(var(--radius) - 0.125rem);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.tabs input {
+		position: absolute;
+		opacity: 0;
+	}
+
+	.tabs label:has(:checked) {
+		background: var(--surface);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+	}
+
+	.tabs label:has(:focus-visible) {
+		outline: 3px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	.session:has([value='cook']:checked) .ingredients,
+	.session:has([value='ingredients']:checked) .cook {
+		display: none;
+	}
+
+	.panel-title {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (min-width: 64rem) {
+		.tabs {
+			display: none;
+		}
+
+		.panels {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: calc(var(--space) * 2);
+			align-items: start;
+		}
+
+		.session:has([value='cook']:checked) .ingredients,
+		.session:has([value='ingredients']:checked) .cook {
+			display: block;
+		}
+
+		.panel-title {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+			clip-path: none;
+			white-space: normal;
+		}
+	}
+
+	.dishes,
+	.checklist,
+	.chips {
+		padding: 0;
+		list-style: none;
+	}
+
+	.dishes > li {
+		margin-bottom: 0.75rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.dishes > li:last-child {
+		margin-bottom: 0;
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
 	.name {
 		font-weight: 600;
 	}
 
-	fieldset {
-		margin: 1rem 0 0;
-		padding: 0.5rem var(--space);
-		border: 1px solid var(--border);
+	.baby {
+		margin: 0.5rem 0 0;
+		padding: 0.375rem 0.625rem;
+		border-left: 3px solid var(--draft-text);
 		border-radius: var(--radius);
+		background: var(--draft-bg);
+		color: var(--draft-text);
 	}
 
-	label {
+	.count {
+		color: var(--muted);
+		font-weight: 600;
+	}
+
+	.checklist label {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;

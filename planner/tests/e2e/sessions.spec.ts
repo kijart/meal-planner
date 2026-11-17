@@ -47,7 +47,7 @@ async function seedWeek(request: APIRequestContext, weeks = true) {
 	db.close();
 }
 
-test('the Sunday section lists dishes and ingredients', async ({ page, request }) => {
+test('the Sunday section lists dishes with their chips', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const sunday = page.getByRole('region', { name: /^Domingo \d\d\/\d\d$/ });
@@ -57,28 +57,41 @@ test('the Sunday section lists dishes and ingredients', async ({ page, request }
 		'Hummus con verduras asadas'
 	]);
 	await expect(sunday.locator('.portions').first()).toHaveText(/^[\d,]+ raciones$/);
-	await expect(sunday.getByText('Para el bebé: Triturar un poco para la bebé')).toBeVisible();
-	await expect(sunday.getByRole('group', { name: 'Ingredientes' })).toBeVisible();
+	await expect(sunday.locator('.baby')).toHaveText(/Para el bebé:\s*Triturar un poco para la bebé/);
+	await expect(sunday.getByRole('heading', { name: 'Ingredientes' })).toBeVisible();
 	await expect(sunday.getByRole('checkbox', { name: /lentejas/ })).toBeVisible();
 });
 
-test('baby notes disappear when "Aptas para bebé" is off', async ({ page, request }) => {
+test('ingredients are grouped by dish with readable quantities', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
-	await expect(page.getByText(/^Para el bebé:/).first()).toBeVisible();
-	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
-	try {
-		db.prepare('DELETE FROM config').run();
-		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
-			JSON.stringify({ ...DEFAULT_CONFIG, requirements: [] })
-		);
-		await page.goto('/sessions', { waitUntil: 'networkidle' });
-		await expect(page.getByRole('heading', { name: 'Qué cocinar' }).first()).toBeVisible();
-		await expect(page.getByText(/^Para el bebé:/)).toHaveCount(0);
-	} finally {
-		db.prepare('DELETE FROM config').run();
-		db.close();
-	}
+	const panel = page.getByRole('region', { name: /^Domingo/ }).locator('.ingredients');
+	await expect(panel.getByRole('heading', { name: 'Lentejas estofadas' })).toBeVisible();
+	await expect(panel.getByRole('heading', { name: 'Hummus con verduras asadas' })).toBeVisible();
+	expect(await panel.getByRole('checkbox').count()).toBeGreaterThan(3);
+	await expect(panel.locator('label').filter({ hasText: /\d,\d\d/ })).toHaveCount(0);
+});
+
+test('ticking ingredients updates the counter', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const panel = page.getByRole('region', { name: /^Domingo/ }).locator('.ingredients');
+	const total = await panel.getByRole('checkbox').count();
+	await expect(panel.locator('.count')).toHaveText(`0 de ${total} en casa`);
+	await panel.getByRole('checkbox').first().check();
+	await expect(panel.locator('.count')).toHaveText(`1 de ${total} en casa`);
+});
+
+test('phones show one tab at a time', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const sunday = page.getByRole('region', { name: /^Domingo/ });
+	await expect(sunday.locator('.name').first()).toBeVisible();
+	await expect(sunday.locator('.ingredients')).toBeHidden();
+	await sunday.getByRole('radio', { name: 'Ingredientes' }).check();
+	await expect(sunday.locator('.ingredients')).toBeVisible();
+	await expect(sunday.locator('.name').first()).toBeHidden();
 });
 
 test('an ingredient checkbox can be ticked', async ({ page, request }) => {
@@ -95,16 +108,16 @@ test('toggling "Cocinar doble" changes the portions', async ({ page, request }) 
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
 	const li = page.locator(`[data-recipe="${LENTEJAS}"]`);
-	await expect(page.locator(`[data-recipe="${HUMMUS}"]`).getByRole('button')).toHaveCount(0);
+	await expect(page.locator(`[data-recipe="${HUMMUS}"]`).getByRole('switch')).toHaveCount(0);
 	const before = await li.locator('.portions').textContent();
-	const button = li.getByRole('button');
+	const button = li.getByRole('switch');
 	await expect(button).toHaveAccessibleName(new RegExp(`^${TOGGLE}\\s*: Lentejas estofadas$`));
-	await expect(button).toHaveAttribute('aria-pressed', 'false');
+	await expect(button).toHaveAttribute('aria-checked', 'false');
 	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
 	await button.click();
 	await reloaded;
-	await expect(button).toHaveAttribute('aria-pressed', 'true');
-	await expect(button).toHaveAccessibleName(/^Se cocinará doble\s*: Lentejas estofadas$/);
+	await expect(button).toHaveAttribute('aria-checked', 'true');
+	await expect(button).toHaveAccessibleName(new RegExp(`^${TOGGLE}\\s*: Lentejas estofadas$`));
 	await expect(li.locator('.portions')).not.toHaveText(before!);
 });
 
@@ -121,7 +134,7 @@ test('toggling "Cocinar doble" on a confirmed week shows the unconfirmed notice'
 	const notice = page.getByText('Borrador sin confirmar: confirma la semana en Semana');
 	await expect(notice).toHaveCount(0);
 	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
-	await page.locator(`[data-recipe="${LENTEJAS}"]`).getByRole('button').click();
+	await page.locator(`[data-recipe="${LENTEJAS}"]`).getByRole('switch').click();
 	await reloaded;
 	await expect(notice).toBeVisible();
 	await expect(notice.getByRole('link', { name: 'Semana' })).toHaveAttribute(
@@ -130,16 +143,14 @@ test('toggling "Cocinar doble" on a confirmed week shows the unconfirmed notice'
 	);
 });
 
-test('unparsed ingredients appear under "Revisar a mano"', async ({ page, request }) => {
+test('unparsed ingredients appear inside their dish', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
-	const heading = page.getByRole('heading', { name: 'Revisar a mano' });
-	await expect(heading).toHaveCount(1);
+	const hummus = page.locator('.ingredients .dish').filter({
+		has: page.getByRole('heading', { name: 'Hummus con verduras asadas' })
+	});
 	// Listed twice on purpose: identical lines must not break the page (duplicate keys).
-	await expect(heading.locator('xpath=following-sibling::ul[1]/li')).toHaveText([
-		'Sal y comino al gusto (Hummus con verduras asadas)',
-		'Sal y comino al gusto (Hummus con verduras asadas)'
-	]);
+	await expect(hummus.getByRole('checkbox', { name: 'Sal y comino al gusto' })).toHaveCount(2);
 });
 
 test('without a week the empty state links to /week', async ({ page, request }) => {
@@ -181,34 +192,26 @@ test('an unauthorized Mealie shows the banner with status 200', async ({ page, r
 	await expect(page.locator('section')).toHaveCount(0);
 });
 
-test('sessions sit side by side on desktop and stack on phones', async ({ page, request }) => {
+test('on desktop each session shows dishes and ingredients side by side', async ({
+	page,
+	request
+}) => {
 	await seedWeek(request);
-	await request.post(`${MOCK}/__mode`, { data: { mode: 'ok' } });
-	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
-	const row = db.prepare('SELECT plan_json FROM weeks').get() as { plan_json: string };
-	const plan = JSON.parse(row.plan_json);
-	plan.slots[1].slot.day = 5;
-	db.prepare('UPDATE weeks SET plan_json = ?').run(JSON.stringify(plan));
-	db.close();
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
-	const sections = page.locator('section');
-	await expect(sections).toHaveCount(2);
-	const a = await sections.nth(0).boundingBox();
-	const b = await sections.nth(1).boundingBox();
-	expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
-	expect(b!.x).toBeGreaterThan(a!.x + a!.width - 2);
-	await page.setViewportSize({ width: 390, height: 844 });
-	const a2 = await sections.nth(0).boundingBox();
-	const b2 = await sections.nth(1).boundingBox();
-	expect(b2!.y).toBeGreaterThan(a2!.y + a2!.height - 2);
+	const sunday = page.getByRole('region', { name: /^Domingo/ });
+	await expect(sunday.getByRole('radio')).toHaveCount(0);
+	const cook = await sunday.locator('.cook').boundingBox();
+	const ingredients = await sunday.locator('.ingredients').boundingBox();
+	expect(Math.abs(cook!.y - ingredients!.y)).toBeLessThan(2);
+	expect(ingredients!.x).toBeGreaterThan(cook!.x + cook!.width - 2);
 });
 
 test('the cook-double button shows a spinner while saving', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.route('**/sessions?/cookDouble*', (r) => setTimeout(() => r.continue(), 800));
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
-	const button = page.locator(`[data-recipe="${LENTEJAS}"]`).getByRole('button');
+	const button = page.locator(`[data-recipe="${LENTEJAS}"]`).getByRole('switch');
 	await button.click();
 	await expect(button).toBeDisabled();
 	await expect(button.locator('.spinner')).toBeVisible();
@@ -218,9 +221,30 @@ test('the cook-double button shows a spinner while saving', async ({ page, reque
 
 test('has no axe violations with a week', async ({ page, request }) => {
 	await seedWeek(request);
-	await page.goto('/sessions', { waitUntil: 'networkidle' });
-	const results = await new AxeBuilder({ page })
-		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-		.analyze();
-	expect(results.violations).toEqual([]);
+	for (const colorScheme of ['light', 'dark'] as const) {
+		for (const width of [390, 1280]) {
+			await page.emulateMedia({ colorScheme });
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/sessions', { waitUntil: 'networkidle' });
+			const results = await new AxeBuilder({ page })
+				.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+				.analyze();
+			expect(results.violations).toEqual([]);
+		}
+	}
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+
+	test('both tabs work without JavaScript', async ({ page, request }) => {
+		await seedWeek(request);
+		await page.goto('/sessions');
+		const sunday = page.getByRole('region', { name: /^Domingo/ });
+		await sunday.getByRole('radio', { name: 'Ingredientes' }).check();
+		const box = sunday.locator('.ingredients').getByRole('checkbox').first();
+		await expect(box).toBeVisible();
+		await box.check();
+		await expect(box).toBeChecked();
+	});
 });

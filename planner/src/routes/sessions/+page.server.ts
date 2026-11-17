@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		confirmed: view.week?.confirmedAt != null,
 		noWeek: noWeekText(weekStart, deps.today),
 		sessions: failed ? null : view.sessions,
-		forecasts: failed ? null : view.forecasts,
+		dishes: failed ? null : view.dishes,
 		cookDouble: view.week?.cookDouble ?? [],
 		// Only what the page shows: never full recipes.
 		recipesById: Object.fromEntries(

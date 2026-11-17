@@ -5,7 +5,7 @@ import { householdFactor } from '../core/portions';
 import { generateWeek, swapSlot, type GenerateInput } from '../core/generate';
 import { createRng } from '../core/random';
 import { sameSlot } from '../core/slot-key';
-import { buildForecast, type Forecast } from '../core/forecast';
+import { dishIngredients, type DishIngredients } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { meetsRequirements } from '../core/requirements';
 import { ALL_SLOTS } from '../core/types';
@@ -310,7 +310,7 @@ export async function togglePin(
 export interface SessionsView {
 	week: StoredWeek | null;
 	sessions: WeekSessions | null;
-	forecasts: { sunday: Forecast; midweek: Forecast | null } | null;
+	dishes: { sunday: DishIngredients[]; midweek: DishIngredients[] | null } | null;
 	recipesById: Map<string, Recipe>;
 	mealieError: MealieError | null;
 	babyNotes: boolean;
@@ -330,13 +330,13 @@ export async function loadSessions(deps: PlannerDeps, weekStart: string): Promis
 	const config = getConfig(deps.db);
 	const notes = babyNotes(config);
 	if (!week)
-		return { week, sessions: null, forecasts: null, recipesById, mealieError, babyNotes: notes };
+		return { week, sessions: null, dishes: null, recipesById, mealieError, babyNotes: notes };
 	const sessions = buildSessions(week.plan, recipesById, config, new Set(week.cookDouble));
-	const forecasts = {
-		sunday: buildForecast(sessions.sunday, recipesById),
-		midweek: sessions.midweek ? buildForecast(sessions.midweek, recipesById) : null
+	const dishes = {
+		sunday: dishIngredients(sessions.sunday, recipesById),
+		midweek: sessions.midweek ? dishIngredients(sessions.midweek, recipesById) : null
 	};
-	return { week, sessions, forecasts, recipesById, mealieError, babyNotes: notes };
+	return { week, sessions, dishes, recipesById, mealieError, babyNotes: notes };
 }
 
 export async function toggleCookDouble(

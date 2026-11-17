@@ -4,7 +4,6 @@ import {
 	eatDaysText,
 	expiresSoon,
 	freezeChips,
-	forecastLineText,
 	cookingText,
 	keepingText,
 	thawText,
@@ -72,15 +71,10 @@ describe('labels', () => {
 		);
 	});
 
-	it('formats session headings, portions and forecast lines', () => {
+	it('formats session headings and portions', () => {
 		expect(sessionHeading('2026-11-15', 0)).toBe('Domingo 15/11');
 		expect(sessionHeading('2026-11-15', 3)).toBe('Miércoles 18/11');
 		expect(portionsText(6.2)).toBe('6,2 raciones');
-		expect(forecastLineText({ food: 'lentejas', unit: 'g', quantity: 300 })).toBe('300 g lentejas');
-		expect(forecastLineText({ food: 'zanahoria', unit: null, quantity: 1.5 })).toBe(
-			'1,5 zanahoria'
-		);
-		expect(forecastLineText({ food: 'sal', unit: null, quantity: null })).toBe('al gusto sal');
 	});
 });
 

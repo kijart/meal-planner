@@ -130,20 +130,6 @@
 		width: 85%;
 	}
 
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		margin: 0.125rem 0 0;
-	}
-
-	.chip {
-		padding: 0 0.5rem;
-		border-radius: 999px;
-		background: var(--skeleton);
-		font-size: 0.75rem;
-	}
-
 	.actions {
 		display: flex;
 		gap: 0.25rem;

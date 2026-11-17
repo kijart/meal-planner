@@ -76,15 +76,6 @@ const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 
 
 export const portionsText = (n: number) => `${portionFormat.format(n)} raciones`;
 
-export function forecastLineText(l: {
-	food: string;
-	unit: string | null;
-	quantity: number | null;
-}): string {
-	const quantity = l.quantity === null ? 'al gusto' : portionFormat.format(l.quantity);
-	return [quantity, l.unit, l.food].filter(Boolean).join(' ');
-}
-
 export function dateText(date: string): string {
 	const [y, m, d] = date.split('-');
 	return `${d}/${m}/${y}`;

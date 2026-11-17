@@ -15,10 +15,10 @@
 
 <form method="POST" {action} use:enhance={pending.submit}>
 	<input type="hidden" name="recipeId" value={recipeId} />
-	<button aria-pressed={doubled} disabled={pending.active}
-		><BusyLabel
+	<button role="switch" aria-checked={doubled} disabled={pending.active}
+		><span class="track" aria-hidden="true"></span><BusyLabel
 			busy={pending.active}
-			idle={doubled ? 'Se cocinará doble' : 'Cocinar doble para congelar'}
+			idle="Cocinar doble para congelar"
 			working="Guardando…"
 		/><span class="visually-hidden">: {recipeName}</span></button
 	>
@@ -28,12 +28,53 @@
 	button {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.625rem;
 		min-height: 2.75rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
 	}
 
-	button[aria-pressed='true'] {
-		background: var(--ok-bg);
-		color: var(--ok-text);
+	.track {
+		position: relative;
+		flex: none;
+		width: 2.5rem;
+		height: 1.5rem;
+		border: 1px solid var(--control-border);
+		border-radius: 999px;
+		background: var(--surface);
+		transition: background 0.15s;
+	}
+
+	.track::after {
+		content: '';
+		position: absolute;
+		top: 0.1875rem;
+		left: 0.1875rem;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 50%;
+		background: var(--muted);
+		transition: transform 0.15s;
+	}
+
+	button[aria-checked='true'] .track {
+		border-color: var(--accent);
+		background: var(--accent);
+	}
+
+	button[aria-checked='true'] .track::after {
+		background: var(--accent-text);
+		transform: translateX(1rem);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.track,
+		.track::after {
+			transition: none;
+		}
 	}
 </style>
