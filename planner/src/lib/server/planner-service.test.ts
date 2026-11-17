@@ -339,7 +339,13 @@ describe('confirmWeek', () => {
 		const weekB = '2026-11-22';
 		saveDraft(db, {
 			weekStart: weekB,
-			plan: { weekStart: weekB, slots: [rs(1, 'dinner', 'r2', extra.id)], unmet: [] },
+			plan: {
+				weekStart: weekB,
+				slots: [rs(1, 'dinner', 'r2', extra.id)],
+				unmet: [],
+				meals: MEALS,
+				secondSessionDay: 3
+			},
 			cookDouble: []
 		});
 		await confirmWeek(deps, weekB);
@@ -554,7 +560,9 @@ describe('week page service', () => {
 			plan: {
 				weekStart: prev,
 				slots: recent.map((id, i) => rs(i as Day, 'dinner', id)),
-				unmet: []
+				unmet: [],
+				meals: MEALS,
+				secondSessionDay: 3
 			},
 			cookDouble: []
 		});
@@ -584,7 +592,9 @@ describe('week page service', () => {
 			plan: {
 				weekStart: WEEK,
 				slots: [{ ...rs(2, 'dinner', 'alubias-blancas', pinnedItem), pinned: true }],
-				unmet: []
+				unmet: [],
+				meals: MEALS,
+				secondSessionDay: 3
 			},
 			cookDouble: []
 		});
