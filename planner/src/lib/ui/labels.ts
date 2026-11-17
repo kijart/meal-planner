@@ -1,6 +1,6 @@
 import type { Meal, ProteinTag, RequirementTag, UnmetQuota } from '../core/types';
 import { addDays, currentWeekStart, dayName, weekdayOf } from '../core/dates';
-import type { Day, Slot } from '../core/types';
+import type { Day, Slot, Weekday } from '../core/types';
 
 export const TAG_LABELS: Record<ProteinTag, string> = {
 	legumbre: 'Legumbre',
@@ -155,10 +155,16 @@ export function familySummary(members: { factor: number }[]): string {
 	return `${people} · ${eat} ${portions} ${total === 1 ? 'ración' : 'raciones'} de adulto`;
 }
 
-export function varietySummary(weeks: number, midweekDay: Day): string {
-	const repeat =
-		weeks > 0 ? `No repetir en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}` : 'Se puede repetir';
-	return `${repeat} · sesión el ${dayName(midweekDay).toLowerCase()}`;
+export function varietySummary(weeks: number): string {
+	return weeks > 0
+		? `No repetir en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`
+		: 'Se puede repetir';
+}
+
+export function cookingDaysSummary(main: Weekday, second: Weekday | null): string {
+	const rest =
+		second === null ? 'sin segunda sesión' : `segunda el ${dayName(second).toLowerCase()}`;
+	return `${dayName(main)} · ${rest}`;
 }
 
 export function requirementsSummary(tags: RequirementTag[]): string {

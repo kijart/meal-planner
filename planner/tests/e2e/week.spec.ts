@@ -97,7 +97,7 @@ async function freshWeek(page: Page) {
 		await expect(pinned).toHaveCount(n - 1);
 	}
 	await submit(page, page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }));
-	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.locator('[data-slot]')).toHaveCount(8);
 }
 
 test.beforeEach(async ({ request }) => {
@@ -105,16 +105,16 @@ test.beforeEach(async ({ request }) => {
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'ok' } });
 });
 
-test('shows the week heading and generates 9 slots with one free slot', async ({ page }) => {
+test('shows the week heading and generates the 8 planned meals, none "Libre"', async ({ page }) => {
 	await freshWeek(page);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 		/^Semana del \d+ (de \S+ )?al \d+ de \S+$/
 	);
 	await expect(page.locator('[aria-labelledby^="day-"] h2')).toHaveCount(7);
-	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.locator('[data-slot]')).toHaveCount(8);
 	await expect(page.locator('.pill')).toHaveText('Borrador');
-	await expect(page.getByText('Libre', { exact: true })).toHaveCount(1);
+	await expect(page.getByText('Libre', { exact: true })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Generar de nuevo' })).toBeVisible();
 });
 
@@ -159,8 +159,8 @@ test('confirming pushes the week to Mealie and announces it', async ({ page, req
 	const entries = (await mockCalls(request)).filter(
 		(c) => c.method === 'POST' && c.path === '/api/households/mealplans'
 	);
-	expect(entries.length).toBeGreaterThanOrEqual(9);
-	expect(slotEntries(await mockCalls(request))).toHaveLength(9);
+	expect(entries.length).toBeGreaterThanOrEqual(8);
+	expect(slotEntries(await mockCalls(request))).toHaveLength(8);
 });
 
 test('double-clicking confirm pushes one set of entries', async ({ page, request }) => {
@@ -170,7 +170,7 @@ test('double-clicking confirm pushes one set of entries', async ({ page, request
 	await reloaded;
 	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
 	await page.waitForLoadState('networkidle');
-	expect(slotEntries(await mockCalls(request))).toHaveLength(9);
+	expect(slotEntries(await mockCalls(request))).toHaveLength(8);
 });
 
 test('an unauthorized Mealie shows the error banner, not a 500', async ({ page, request }) => {
@@ -298,7 +298,7 @@ test('actions on a non-default week act on that week', async ({ page, request })
 	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
 	await expect(page.getByText(/^Aún no hay plan para la semana del/)).toBeVisible();
 	await submit(page, page.getByRole('button', { name: 'Generar semana' }));
-	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.locator('[data-slot]')).toHaveCount(8);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(weekHeading(week));
 	await expect(page).toHaveURL(new RegExp(`week=${week}$`));
@@ -310,7 +310,7 @@ test('actions on a non-default week act on that week', async ({ page, request })
 	await page.getByRole('button', { name: 'Confirmar semana' }).click();
 	await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
 	const dates = slotEntries(await mockCalls(request)).map((c) => c.body?.date ?? '');
-	expect(dates).toHaveLength(9);
+	expect(dates).toHaveLength(8);
 	for (const d of dates) expect(d >= week && d <= addDays(week, 6)).toBe(true);
 
 	await page.goto(`/week?week=${addDays(week, 7)}`);
@@ -324,7 +324,7 @@ test('a slot missing from the plan shows "Sin plato" without buttons', async ({
 	const week = addDays(CURRENT_WEEK, 56);
 	await seedPlan(request, week, { missing: MONDAY_DINNER });
 	await page.goto(`/week?week=${week}`, { waitUntil: 'networkidle' });
-	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.locator('[data-slot]')).toHaveCount(7);
 	await expect(recipeName(page, MONDAY_DINNER)).toHaveText('Sin plato');
 	await expect(card(page, MONDAY_DINNER).getByRole('heading', { name: 'Cena' })).toBeVisible();
 	await expect(card(page, MONDAY_DINNER).getByRole('button')).toHaveCount(0);
@@ -444,7 +444,7 @@ test('generate blocks the page', async ({ page }) => {
 	await expect(page.getByTestId('progress')).toBeVisible();
 	await expect(page.getByRole('status')).toHaveText('Generando semana…');
 	await expect(page.locator('main').getByRole('status')).toHaveCount(0);
-	await expect(page.locator('[data-slot]')).toHaveCount(9);
+	await expect(page.locator('[data-slot]')).toHaveCount(8);
 	await expect(page.locator('main')).not.toHaveAttribute('aria-busy', /.*/);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });

@@ -165,10 +165,7 @@ function pickRecipe(
 			}
 		} else if (uses.length === 1 && uses[0].freezerItemId === null) {
 			const otherDay = uses[0].slot.day;
-			if (
-				Math.abs(slot.day - otherDay) >= 2 &&
-				canServe(recipe, [slot.day, otherDay], second)
-			) {
+			if (Math.abs(slot.day - otherDay) >= 2 && canServe(recipe, [slot.day, otherDay], second)) {
 				candidates.push({ recipe, weight: repeatWeight });
 			}
 		}

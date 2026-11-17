@@ -68,7 +68,7 @@ test('members can be added and removed, keeping at least one', async ({ page }) 
 	await expect(member(page, 1).getByRole('button', { name: /^Quitar/ })).toBeDisabled();
 });
 
-test('quotas that do not add up to 9 show the error and save nothing', async ({
+test('quotas that do not add up to the planned meals show the error and save nothing', async ({
 	page,
 	request
 }) => {
@@ -77,30 +77,28 @@ test('quotas that do not add up to 9 show the error and save nothing', async ({
 	await openSection(page, 'Reparto semanal');
 	const reparto = page.getByRole('group', { name: 'Reparto semanal', exact: true });
 	await reparto.getByLabel('Legumbre', { exact: true }).fill('2');
-	await expect(reparto.getByText('El reparto debe sumar 9 comidas (ahora 8)')).toBeVisible();
+	await expect(reparto.getByText('El reparto debe sumar 8 comidas (ahora 7)')).toBeVisible();
 	await save(page);
-	await expect(page.getByRole('alert')).toContainText('El reparto debe sumar 9 comidas (ahora 8)');
+	await expect(page.getByRole('alert')).toContainText('El reparto debe sumar 8 comidas (ahora 7)');
 	await expect(page.getByRole('status')).toHaveText('');
 	expect(await exported(request)).toBe(before);
 	await reparto.getByLabel('Legumbre', { exact: true }).fill('3');
-	await expect(reparto.getByText('El reparto debe sumar 9 comidas')).toHaveCount(0);
+	await expect(reparto.getByText('El reparto debe sumar 8 comidas')).toHaveCount(0);
 });
 
-test('free slots count towards the total and zero quotas are dropped', async ({
-	page,
-	request
-}) => {
+test('unticked meals leave the total and zero quotas are dropped', async ({ page, request }) => {
 	await open(page);
 	await openSection(page, 'Reparto semanal');
 	const reparto = page.getByRole('group', { name: 'Reparto semanal', exact: true });
 	await reparto.getByLabel('Huevo', { exact: true }).fill('0');
-	await reparto.getByLabel('Cena del lunes').check();
-	await reparto.getByLabel('Cena del martes').check();
+	await reparto.getByLabel('Cena del lunes').uncheck();
+	await reparto.getByLabel('Cena del martes').uncheck();
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	const config = JSON.parse(await exported(request));
 	expect(config.quotas.map((q: { tag: string }) => q.tag)).not.toContain('huevo');
-	expect(config.freeSlots).toHaveLength(3);
+	expect(config.plannedMeals).toHaveLength(6);
+	expect(config.freeSlots).toBeUndefined();
 });
 
 test('an invalid field shows an inline error linked to the input', async ({ page }) => {
@@ -138,7 +136,7 @@ test('an invalid requirement is linked from the error summary to the Recetas car
 test('a settings form posted without the Recetas card keeps the requirements', async ({
 	request
 }) => {
-	const form: Record<string, string> = {
+	const form = new URLSearchParams({
 		'members.0.name': 'Adulto',
 		'members.0.factor': '1',
 		'quota.legumbre': '3',
@@ -147,15 +145,21 @@ test('a settings form posted without the Recetas card keeps the requirements', a
 		'quota.huevo': '2',
 		'quota.carne': '0',
 		'quota.carne-blanca': '1',
-		freeSlot: '6-dinner',
 		varietyWeeks: '3',
 		favoriteWeight: '2',
 		repeatWeight: '2',
-		midweekSessionDay: '3'
-	};
+		mainSessionDay: '0',
+		secondSessionDay: '3'
+	});
+	for (const meal of ['0-lunch', '0-dinner', '1-dinner', '2-dinner', '3-dinner', '4-dinner'])
+		form.append('plannedMeal', meal);
+	for (const meal of ['5-dinner', '6-lunch']) form.append('plannedMeal', meal);
 	const res = await request.post('/settings?/save', {
-		headers: { origin: 'http://localhost:4173' },
-		form,
+		headers: {
+			origin: 'http://localhost:4173',
+			'content-type': 'application/x-www-form-urlencoded'
+		},
+		data: form.toString(),
 		maxRedirects: 0
 	});
 	expect(res.status()).toBe(200);
@@ -170,7 +174,10 @@ test('sections start closed and show a summary', async ({ page }) => {
 	await expect(sectionSummary(page, 'Familia')).toContainText(
 		'4 personas · comen 3,1 raciones de adulto'
 	);
-	await expect(sectionSummary(page, 'Reparto semanal')).toContainText('9 de 9 comidas repartidas');
+	await expect(sectionSummary(page, 'Reparto semanal')).toContainText('8 de 8 comidas repartidas');
+	await expect(sectionSummary(page, 'Días de cocina')).toContainText(
+		'Domingo · segunda el miércoles'
+	);
 	await expect(sectionSummary(page, 'Recetas')).toContainText('Aptas para bebé');
 	await expect(page.getByRole('button', { name: 'Guardar configuración' })).toBeVisible();
 });
@@ -238,26 +245,85 @@ test('steppers change the quota and the progress', async ({ page }) => {
 	await expect(page.getByLabel('Legumbre', { exact: true })).toHaveValue('2');
 	await expect(page.getByRole('progressbar', { name: 'Comidas repartidas' })).toHaveAttribute(
 		'value',
-		'8'
+		'7'
 	);
 	await page.getByRole('button', { name: 'Añadir una comida de Legumbre' }).click();
 	await expect(page.getByLabel('Legumbre', { exact: true })).toHaveValue('3');
 });
 
-test('free slots grid keeps accessible names and fits a small phone', async ({ page }) => {
+test('the planned meals grid has 14 meals and drives the total', async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
 	await open(page);
 	await openSection(page, 'Reparto semanal');
-	await expect(page.getByRole('checkbox', { name: 'Cena del sábado' })).toBeChecked();
-	await expect(page.getByRole('checkbox', { name: 'Comida del domingo' })).not.toBeChecked();
-	await expect(page.getByRole('checkbox', { name: 'Comida del lunes' })).toHaveCount(0);
-	await expect(page.getByRole('cell', { name: 'No se planifica' })).toHaveCount(5);
-	await expect(page.getByText('Las casillas rayadas no se planifican.')).toBeVisible();
+	const grid = page.getByRole('group', { name: 'Comidas que se planifican' });
+	await expect(grid.getByRole('checkbox')).toHaveCount(14);
+	await expect(grid.getByRole('checkbox', { name: 'Cena del sábado' })).not.toBeChecked();
+	await expect(grid.getByRole('checkbox', { name: 'Comida del domingo' })).toBeChecked();
+	await expect(page.getByText('No se planifica')).toHaveCount(0);
+	await expect(page.getByText('Cuántas comidas de cada tipo. Debe sumar 8.')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	await grid.getByRole('checkbox', { name: 'Comida del lunes' }).check();
+	await expect(sectionSummary(page, 'Reparto semanal')).toContainText('8 de 9 comidas repartidas');
+	await expect(page.getByText('Cuántas comidas de cada tipo. Debe sumar 9.')).toBeVisible();
+});
+
+test('cooking days can be changed and saved', async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Días de cocina');
+	await expect(page.getByText('La semana del planificador empieza este día.')).toBeVisible();
+	await page.getByLabel('Sesión principal').selectOption({ label: 'Sábado' });
+	await page.getByLabel('Segunda sesión').selectOption({ label: 'Ninguna' });
+	await save(page);
+	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	await open(page);
+	await expect(sectionSummary(page, 'Días de cocina')).toContainText('Sábado · sin segunda sesión');
+	await openSection(page, 'Reparto semanal');
+	const first = page
+		.getByRole('group', { name: 'Comidas que se planifican' })
+		.locator('thead abbr')
+		.first();
+	await expect(first).toHaveText('S');
+	await expect(first).toHaveAttribute('title', 'Sábado');
+});
+
+test('the main day is not offered as the second session', async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Días de cocina');
+	const second = page.getByLabel('Segunda sesión');
+	await expect(second.locator('option', { hasText: 'Domingo' })).toHaveCount(0);
+	await page.getByLabel('Sesión principal').selectOption({ label: 'Miércoles' });
+	await expect(second).toHaveValue('');
+	await expect(second.locator('option', { hasText: 'Miércoles' })).toHaveCount(0);
+	await expect(second.locator('option', { hasText: 'Domingo' })).toHaveCount(1);
+});
+
+test('an old exported config imports', async ({ page }) => {
+	const old = {
+		members: [{ name: 'Adulto', factor: 1 }],
+		quotas: [{ tag: 'legumbre', count: 8 }],
+		freeSlots: [{ day: 6, meal: 'dinner' }],
+		varietyWeeks: 3,
+		favoriteWeight: 2,
+		repeatWeight: 2,
+		midweekSessionDay: 4,
+		requirements: ['apto-bebe']
+	};
+	await open(page);
+	await openSection(page, 'Importar configuración');
+	await page.getByLabel('Archivo de configuración').setInputFiles({
+		name: 'config.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify(old))
+	});
+	await page.getByRole('button', { name: 'Importar' }).click();
+	await expect(page.getByRole('status')).toHaveText('Configuración importada');
+	await expect(sectionSummary(page, 'Días de cocina')).toContainText('Domingo · segunda el jueves');
 });
 
 test('export then import round-trips identically', async ({ page, request }) => {
 	const original = await exported(request);
+	expect(JSON.parse(original).plannedMeals).toHaveLength(8);
+	expect(JSON.parse(original)).not.toHaveProperty('freeSlots');
 	const res = await request.get('/settings/export');
 	expect(res.headers()['content-type']).toContain('application/json');
 	expect(res.headers()['content-disposition']).toBe('attachment; filename="config.json"');
@@ -444,6 +510,15 @@ test.describe('without JavaScript', () => {
 		await openSection(page, 'Recetas');
 		await expect(page.getByRole('checkbox', { name: 'Aptas para bebé' })).not.toBeChecked();
 		expect(JSON.parse(await exported(request)).requirements).toEqual([]);
+	});
+
+	test('the second session cannot be the main day without JavaScript', async ({ page }) => {
+		await page.goto('/settings');
+		await openSection(page, 'Días de cocina');
+		await page.getByLabel('Sesión principal').selectOption({ label: 'Miércoles' });
+		await save(page);
+		const link = page.getByRole('alert').getByRole('link', { name: 'Elige otro día o «Ninguna»' });
+		await expect(link).toHaveAttribute('href', '#secondSessionDay');
 	});
 
 	test('the theme is saved with its button', async ({ page }) => {

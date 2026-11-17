@@ -40,8 +40,6 @@
 		{#if !planned}
 			<p class="name">Sin plato</p>
 			<p class="visually-hidden">No hay receta para la {where}</p>
-		{:else if planned.kind === 'free'}
-			<p class="name">Libre</p>
 		{:else}
 			{#if swapping.active}
 				<div class="skeleton" aria-hidden="true"></div>
@@ -61,7 +59,7 @@
 			{/if}
 		{/if}
 	</div>
-	{#if planned?.kind === 'recipe'}
+	{#if planned}
 		<div class="actions">
 			<form method="POST" action="?/swap&week={weekStart}" use:enhance={actions.swap}>
 				<input type="hidden" name="slot" value={key} />

@@ -16,8 +16,8 @@
 	interface Props {
 		quotaSummary: { tag: ProteinTag; planned: number; target: number }[];
 		sessionCounts: {
-			sunday: number;
-			midweek: { day: Day; count: number } | null;
+			main: number;
+			second: { day: Day; count: number } | null;
 			fromFreezer: number;
 		} | null;
 		generate: Action;
@@ -47,11 +47,11 @@
 			{#if sessionCounts}
 				<h2>Sesiones</h2>
 				<ul>
-					<li><span>Domingo</span><span>{platos(sessionCounts.sunday)}</span></li>
-					{#if sessionCounts.midweek}
+					<li><span>Domingo</span><span>{platos(sessionCounts.main)}</span></li>
+					{#if sessionCounts.second}
 						<li>
-							<span>{dayName(sessionCounts.midweek.day)}</span>
-							<span>{platos(sessionCounts.midweek.count)}</span>
+							<span>{dayName(sessionCounts.second.day)}</span>
+							<span>{platos(sessionCounts.second.count)}</span>
 						</li>
 					{/if}
 					{#if sessionCounts.fromFreezer > 0}

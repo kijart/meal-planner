@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	addDays,
-	addMonths,
-	currentWeekStart,
-	dayName,
-	slotDate,
-	todayIn
-} from './dates';
+import { addDays, addMonths, currentWeekStart, dayName, slotDate, todayIn } from './dates';
 
 describe('dates', () => {
 	it('finds the Sunday on or before today', () => {

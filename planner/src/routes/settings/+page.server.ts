@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { plannerDeps } from '#lib/server/context.ts';
 import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
-import type { HouseholdConfig, ProteinTag, RequirementTag, Slot } from '#lib/core/types.ts';
+import type { HouseholdConfig, MealTime, ProteinTag, RequirementTag } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { getConfig } from '#lib/server/db/config-repo.ts';
@@ -26,11 +26,12 @@ function num(raw: string): number {
 export interface SettingsValues {
 	members: { name: string; factor: string }[];
 	quotas: Record<string, string>;
-	freeSlots: string[]; // "day-meal", e.g. "6-dinner"
+	plannedMeals: string[]; // "weekday-meal", e.g. "1-lunch"
+	mainSessionDay: string;
+	secondSessionDay: string; // "" = none
 	varietyWeeks: string;
 	favoriteWeight: string;
 	repeatWeight: string;
-	midweekSessionDay: string;
 	requirements: string[];
 }
 
@@ -47,11 +48,12 @@ function readValues(data: FormData): SettingsValues {
 			factor: text(`members.${i}.factor`)
 		})),
 		quotas: Object.fromEntries(TAGS.map((t) => [t, text(`quota.${t}`)])),
-		freeSlots: data.getAll('freeSlot').map(String),
+		plannedMeals: data.getAll('plannedMeal').map(String),
+		mainSessionDay: text('mainSessionDay'),
+		secondSessionDay: text('secondSessionDay'),
 		varietyWeeks: text('varietyWeeks'),
 		favoriteWeight: text('favoriteWeight'),
 		repeatWeight: text('repeatWeight'),
-		midweekSessionDay: text('midweekSessionDay'),
 		// A form without the Recetas card (a tab opened before it existed) must not clear them.
 		requirements: data.has('requirementsShown')
 			? data.getAll('requirement').map(String)
@@ -63,14 +65,18 @@ function toConfig(v: SettingsValues): HouseholdConfig {
 	return {
 		members: v.members.map((m) => ({ name: m.name, factor: num(m.factor) })),
 		quotas: TAGS.map((tag) => ({ tag, count: num(v.quotas[tag]) })),
-		freeSlots: v.freeSlots.map((s) => {
-			const [day, meal] = s.split('-');
-			return { day: Number(day), meal } as Slot;
+		plannedMeals: v.plannedMeals.map((m) => {
+			const [weekday, meal] = m.split('-');
+			return { weekday: Number(weekday), meal } as MealTime;
 		}),
+		mainSessionDay: num(v.mainSessionDay) as HouseholdConfig['mainSessionDay'],
+		secondSessionDay:
+			v.secondSessionDay === ''
+				? null
+				: (num(v.secondSessionDay) as HouseholdConfig['mainSessionDay']),
 		varietyWeeks: num(v.varietyWeeks),
 		favoriteWeight: num(v.favoriteWeight),
 		repeatWeight: num(v.repeatWeight),
-		midweekSessionDay: num(v.midweekSessionDay) as HouseholdConfig['midweekSessionDay'],
 		requirements: v.requirements as RequirementTag[]
 	};
 }

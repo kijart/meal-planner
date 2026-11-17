@@ -19,6 +19,7 @@ import {
 	TAG_LABELS,
 	unmetMessage,
 	varietySummary,
+	cookingDaysSummary,
 	weekHeading
 } from './labels';
 
@@ -170,9 +171,11 @@ describe('dish detail texts', () => {
 			'4 personas · comen 3,1 raciones de adulto'
 		);
 		expect(familySummary([{ factor: 1 }])).toBe('1 persona · come 1 ración de adulto');
-		expect(varietySummary(3, 3)).toBe('No repetir en 3 semanas · sesión el miércoles');
-		expect(varietySummary(0, 2)).toBe('Se puede repetir · sesión el martes');
-		expect(varietySummary(1, 4)).toBe('No repetir en 1 semana · sesión el jueves');
+		expect(varietySummary(3)).toBe('No repetir en 3 semanas');
+		expect(varietySummary(0)).toBe('Se puede repetir');
+		expect(varietySummary(1)).toBe('No repetir en 1 semana');
+		expect(cookingDaysSummary(0, 3)).toBe('Domingo · segunda el miércoles');
+		expect(cookingDaysSummary(0, null)).toBe('Domingo · sin segunda sesión');
 		expect(requirementsSummary(['apto-bebe', 'bajo-en-sal'])).toBe(
 			'Aptas para bebé · Bajas en sal'
 		);

@@ -1,4 +1,4 @@
-import type { Day, Slot, Weekday } from './types';
+import type { Slot, Weekday } from './types';
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 

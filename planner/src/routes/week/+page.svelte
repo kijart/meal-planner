@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import { dayName, slotDate } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
-	import { ALL_SLOTS, type Day } from '#lib/core/types.ts';
+	import { WEEK_SLOTS, type Day } from '#lib/core/types.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import DishDetail from '#lib/ui/DishDetail.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
@@ -25,15 +25,19 @@
 	// Every action carries the week shown, so it never acts on another week.
 	const action = (name: string) => `?/${name}&week=${data.weekStart}`;
 
+	// Only the meals the week was generated for, grouped by day; days without any are left out.
 	const days = $derived.by(() => {
 		const planned = data.plan?.slots ?? [];
-		const dayList = [...new Set(ALL_SLOTS.map((s) => s.day))];
+		const meals = data.plan?.meals ?? [];
+		const dayList = [...new Set(meals.map((s) => s.day))];
 		return dayList.map((day) => ({
 			day,
-			slots: ALL_SLOTS.filter((s) => s.day === day).map((slot) => ({
-				slot,
-				planned: planned.find((p) => p.slot.day === slot.day && p.slot.meal === slot.meal)
-			}))
+			slots: meals
+				.filter((s) => s.day === day)
+				.map((slot) => ({
+					slot,
+					planned: planned.find((p) => p.slot.day === slot.day && p.slot.meal === slot.meal)
+				}))
 		}));
 	});
 
@@ -69,14 +73,14 @@
 	const confirming = createPending({ status: 'Confirmando semana…' });
 	const noAlternativeSlot = $derived(form && 'noAlternative' in form ? form.slot : null);
 
-	const slotActions = new Map(ALL_SLOTS.map((s) => [slotKey(s), createSlotActions(s)]));
+	const slotActions = new Map(WEEK_SLOTS.map((s) => [slotKey(s), createSlotActions(s)]));
 
 	// The open detail lives in shallow-routing state, so Back closes it and a reload drops it.
 	const wide = new MediaQuery('min-width: 64rem');
 	const detail = $derived.by(() => {
 		const key = page.state.dish;
 		const planned = days.flatMap((d) => d.slots).find((s) => slotKey(s.slot) === key)?.planned;
-		if (!key || planned?.kind !== 'recipe') return null;
+		if (!key || !planned) return null;
 		const recipe = data.recipesById[planned.recipeId];
 		if (!recipe) return null;
 		return { key, planned, recipe, cooking: data.slotCooking?.[key] };
@@ -194,9 +198,7 @@
 								<SlotRow
 									{slot}
 									{planned}
-									recipe={planned?.kind === 'recipe'
-										? data.recipesById[planned.recipeId]
-										: undefined}
+									recipe={planned ? data.recipesById[planned.recipeId] : undefined}
 									actions={slotActions.get(slotKey(slot))!}
 									weekStart={data.weekStart}
 									locked={confirming.active}

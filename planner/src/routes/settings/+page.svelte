@@ -2,8 +2,8 @@
 	import { onMount, untrack } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { ALL_SLOTS, REQUIREMENT_TAGS } from '#lib/core/types.ts';
-	import type { Day, HouseholdConfig, ProteinTag, RequirementTag } from '#lib/core/types.ts';
+	import { REQUIREMENT_TAGS } from '#lib/core/types.ts';
+	import type { HouseholdConfig, ProteinTag, RequirementTag, Weekday } from '#lib/core/types.ts';
 	import { dayName } from '#lib/core/dates.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
@@ -13,6 +13,7 @@
 		MEAL_LABELS,
 		REQUIREMENT_LABELS,
 		TAG_LABELS,
+		cookingDaysSummary,
 		familySummary,
 		portionsText,
 		requirementsSummary,
@@ -24,8 +25,7 @@
 	let { data, form }: PageProps = $props();
 
 	const TAGS = Object.keys(TAG_LABELS) as ProteinTag[];
-	const TOTAL_SLOTS = ALL_SLOTS.length;
-	const slotKey = (s: { day: number; meal: string }) => `${s.day}-${s.meal}`;
+	const mealKey = (m: { weekday: number; meal: string }) => `${m.weekday}-${m.meal}`;
 	const parse = (raw: string) => {
 		const t = raw.trim().replace(',', '.');
 		return t === '' ? NaN : Number(t);
@@ -34,11 +34,12 @@
 	interface Initial {
 		members: { name: string; factor: string }[];
 		quotas: Record<string, string>;
-		freeSlots: string[];
+		plannedMeals: string[];
+		mainSessionDay: string;
+		secondSessionDay: string;
 		varietyWeeks: string;
 		favoriteWeight: string;
 		repeatWeight: string;
-		midweekSessionDay: string;
 		requirements: string[];
 	}
 	function fromConfig(c: HouseholdConfig): Initial {
@@ -47,11 +48,12 @@
 			quotas: Object.fromEntries(
 				TAGS.map((t) => [t, String(c.quotas.find((q) => q.tag === t)?.count ?? 0)])
 			),
-			freeSlots: c.freeSlots.map(slotKey),
+			plannedMeals: c.plannedMeals.map(mealKey),
+			mainSessionDay: String(c.mainSessionDay),
+			secondSessionDay: c.secondSessionDay === null ? '' : String(c.secondSessionDay),
 			varietyWeeks: String(c.varietyWeeks),
 			favoriteWeight: String(c.favoriteWeight),
 			repeatWeight: String(c.repeatWeight),
-			midweekSessionDay: String(c.midweekSessionDay),
 			requirements: [...c.requirements]
 		};
 	}
@@ -69,11 +71,12 @@
 	let nextKey = 0;
 	let members = $state(initial.members.map((m) => ({ ...m, key: nextKey++ })));
 	let quotas = $state(initial.quotas);
-	let freeSlots = $state(initial.freeSlots);
+	let plannedMeals = $state(initial.plannedMeals);
+	let mainSessionDay = $state(initial.mainSessionDay);
+	let secondSessionDay = $state(initial.secondSessionDay);
 	let varietyWeeks = $state(initial.varietyWeeks);
 	let favoriteWeight = $state(initial.favoriteWeight);
 	let repeatWeight = $state(initial.repeatWeight);
-	let midweekSessionDay = $state(initial.midweekSessionDay);
 	let requirements = $state(initial.requirements);
 
 	// After an import the server data changes: show the imported config.
@@ -84,11 +87,12 @@
 		const c = fromConfig(data.config);
 		members = c.members.map((m) => ({ ...m, key: nextKey++ }));
 		quotas = c.quotas;
-		freeSlots = c.freeSlots;
+		plannedMeals = c.plannedMeals;
+		mainSessionDay = c.mainSessionDay;
+		secondSessionDay = c.secondSessionDay;
 		varietyWeeks = c.varietyWeeks;
 		favoriteWeight = c.favoriteWeight;
 		repeatWeight = c.repeatWeight;
-		midweekSessionDay = c.midweekSessionDay;
 		requirements = c.requirements;
 	});
 
@@ -96,13 +100,13 @@
 		members.reduce((sum, m) => sum + (Number.isFinite(parse(m.factor)) ? parse(m.factor) : 0), 0)
 	);
 	const quotaTotal = $derived(
-		TAGS.reduce((sum, t) => sum + (Number.isFinite(parse(quotas[t])) ? parse(quotas[t]) : 0), 0) +
-			freeSlots.length
+		TAGS.reduce((sum, t) => sum + (Number.isFinite(parse(quotas[t])) ? parse(quotas[t]) : 0), 0)
 	);
+	const mealCount = $derived(plannedMeals.length);
 	const totalError = $derived(
-		quotaTotal === TOTAL_SLOTS
+		quotaTotal === mealCount
 			? null
-			: `El reparto debe sumar ${TOTAL_SLOTS} comidas (ahora ${quotaTotal})`
+			: `El reparto debe sumar ${mealCount} comidas (ahora ${quotaTotal})`
 	);
 
 	const idOf = (key: string) => `f-${key.replaceAll('.', '-')}`;
@@ -110,7 +114,8 @@
 	const describedBy = (key: string, extra?: string | null) =>
 		[errors[key] ? errId(key) : null, extra].filter(Boolean).join(' ') || undefined;
 	const invalid = (key: string) => (errors[key] ? 'true' : undefined);
-	const VARIETY_KEYS = ['varietyWeeks', 'favoriteWeight', 'repeatWeight', 'midweekSessionDay'];
+	const VARIETY_KEYS = ['varietyWeeks', 'favoriteWeight', 'repeatWeight'];
+	const COOKING_KEYS = ['mainSessionDay', 'secondSessionDay'];
 	// Following a same-page link scrolls but does not move focus to a field.
 	function focusTarget(event: MouseEvent) {
 		const id = (event.currentTarget as HTMLAnchorElement).hash.slice(1);
@@ -122,9 +127,9 @@
 	}
 	function anchorOf(key: string): string {
 		if (key === 'total') return 'reparto';
-		if (key === 'freeSlots') return 'free-slots';
+		if (key === 'plannedMeals') return 'planned-meals';
 		if (key === 'members') return 'familia';
-		if (VARIETY_KEYS.includes(key)) return key;
+		if (VARIETY_KEYS.includes(key) || COOKING_KEYS.includes(key)) return key;
 		const person = /^members\.(\d+)\.(name|factor)$/.exec(key);
 		if (person) return `member-${members[Number(person[1])]?.key}-${person[2]}`;
 		return idOf(key);
@@ -175,10 +180,11 @@
 		themeForm?.requestSubmit();
 	}
 
-	type Section = 'familia' | 'reparto' | 'variedad' | 'recetas';
+	type Section = 'familia' | 'reparto' | 'cocina' | 'variedad' | 'recetas';
 	function sectionOf(key: string): Section | null {
 		if (key.startsWith('members')) return 'familia';
-		if (key.startsWith('quota') || key === 'total' || key === 'freeSlots') return 'reparto';
+		if (key.startsWith('quota') || key === 'total' || key === 'plannedMeals') return 'reparto';
+		if (COOKING_KEYS.includes(key)) return 'cocina';
 		if (VARIETY_KEYS.includes(key)) return 'variedad';
 		return key === 'requirements' ? 'recetas' : null;
 	}
@@ -193,6 +199,7 @@
 	let opened: Record<Section, boolean> = $state({
 		familia: false,
 		reparto: false,
+		cocina: false,
 		variedad: false,
 		recetas: false,
 		...untrack(() => withErrors(Object.keys(errors)))
@@ -219,9 +226,14 @@
 		5: 'V',
 		6: 'S'
 	};
-	const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
-	const offered = (day: number, meal: string) =>
-		ALL_SLOTS.some((s) => s.day === day && s.meal === meal);
+	const MONDAY_FIRST: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
+	const mainDay = $derived((Number(mainSessionDay) || 0) as Weekday);
+	// The grid follows the week as the planner shows it: from the main session day on.
+	const weekColumns = $derived(Array.from({ length: 7 }, (_, i) => ((mainDay + i) % 7) as Weekday));
+	const secondOptions = $derived(MONDAY_FIRST.filter((d) => d !== mainDay));
+	function changeMainDay() {
+		if (secondSessionDay === mainSessionDay) secondSessionDay = '';
+	}
 	const SHORT_THEME: Record<Theme, string> = {
 		system: 'Automático',
 		light: 'Claro',
@@ -338,7 +350,7 @@
 
 		<SettingsSection
 			title="Reparto semanal"
-			summary={`${quotaTotal} de ${TOTAL_SLOTS} comidas repartidas`}
+			summary={`${quotaTotal} de ${mealCount} comidas repartidas`}
 			bind:open={opened.reparto}
 		>
 			<fieldset
@@ -349,7 +361,7 @@
 					.join(' ')}
 			>
 				<legend class="visually-hidden">Reparto semanal</legend>
-				<p class="hint" id="quota-hint">Cuántas comidas de cada tipo. Debe sumar {TOTAL_SLOTS}.</p>
+				<p class="hint" id="quota-hint">Cuántas comidas de cada tipo. Debe sumar {mealCount}.</p>
 				<div class="quotas">
 					{#each TAGS as tag (tag)}
 						<div class="quota">
@@ -388,14 +400,14 @@
 						</div>
 					{/each}
 				</div>
-				<fieldset id="free-slots" tabindex="-1">
-					<legend>Huecos libres (sin plato)</legend>
-					{#if errors.freeSlots}<p class="error">{errors.freeSlots}</p>{/if}
+				<fieldset id="planned-meals" tabindex="-1">
+					<legend>Comidas que se planifican</legend>
+					{#if errors.plannedMeals}<p class="error">{errors.plannedMeals}</p>{/if}
 					<table class="slots">
 						<thead>
 							<tr>
 								<td></td>
-								{#each WEEK_DAYS as day (day)}
+								{#each weekColumns as day (day)}
 									<th scope="col"><abbr title={dayName(day)}>{dayLetters[day]}</abbr></th>
 								{/each}
 							</tr>
@@ -404,34 +416,29 @@
 							{#each ['lunch', 'dinner'] as const as meal (meal)}
 								<tr>
 									<th scope="row">{MEAL_LABELS[meal]}</th>
-									{#each WEEK_DAYS as day (day)}
-										<td class:na={!offered(day, meal)}>
-											{#if !offered(day, meal)}
-												<span class="visually-hidden">No se planifica</span>
-											{:else}
-												<input
-													type="checkbox"
-													name="freeSlot"
-													value={slotKey({ day, meal })}
-													bind:group={freeSlots}
-													aria-label="{MEAL_LABELS[meal]} del {dayName(day).toLowerCase()}"
-												/>
-											{/if}
+									{#each weekColumns as day (day)}
+										<td>
+											<input
+												type="checkbox"
+												name="plannedMeal"
+												value={mealKey({ weekday: day, meal })}
+												bind:group={plannedMeals}
+												aria-label="{MEAL_LABELS[meal]} del {dayName(day).toLowerCase()}"
+											/>
 										</td>
 									{/each}
 								</tr>
 							{/each}
 						</tbody>
 					</table>
-					<p class="hint">Las casillas rayadas no se planifican.</p>
 				</fieldset>
 				<div class="progress">
 					<progress
-						max={TOTAL_SLOTS}
-						value={Math.min(quotaTotal, TOTAL_SLOTS)}
+						max={mealCount}
+						value={Math.min(quotaTotal, mealCount)}
 						aria-label="Comidas repartidas"
 					></progress>
-					<p class="total">{quotaTotal} de {TOTAL_SLOTS} comidas</p>
+					<p class="total">{quotaTotal} de {mealCount} comidas</p>
 				</div>
 				<div aria-live="polite">
 					{#if totalError}<p class="error" id="quota-error">{totalError}</p>{/if}
@@ -440,8 +447,58 @@
 		</SettingsSection>
 
 		<SettingsSection
+			title="Días de cocina"
+			summary={cookingDaysSummary(
+				mainDay,
+				secondSessionDay === '' ? null : (Number(secondSessionDay) as Weekday)
+			)}
+			bind:open={opened.cocina}
+		>
+			<fieldset>
+				<legend class="visually-hidden">Días de cocina</legend>
+				<div class="field">
+					<label for="mainSessionDay">Sesión principal</label>
+					<p class="hint" id="mainSessionDay-hint">La semana del planificador empieza este día.</p>
+					<select
+						id="mainSessionDay"
+						name="mainSessionDay"
+						bind:value={mainSessionDay}
+						onchange={changeMainDay}
+						aria-invalid={invalid('mainSessionDay')}
+						aria-describedby={describedBy('mainSessionDay', 'mainSessionDay-hint')}
+					>
+						{#each MONDAY_FIRST as d (d)}
+							<option value={String(d)}>{dayName(d)}</option>
+						{/each}
+					</select>
+					{#if errors.mainSessionDay}
+						<p class="error" id={errId('mainSessionDay')}>{errors.mainSessionDay}</p>
+					{/if}
+				</div>
+				<div class="field">
+					<label for="secondSessionDay">Segunda sesión</label>
+					<select
+						id="secondSessionDay"
+						name="secondSessionDay"
+						bind:value={secondSessionDay}
+						aria-invalid={invalid('secondSessionDay')}
+						aria-describedby={describedBy('secondSessionDay')}
+					>
+						<option value="">Ninguna</option>
+						{#each secondOptions as d (d)}
+							<option value={String(d)}>{dayName(d)}</option>
+						{/each}
+					</select>
+					{#if errors.secondSessionDay}
+						<p class="error" id={errId('secondSessionDay')}>{errors.secondSessionDay}</p>
+					{/if}
+				</div>
+			</fieldset>
+		</SettingsSection>
+
+		<SettingsSection
 			title="Variedad"
-			summary={varietySummary(parse(String(varietyWeeks)) || 0, Number(midweekSessionDay) as Day)}
+			summary={varietySummary(parse(String(varietyWeeks)) || 0)}
 			bind:open={opened.variedad}
 		>
 			<fieldset>
@@ -498,23 +555,6 @@
 					{#if errors.repeatWeight}<p class="error" id={errId('repeatWeight')}>
 							{errors.repeatWeight}
 						</p>{/if}
-				</div>
-				<div class="field">
-					<label for="midweekSessionDay">Día de la sesión entre semana</label>
-					<select
-						id="midweekSessionDay"
-						name="midweekSessionDay"
-						bind:value={midweekSessionDay}
-						aria-invalid={invalid('midweekSessionDay')}
-						aria-describedby={describedBy('midweekSessionDay')}
-					>
-						{#each [1, 2, 3, 4, 5] as d (d)}
-							<option value={String(d)}>{dayName(d as 1)}</option>
-						{/each}
-					</select>
-					{#if errors.midweekSessionDay}
-						<p class="error" id={errId('midweekSessionDay')}>{errors.midweekSessionDay}</p>
-					{/if}
 				</div>
 			</fieldset>
 		</SettingsSection>
@@ -757,16 +797,6 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		margin: 0.625rem auto;
-	}
-	.slots td.na {
-		background: repeating-linear-gradient(
-			45deg,
-			var(--skeleton),
-			var(--skeleton) 3px,
-			transparent 3px,
-			transparent 6px
-		);
-		border-radius: var(--radius);
 	}
 	.progress {
 		margin-top: var(--space);

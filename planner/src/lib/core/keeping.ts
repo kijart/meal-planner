@@ -6,7 +6,11 @@ export interface CookingPlan {
 }
 
 // Returns null when the dish cannot be served on those days.
-export function cookingDayFor(recipe: Recipe, eatDays: Day[], secondDay: Day | null): CookingPlan | null {
+export function cookingDayFor(
+	recipe: Recipe,
+	eatDays: Day[],
+	secondDay: Day | null
+): CookingPlan | null {
 	const beyondFridge = eatDays.filter((d) => d > recipe.fridgeDays);
 	if (beyondFridge.length === 0) return { cookDay: 0, frozenDays: [] };
 	if (recipe.freezable) return { cookDay: 0, frozenDays: beyondFridge };

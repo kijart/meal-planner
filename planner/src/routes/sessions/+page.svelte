@@ -23,9 +23,9 @@
 	const blocks = $derived.by(() => {
 		const list: { key: string; session: Session; dishes: DishIngredients[] }[] = [];
 		if (data.sessions && data.dishes) {
-			list.push({ key: 'sunday', session: data.sessions.sunday, dishes: data.dishes.sunday });
-			if (data.sessions.midweek && data.dishes.midweek) {
-				list.push({ key: 'midweek', session: data.sessions.midweek, dishes: data.dishes.midweek });
+			list.push({ key: 'main', session: data.sessions.main, dishes: data.dishes.main });
+			if (data.sessions.second && data.dishes.second) {
+				list.push({ key: 'second', session: data.sessions.second, dishes: data.dishes.second });
 			}
 		}
 		return list;
