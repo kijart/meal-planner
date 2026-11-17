@@ -104,7 +104,7 @@
 		</li>
 		<li>
 			Cada plato dice cuántas raciones hacer, qué días se come y qué congelar. La nota del bebé va
-			en amarillo.
+			aparte, marcada con 👶.
 		</li>
 		<li>
 			Los ingredientes van por plato, con cantidades redondeadas. Marca lo que ya hay en casa: el
@@ -148,6 +148,26 @@
 		font-size: 1.0625rem;
 		font-weight: 650;
 		cursor: pointer;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary::after {
+		content: '';
+		flex: none;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin: 0 0.25rem 0 auto;
+		border-right: 2px solid var(--muted);
+		border-bottom: 2px solid var(--muted);
+		transform: rotate(45deg);
+	}
+
+	details[open] summary::after {
+		transform: rotate(-135deg);
 	}
 
 	summary :global(svg) {

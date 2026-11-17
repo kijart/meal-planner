@@ -29,6 +29,15 @@ test('help sections open and use the tab icons', async ({ page }) => {
 	await expect(sections).toHaveCount(5);
 	await expect(page.locator('details.card[open]')).toHaveCount(0);
 	await expect(sections.locator('summary svg')).toHaveCount(5);
+	// Same open/closed arrow as the sections in Ajustes, instead of the browser's triangle.
+	const arrow = await sections
+		.first()
+		.locator('summary')
+		.evaluate((s) => [
+			getComputedStyle(s).display,
+			getComputedStyle(s, '::after').borderRightWidth
+		]);
+	expect(arrow).toEqual(['flex', '2px']);
 	const week = page.locator('details.card', { hasText: 'El fin de semana' });
 	await week.locator('summary').click();
 	await expect(week.getByText('Generar semana')).toBeVisible();

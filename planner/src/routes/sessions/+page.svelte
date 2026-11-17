@@ -247,6 +247,7 @@
 
 	.tabs label {
 		flex: 1;
+		border-bottom: 3px solid transparent;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -262,7 +263,9 @@
 	}
 
 	.tabs label:has(:checked) {
+		border-bottom-color: var(--accent);
 		background: var(--surface);
+		color: var(--accent);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 	}
 

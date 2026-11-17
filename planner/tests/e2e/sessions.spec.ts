@@ -105,6 +105,13 @@ test('phones show one tab at a time', async ({ page, request }) => {
 	await sunday.getByRole('radio', { name: 'Ingredientes' }).check();
 	await expect(sunday.locator('.ingredients')).toBeVisible();
 	await expect(sunday.locator('.name').first()).toBeHidden();
+	// The chosen tab is marked by a line, not only by a slightly lighter background.
+	const line = (name: string) =>
+		sunday
+			.locator('.tabs label', { hasText: name })
+			.evaluate((l) => getComputedStyle(l).borderBottomColor);
+	expect(await line('Qué cocinar')).toBe('rgba(0, 0, 0, 0)');
+	expect(await line('Ingredientes')).toBe('rgb(31, 107, 69)');
 });
 
 test('the session heading and tabs stay at the top while scrolling', async ({ page, request }) => {
