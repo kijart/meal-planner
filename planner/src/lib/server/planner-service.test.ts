@@ -1137,7 +1137,44 @@ describe('flexible week', () => {
 		await expect(togglePin(d, WEEK, { day: 1, meal: 'dinner' })).rejects.toBeInstanceOf(
 			HistoryWeekError
 		);
-		expect(resolveWeek(d, '2026-11-08').weekStart).toBe(SATURDAY);
+		expect(resolveWeek(d, '2026-11-08').weekStart).toBe(WEEK);
+	});
+
+	it('shows the stored week in progress after the main day changes', async () => {
+		const d = deps();
+		await generateDraft(d, WEEK, 1);
+		saveConfig(d.db, saturdayConfig());
+		expect(resolveWeek(d, null)).toMatchObject({ weekStart: WEEK, history: true });
+		expect(resolveWeek(d, SATURDAY)).toMatchObject({ weekStart: SATURDAY, history: false });
+	});
+
+	it('releases the freezer item of a pin on a meal no longer planned', async () => {
+		const d = deps();
+		const id = addFreezerItem(d.db, {
+			recipeId: 'lentejas',
+			recipeName: 'lentejas',
+			portions: 3.1,
+			frozenOn: '2026-10-01',
+			bestBefore: '2027-01-01',
+			reservedFor: { weekStart: WEEK, slot: { day: 6, meal: 'lunch' } }
+		});
+		saveDraft(d.db, {
+			weekStart: WEEK,
+			plan: {
+				weekStart: WEEK,
+				slots: [{ ...rs(6, 'lunch', 'lentejas', id), pinned: true }],
+				unmet: [],
+				meals: MEALS,
+				secondSessionDay: 3
+			},
+			cookDouble: []
+		});
+		const c = structuredClone(DEFAULT_CONFIG);
+		c.plannedMeals = c.plannedMeals.filter((m) => !(m.weekday === 6 && m.meal === 'lunch'));
+		c.quotas[0].count -= 1;
+		expect(saveSettings(d, c)).toEqual({ ok: true });
+		await generateDraft(d, WEEK, 1);
+		expect(listFreezer(d.db, d.today, FACTOR).find((i) => i.id === id)?.reservedFor).toBeNull();
 	});
 
 	it('an existing draft keeps its meals after the settings change', async () => {

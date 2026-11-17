@@ -115,6 +115,13 @@ export function releaseWeek(db: DatabaseSync, weekStart: string): Set<string> {
 	return new Set(kept.map((r) => r.recipe_id));
 }
 
+export function releaseItem(db: DatabaseSync, id: number, weekStart: string): void {
+	db.prepare(
+		`UPDATE freezer_items SET reserved_week = NULL, reserved_day = NULL, reserved_meal = NULL
+		 WHERE id = ? AND reserved_week = ?`
+	).run(id, weekStart);
+}
+
 export function reserveItem(
 	db: DatabaseSync,
 	id: number,

@@ -31,6 +31,7 @@ import {
 	addFreezerItem,
 	getPortions,
 	listFreezer,
+	releaseItem,
 	releaseWeek,
 	removeFreezerItem,
 	reserveItem,
@@ -289,8 +290,12 @@ export async function generateDraft(
 	const existing = getWeek(deps.db, weekStart);
 	const meals = plannedSlots(getConfig(deps.db));
 	// Pins on meals no longer planned are dropped, freeing their freezer items.
-	const pinned =
-		existing?.plan.slots.filter((s) => s.pinned && meals.some((m) => sameSlot(m, s.slot))) ?? [];
+	const pins = existing?.plan.slots.filter((s) => s.pinned) ?? [];
+	const pinned = pins.filter((s) => meals.some((m) => sameSlot(m, s.slot)));
+	for (const s of pins) {
+		if (!pinned.includes(s) && s.freezerItemId !== null)
+			releaseItem(deps.db, s.freezerItemId, weekStart);
+	}
 	const input = await generateInput(deps, weekStart, pinned);
 	const plan = generateWeek(input, createRng(seed));
 	return saveAndGet(deps, weekStart, plan, existing?.cookDouble ?? []);
