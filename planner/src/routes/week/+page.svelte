@@ -261,7 +261,7 @@
 					<div class="issue-head">
 						<span class="issue-name">{issue.name}</span>
 						{#if data.recipeBaseUrl}
-							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie URL -->
+							<!-- eslint-disable svelte/no-navigation-without-resolve -- external Mealie URL -->
 							<a
 								href="{data.recipeBaseUrl}{encodeURIComponent(issue.slug)}"
 								target="_blank"
@@ -270,6 +270,7 @@
 									(se abre en una pestaña nueva)</span
 								></a
 							>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/if}
 					</div>
 					<ul class="chips">

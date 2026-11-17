@@ -41,7 +41,6 @@ const ing = (
 	unit,
 	display
 });
-const byId = (...rs: Recipe[]) => new Map(rs.map((r) => [r.id, r]));
 
 describe('dishIngredients', () => {
 	it('dishIngredients groups scaled lines by dish in session order', () => {
