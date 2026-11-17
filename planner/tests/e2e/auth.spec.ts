@@ -55,6 +55,7 @@ test('logging out from Ajustes asks for the password again', async ({ page }) =>
 	await page.goto('/settings');
 	await logIn(page);
 	await expect(page).toHaveURL(/\/settings$/);
+	await page.locator('summary', { hasText: 'Cerrar sesión en este dispositivo' }).click();
 	await page.getByRole('button', { name: 'Cerrar sesión' }).click();
 	await expect(page).toHaveURL(/\/login/);
 	await page.goto('/week');

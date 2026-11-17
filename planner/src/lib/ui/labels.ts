@@ -143,3 +143,23 @@ export function freezeChips(slots: Slot[]): string[] {
 	for (const s of slots) counts.set(s.day, (counts.get(s.day) ?? 0) + 1);
 	return [...counts].map(([day, n]) => `❄ Congela ${n} para el ${dayName(day).toLowerCase()}`);
 }
+
+export function familySummary(members: { factor: number }[]): string {
+	const total = members.reduce((sum, m) => sum + (Number.isFinite(m.factor) ? m.factor : 0), 0);
+	const people = members.length === 1 ? '1 persona' : `${members.length} personas`;
+	const eat = members.length === 1 ? 'come' : 'comen';
+	const portions = portionFormat.format(Math.round(total * 100) / 100);
+	return `${people} · ${eat} ${portions} ${total === 1 ? 'ración' : 'raciones'} de adulto`;
+}
+
+export function varietySummary(weeks: number, midweekDay: Day): string {
+	const repeat =
+		weeks > 0 ? `No repetir en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}` : 'Se puede repetir';
+	return `${repeat} · sesión el ${dayName(midweekDay).toLowerCase()}`;
+}
+
+export function requirementsSummary(tags: RequirementTag[]): string {
+	return tags.length === 0
+		? 'Todas las recetas'
+		: tags.map((t) => REQUIREMENT_LABELS[t]).join(' · ');
+}

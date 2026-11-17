@@ -18,31 +18,48 @@ test.beforeEach(async ({ request }) => {
 const open = (page: Page) => page.goto('/settings', { waitUntil: 'networkidle' });
 const save = (page: Page) => page.getByRole('button', { name: 'Guardar configuración' }).click();
 const member = (page: Page, n: number) =>
-	page.getByRole('group', { name: `Miembro ${n}`, exact: true });
+	page.getByRole('group', { name: `Persona ${n}`, exact: true });
+
+const sectionSummary = (page: Page, title: string) =>
+	page.locator('summary').filter({
+		has: page.locator('.title', { hasText: new RegExp(`^${title}$`) })
+	});
+
+async function openSection(page: Page, title: string) {
+	const section = page.locator('details.section').filter({
+		has: page.locator('summary .title', { hasText: new RegExp(`^${title}$`) })
+	});
+	if (!(await section.evaluate((d: HTMLDetailsElement) => d.open)))
+		await section.locator('summary').click();
+}
 const exported = async (request: APIRequestContext) =>
 	(await request.get('/settings/export')).text();
 
 test('changing a portion factor updates the total and persists', async ({ page }) => {
 	await open(page);
+	await openSection(page, 'Familia');
 	await expect(page.getByText('Total: 3,1 raciones')).toBeVisible();
-	await member(page, 2).getByLabel('Factor de ración').fill('1.5');
+	await member(page, 2).getByLabel('Ración').fill('1.5');
 	await expect(page.getByText('Total: 3,3 raciones')).toBeVisible();
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	await page.reload({ waitUntil: 'networkidle' });
-	await expect(member(page, 2).getByLabel('Factor de ración')).toHaveValue('1.5');
+	await openSection(page, 'Familia');
+	await expect(member(page, 2).getByLabel('Ración')).toHaveValue('1.5');
 	await expect(page.getByText('Total: 3,3 raciones')).toBeVisible();
 });
 
 test('members can be added and removed, keeping at least one', async ({ page }) => {
 	await open(page);
-	await page.getByRole('button', { name: 'Añadir miembro' }).click();
+	await openSection(page, 'Familia');
+	await page.getByRole('button', { name: 'Añadir persona' }).click();
 	await expect(member(page, 5).getByLabel('Nombre')).toBeFocused();
 	await member(page, 5).getByLabel('Nombre').fill('Abuela');
 	await expect(page.getByText('Total: 4,1 raciones')).toBeVisible();
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	await page.reload({ waitUntil: 'networkidle' });
+	await openSection(page, 'Familia');
 	await expect(member(page, 5).getByLabel('Nombre')).toHaveValue('Abuela');
 	for (let i = 5; i > 1; i--)
 		await member(page, i)
@@ -57,14 +74,15 @@ test('quotas that do not add up to 9 show the error and save nothing', async ({
 }) => {
 	const before = await exported(request);
 	await open(page);
+	await openSection(page, 'Reparto semanal');
 	const reparto = page.getByRole('group', { name: 'Reparto semanal', exact: true });
-	await reparto.getByLabel('Legumbre').fill('2');
+	await reparto.getByLabel('Legumbre', { exact: true }).fill('2');
 	await expect(reparto.getByText('El reparto debe sumar 9 comidas (ahora 8)')).toBeVisible();
 	await save(page);
 	await expect(page.getByRole('alert')).toContainText('El reparto debe sumar 9 comidas (ahora 8)');
 	await expect(page.getByRole('status')).toHaveText('');
 	expect(await exported(request)).toBe(before);
-	await reparto.getByLabel('Legumbre').fill('3');
+	await reparto.getByLabel('Legumbre', { exact: true }).fill('3');
 	await expect(reparto.getByText('El reparto debe sumar 9 comidas')).toHaveCount(0);
 });
 
@@ -73,8 +91,9 @@ test('free slots count towards the total and zero quotas are dropped', async ({
 	request
 }) => {
 	await open(page);
+	await openSection(page, 'Reparto semanal');
 	const reparto = page.getByRole('group', { name: 'Reparto semanal', exact: true });
-	await reparto.getByLabel('Huevo').fill('0');
+	await reparto.getByLabel('Huevo', { exact: true }).fill('0');
 	await reparto.getByLabel('Cena del lunes').check();
 	await reparto.getByLabel('Cena del martes').check();
 	await save(page);
@@ -86,18 +105,23 @@ test('free slots count towards the total and zero quotas are dropped', async ({
 
 test('an invalid field shows an inline error linked to the input', async ({ page }) => {
 	await open(page);
-	await page.getByLabel('Peso de favoritas').fill('0');
+	await openSection(page, 'Variedad');
+	await page.getByLabel('Preferir favoritas').fill('0');
 	await save(page);
-	const input = page.getByLabel('Peso de favoritas');
+	const input = page.getByLabel('Preferir favoritas');
 	await expect(input).toHaveAttribute('aria-invalid', 'true');
 	const error = page.locator('p.error', { hasText: 'Indica un número mayor que 0' });
-	await expect(input).toHaveAttribute('aria-describedby', (await error.getAttribute('id'))!);
+	await expect(input).toHaveAttribute(
+		'aria-describedby',
+		new RegExp(`\\b${(await error.getAttribute('id'))!}\\b`)
+	);
 });
 
 test('an invalid requirement is linked from the error summary to the Recetas card', async ({
 	page
 }) => {
 	await open(page);
+	await openSection(page, 'Recetas');
 	const baby = page.getByRole('checkbox', { name: 'Aptas para bebé' });
 	await baby.evaluate((el: HTMLInputElement) => (el.value = 'sin-gluten'));
 	await save(page);
@@ -140,16 +164,65 @@ test('a settings form posted without the Recetas card keeps the requirements', a
 	expect(config.requirements).toEqual(['apto-bebe']);
 });
 
+test('sections start closed and show a summary', async ({ page }) => {
+	await open(page);
+	await expect(page.locator('details.section[open]')).toHaveCount(0);
+	await expect(sectionSummary(page, 'Familia')).toContainText(
+		'4 personas · comen 3,1 raciones de adulto'
+	);
+	await expect(sectionSummary(page, 'Reparto semanal')).toContainText('9 de 9 comidas repartidas');
+	await expect(sectionSummary(page, 'Recetas')).toContainText('Aptas para bebé');
+	await expect(page.getByRole('button', { name: 'Guardar configuración' })).toBeVisible();
+});
+
+test('an error opens its section and the summary link focuses the field', async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Variedad');
+	await page.getByLabel('Preferir favoritas').fill('0');
+	await sectionSummary(page, 'Variedad').click();
+	await save(page);
+	await expect(
+		page.locator('details.section', { has: sectionSummary(page, 'Variedad') })
+	).toHaveAttribute('open', '');
+	await page.getByRole('link', { name: 'Indica un número mayor que 0' }).click();
+	await expect(page.getByLabel('Preferir favoritas')).toBeFocused();
+});
+
+test('steppers change the quota and the progress', async ({ page }) => {
+	await open(page);
+	await openSection(page, 'Reparto semanal');
+	await page.getByRole('button', { name: 'Quitar una comida de Legumbre' }).click();
+	await expect(page.getByLabel('Legumbre', { exact: true })).toHaveValue('2');
+	await expect(page.getByRole('progressbar', { name: 'Comidas repartidas' })).toHaveAttribute(
+		'value',
+		'8'
+	);
+	await page.getByRole('button', { name: 'Añadir una comida de Legumbre' }).click();
+	await expect(page.getByLabel('Legumbre', { exact: true })).toHaveValue('3');
+});
+
+test('free slots grid keeps accessible names and fits a small phone', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await open(page);
+	await openSection(page, 'Reparto semanal');
+	await expect(page.getByRole('checkbox', { name: 'Cena del sábado' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Comida del domingo' })).not.toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Comida del lunes' })).toHaveCount(0);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test('export then import round-trips identically', async ({ page, request }) => {
 	const original = await exported(request);
 	const res = await request.get('/settings/export');
 	expect(res.headers()['content-type']).toContain('application/json');
 	expect(res.headers()['content-disposition']).toBe('attachment; filename="config.json"');
 	await open(page);
-	await page.getByLabel('Semanas sin repetir').fill('7');
+	await openSection(page, 'Variedad');
+	await page.getByLabel('No repetir un plato durante (semanas)').fill('7');
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	expect(await exported(request)).not.toBe(original);
+	await openSection(page, 'Importar configuración');
 	await page.getByLabel('Archivo de configuración').setInputFiles({
 		name: 'config.json',
 		mimeType: 'application/json',
@@ -157,7 +230,7 @@ test('export then import round-trips identically', async ({ page, request }) => 
 	});
 	await page.getByRole('button', { name: 'Importar' }).click();
 	await expect(page.getByRole('status')).toHaveText('Configuración importada');
-	await expect(page.getByLabel('Semanas sin repetir')).toHaveValue('3');
+	await expect(page.getByLabel('No repetir un plato durante (semanas)')).toHaveValue('3');
 	expect(await exported(request)).toBe(original);
 });
 
@@ -166,6 +239,7 @@ test('"Aptas para bebé" is checked by default and the choice persists', async (
 	request
 }) => {
 	await open(page);
+	await openSection(page, 'Recetas');
 	const baby = page.getByRole('checkbox', { name: 'Aptas para bebé' });
 	const salt = page.getByRole('checkbox', { name: 'Bajas en sal' });
 	await expect(baby).toBeChecked();
@@ -174,6 +248,7 @@ test('"Aptas para bebé" is checked by default and the choice persists', async (
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	await open(page);
+	await openSection(page, 'Recetas');
 	await expect(baby).toBeChecked();
 	await expect(salt).toBeChecked();
 	expect(JSON.parse(await exported(request)).requirements).toEqual(['apto-bebe', 'bajo-en-sal']);
@@ -182,6 +257,7 @@ test('"Aptas para bebé" is checked by default and the choice persists', async (
 test('importing invalid JSON shows an error', async ({ page, request }) => {
 	const before = await exported(request);
 	await open(page);
+	await openSection(page, 'Importar configuración');
 	await page.getByLabel('Archivo de configuración').setInputFiles({
 		name: 'config.json',
 		mimeType: 'application/json',
@@ -194,7 +270,7 @@ test('importing invalid JSON shows an error', async ({ page, request }) => {
 
 test('shows the Mealie status and never the token', async ({ page, request }) => {
 	await open(page);
-	await expect(page.getByText('Conectado (grupo casa)')).toBeVisible();
+	await expect(page.locator('summary', { hasText: 'Conectado (grupo casa)' })).toBeVisible();
 	expect(await page.content()).not.toContain('test-token');
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
 	await open(page);
@@ -204,6 +280,8 @@ test('shows the Mealie status and never the token', async ({ page, request }) =>
 
 test('has no axe violations', async ({ page }) => {
 	await open(page);
+	for (const title of ['Familia', 'Reparto semanal', 'Variedad', 'Recetas', 'Apariencia'])
+		await openSection(page, title);
 	const results = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 		.analyze();
@@ -212,7 +290,8 @@ test('has no axe violations', async ({ page }) => {
 
 test('has no axe violations with errors shown', async ({ page }) => {
 	await open(page);
-	await page.getByLabel('Legumbre').fill('2');
+	await openSection(page, 'Reparto semanal');
+	await page.getByLabel('Legumbre', { exact: true }).fill('2');
 	await save(page);
 	await expect(page.getByRole('alert')).toBeVisible();
 	const results = await new AxeBuilder({ page })
@@ -232,6 +311,7 @@ test('save and import buttons show a spinner while working', async ({ page, requ
 	await expect(saveButton.locator('.spinner')).toBeVisible();
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	await expect(saveButton).toBeEnabled();
+	await openSection(page, 'Importar configuración');
 	await page.getByLabel('Archivo de configuración').setInputFiles({
 		name: 'config.json',
 		mimeType: 'application/json',
@@ -252,13 +332,15 @@ test.describe('theme', () => {
 
 	test('choosing a theme applies it at once and keeps it per device', async ({ page }) => {
 		await open(page);
+		await openSection(page, 'Apariencia');
 		await expect(tema(page).getByLabel('Automático (según el sistema)')).toBeChecked();
 		await tema(page).getByLabel('Oscuro').check();
 		await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 		await expect(page.getByRole('status')).toHaveText('Tema guardado');
 
-		await page.reload();
+		await page.reload({ waitUntil: 'networkidle' });
 		await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+		await openSection(page, 'Apariencia');
 		await expect(tema(page).getByLabel('Oscuro')).toBeChecked();
 
 		await page
@@ -268,7 +350,8 @@ test.describe('theme', () => {
 		await expect(page).toHaveURL(/\/week$/);
 		await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 
-		await page.goto('/settings');
+		await page.goto('/settings', { waitUntil: 'networkidle' });
+		await openSection(page, 'Apariencia');
 		await tema(page).getByLabel('Automático (según el sistema)').check();
 		await expect(html(page)).not.toHaveAttribute('data-theme');
 		await expect(page.getByRole('status')).toHaveText('Tema guardado');
@@ -278,10 +361,12 @@ test.describe('theme', () => {
 
 	test('changing the theme keeps unsaved household edits', async ({ page }) => {
 		await open(page);
-		await member(page, 2).getByLabel('Factor de ración').fill('1.5');
+		await openSection(page, 'Familia');
+		await openSection(page, 'Apariencia');
+		await member(page, 2).getByLabel('Ración').fill('1.5');
 		await tema(page).getByLabel('Claro').check();
 		await expect(page.getByRole('status')).toHaveText('Tema guardado');
-		await expect(member(page, 2).getByLabel('Factor de ración')).toHaveValue('1.5');
+		await expect(member(page, 2).getByLabel('Ración')).toHaveValue('1.5');
 	});
 });
 
@@ -296,16 +381,19 @@ test.describe('without JavaScript', () => {
 
 	test('unchecking "Aptas para bebé" saves an empty list', async ({ page, request }) => {
 		await page.goto('/settings');
+		await openSection(page, 'Recetas');
 		await page.getByRole('checkbox', { name: 'Aptas para bebé' }).uncheck();
 		await save(page);
 		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 		await page.goto('/settings');
+		await openSection(page, 'Recetas');
 		await expect(page.getByRole('checkbox', { name: 'Aptas para bebé' })).not.toBeChecked();
 		expect(JSON.parse(await exported(request)).requirements).toEqual([]);
 	});
 
 	test('the theme is saved with its button', async ({ page }) => {
 		await page.goto('/settings');
+		await openSection(page, 'Apariencia');
 		await page.getByRole('group', { name: 'Tema' }).getByLabel('Claro').check();
 		await page.getByRole('button', { name: 'Guardar tema' }).click();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

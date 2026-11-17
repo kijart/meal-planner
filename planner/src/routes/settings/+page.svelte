@@ -1,14 +1,23 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { ALL_SLOTS, REQUIREMENT_TAGS } from '#lib/core/types.ts';
-	import type { HouseholdConfig, ProteinTag } from '#lib/core/types.ts';
+	import type { Day, HouseholdConfig, ProteinTag, RequirementTag } from '#lib/core/types.ts';
 	import { dayName } from '#lib/core/dates.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
+	import SettingsSection from '#lib/ui/SettingsSection.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
-	import { MEAL_LABELS, REQUIREMENT_LABELS, TAG_LABELS, portionsText } from '#lib/ui/labels.ts';
+	import {
+		MEAL_LABELS,
+		REQUIREMENT_LABELS,
+		TAG_LABELS,
+		familySummary,
+		portionsText,
+		requirementsSummary,
+		varietySummary
+	} from '#lib/ui/labels.ts';
 	import { THEMES, type Theme } from '#lib/ui/theme.ts';
 	import type { PageProps } from './$types';
 
@@ -101,10 +110,16 @@
 	const describedBy = (key: string, extra?: string | null) =>
 		[errors[key] ? errId(key) : null, extra].filter(Boolean).join(' ') || undefined;
 	const invalid = (key: string) => (errors[key] ? 'true' : undefined);
+	const VARIETY_KEYS = ['varietyWeeks', 'favoriteWeight', 'repeatWeight', 'midweekSessionDay'];
+	// Following a same-page link scrolls but does not move focus to a field.
+	function focusTarget(event: MouseEvent) {
+		const id = (event.currentTarget as HTMLAnchorElement).hash.slice(1);
+		document.getElementById(id)?.focus();
+	}
 	const summary = $derived(
 		Object.entries(errors).map(([key, message]) => ({
 			message,
-			href: `#${key === 'total' ? 'reparto' : key === 'freeSlots' ? 'free-slots' : key === 'members' ? 'familia' : idOf(key)}`
+			href: `#${key === 'total' ? 'reparto' : key === 'freeSlots' ? 'free-slots' : key === 'members' ? 'familia' : VARIETY_KEYS.includes(key) ? key : idOf(key)}`
 		}))
 	);
 
@@ -147,6 +162,59 @@
 		themeForm?.requestSubmit();
 	}
 
+	type Section = 'familia' | 'reparto' | 'variedad' | 'recetas';
+	function sectionOf(key: string): Section | null {
+		if (key.startsWith('members')) return 'familia';
+		if (key.startsWith('quota') || key === 'total' || key === 'freeSlots') return 'reparto';
+		if (VARIETY_KEYS.includes(key)) return 'variedad';
+		return key === 'requirements' ? 'recetas' : null;
+	}
+	const withErrors = (keys: string[]) => {
+		const open: Partial<Record<Section, boolean>> = {};
+		for (const key of keys) {
+			const section = sectionOf(key);
+			if (section) open[section] = true;
+		}
+		return open;
+	};
+	let opened: Record<Section, boolean> = $state({
+		familia: false,
+		reparto: false,
+		variedad: false,
+		recetas: false,
+		...untrack(() => withErrors(Object.keys(errors)))
+	});
+	$effect(() => {
+		for (const section of Object.keys(withErrors(Object.keys(errors))) as Section[])
+			opened[section] = true;
+	});
+
+	// The − / ＋ quota buttons need JavaScript; without it the numbers are typed.
+	let scripted = $state(false);
+	onMount(() => (scripted = true));
+	function stepQuota(tag: ProteinTag, delta: 1 | -1) {
+		const current = parse(quotas[tag]);
+		quotas[tag] = String(Math.max(0, (Number.isFinite(current) ? current : 0) + delta));
+	}
+
+	const dayLetters: Record<number, string> = {
+		0: 'D',
+		1: 'L',
+		2: 'M',
+		3: 'X',
+		4: 'J',
+		5: 'V',
+		6: 'S'
+	};
+	const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+	const offered = (day: number, meal: string) =>
+		ALL_SLOTS.some((s) => s.day === day && s.meal === meal);
+	const SHORT_THEME: Record<Theme, string> = {
+		system: 'Automático',
+		light: 'Claro',
+		dark: 'Oscuro'
+	};
+
 	let addButton: HTMLButtonElement | undefined;
 	function addMember() {
 		const key = nextKey++;
@@ -167,14 +235,17 @@
 
 <h1>Ajustes</h1>
 
-<section class="card" aria-labelledby="mealie-heading">
-	<h2 id="mealie-heading">Mealie</h2>
+<SettingsSection
+	title="Mealie"
+	summary={data.mealie.ok ? `Conectado (grupo ${data.mealie.groupSlug})` : 'Sin conexión'}
+	open={!data.mealie.ok}
+>
 	{#if data.mealie.ok}
-		<p>Conectado (grupo {data.mealie.groupSlug})</p>
+		<p>El planificador lee las recetas de Mealie y guarda allí la semana y la compra.</p>
 	{:else if data.mealieError}
 		<ErrorBanner message={data.mealieError} />
 	{/if}
-</section>
+</SettingsSection>
 
 <form method="POST" action="?/save" use:enhance={saveSubmit} novalidate>
 	{#if summary.length > 0}
@@ -183,118 +254,185 @@
 			<ul>
 				{#each summary as item (item.href)}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- same-page anchor -->
-					<li><a href={item.href}>{item.message}</a></li>
+					<li><a href={item.href} onclick={focusTarget}>{item.message}</a></li>
 				{/each}
 			</ul>
 		</div>
 	{/if}
 
-	<fieldset
-		class="card"
-		id="familia"
-		tabindex="-1"
-		aria-describedby={describedBy('members', 'members-total')}
+	<SettingsSection
+		title="Familia"
+		summary={familySummary(members.map((m) => ({ factor: parse(m.factor) })))}
+		bind:open={opened.familia}
 	>
-		<legend>Familia</legend>
-		{#if errors.members}<p class="error" id={errId('members')}>{errors.members}</p>{/if}
-		{#each members as m, i (m.key)}
-			<fieldset class="member">
-				<legend>Miembro {i + 1}</legend>
-				<div class="field">
-					<label for="member-{m.key}-name">Nombre</label>
-					<input
-						id="member-{m.key}-name"
-						name="members.{i}.name"
-						type="text"
-						autocomplete="off"
-						value={m.name}
-						oninput={(e) => (m.name = e.currentTarget.value)}
-						aria-invalid={invalid(`members.${i}.name`)}
-						aria-describedby={describedBy(`members.${i}.name`)}
-					/>
+		<fieldset id="familia" tabindex="-1" aria-describedby={describedBy('members', 'members-hint')}>
+			<legend class="visually-hidden">Familia</legend>
+			<p class="hint" id="members-hint">Cuánto come cada uno: 1 = un adulto, 0,5 = la mitad.</p>
+			{#if errors.members}<p class="error" id={errId('members')}>{errors.members}</p>{/if}
+			<div class="member-head" aria-hidden="true"><span>Nombre</span><span>Ración</span></div>
+			{#each members as m, i (m.key)}
+				<fieldset class="member">
+					<legend class="visually-hidden">Persona {i + 1}</legend>
+					<div class="member-row">
+						<label class="visually-hidden" for="member-{m.key}-name"
+							>Nombre de la persona {i + 1}</label
+						>
+						<input
+							id="member-{m.key}-name"
+							name="members.{i}.name"
+							type="text"
+							autocomplete="off"
+							value={m.name}
+							oninput={(e) => (m.name = e.currentTarget.value)}
+							aria-invalid={invalid(`members.${i}.name`)}
+							aria-describedby={describedBy(`members.${i}.name`)}
+						/>
+						<label class="visually-hidden" for="member-{m.key}-factor"
+							>Ración de la persona {i + 1}</label
+						>
+						<input
+							id="member-{m.key}-factor"
+							class="factor"
+							name="members.{i}.factor"
+							type="number"
+							step="0.1"
+							min="0.1"
+							inputmode="decimal"
+							value={m.factor}
+							oninput={(e) => (m.factor = e.currentTarget.value)}
+							aria-invalid={invalid(`members.${i}.factor`)}
+							aria-describedby={describedBy(`members.${i}.factor`)}
+						/>
+						<button
+							type="button"
+							class="remove"
+							disabled={members.length === 1}
+							onclick={() => removeMember(m.key)}
+							aria-label="Quitar a {m.name || `la persona ${i + 1}`}">✕</button
+						>
+					</div>
 					{#if errors[`members.${i}.name`]}
 						<p class="error" id={errId(`members.${i}.name`)}>{errors[`members.${i}.name`]}</p>
 					{/if}
-				</div>
-				<div class="field">
-					<label for="member-{m.key}-factor">Factor de ración</label>
-					<input
-						id="member-{m.key}-factor"
-						name="members.{i}.factor"
-						type="number"
-						step="0.1"
-						min="0.1"
-						inputmode="decimal"
-						value={m.factor}
-						oninput={(e) => (m.factor = e.currentTarget.value)}
-						aria-invalid={invalid(`members.${i}.factor`)}
-						aria-describedby={describedBy(`members.${i}.factor`)}
-					/>
 					{#if errors[`members.${i}.factor`]}
 						<p class="error" id={errId(`members.${i}.factor`)}>{errors[`members.${i}.factor`]}</p>
 					{/if}
-				</div>
-				<button type="button" disabled={members.length === 1} onclick={() => removeMember(m.key)}
-					>Quitar<span class="visually-hidden"> miembro {i + 1}</span></button
-				>
-			</fieldset>
-		{/each}
-		<button type="button" bind:this={addButton} onclick={addMember}>Añadir miembro</button>
-		<p class="total" id="members-total">Total: {portionsText(memberTotal)}</p>
-	</fieldset>
-
-	<fieldset
-		class="card"
-		id="reparto"
-		tabindex="-1"
-		aria-describedby={totalError ? 'quota-error' : undefined}
-	>
-		<legend>Reparto semanal</legend>
-		<div class="grid">
-			{#each TAGS as tag (tag)}
-				<div class="field">
-					<label for={idOf(`quota.${tag}`)}>{TAG_LABELS[tag]}</label>
-					<input
-						id={idOf(`quota.${tag}`)}
-						name="quota.{tag}"
-						type="number"
-						step="1"
-						min="0"
-						inputmode="numeric"
-						value={quotas[tag]}
-						oninput={(e) => (quotas[tag] = e.currentTarget.value)}
-						aria-invalid={invalid(`quota.${tag}`)}
-						aria-describedby={describedBy(`quota.${tag}`, totalError ? 'quota-error' : null)}
-					/>
-					{#if errors[`quota.${tag}`]}
-						<p class="error" id={errId(`quota.${tag}`)}>{errors[`quota.${tag}`]}</p>
-					{/if}
-				</div>
+				</fieldset>
 			{/each}
-		</div>
-		<fieldset id="free-slots" tabindex="-1">
-			<legend>Huecos libres</legend>
-			{#if errors.freeSlots}<p class="error">{errors.freeSlots}</p>{/if}
-			<div class="grid">
-				{#each ALL_SLOTS as slot (slotKey(slot))}
-					<label class="check">
-						<input type="checkbox" name="freeSlot" value={slotKey(slot)} bind:group={freeSlots} />
-						{MEAL_LABELS[slot.meal]} del {dayName(slot.day).toLowerCase()}
-					</label>
+			<button type="button" class="add" bind:this={addButton} onclick={addMember}
+				><span aria-hidden="true">＋ </span>Añadir persona</button
+			>
+			<p class="total" id="members-total">Total: {portionsText(memberTotal)}</p>
+		</fieldset>
+	</SettingsSection>
+
+	<SettingsSection
+		title="Reparto semanal"
+		summary={`${quotaTotal} de ${TOTAL_SLOTS} comidas repartidas`}
+		bind:open={opened.reparto}
+	>
+		<fieldset
+			id="reparto"
+			tabindex="-1"
+			aria-describedby={[totalError ? 'quota-error' : null, 'quota-hint'].filter(Boolean).join(' ')}
+		>
+			<legend class="visually-hidden">Reparto semanal</legend>
+			<p class="hint" id="quota-hint">Cuántas comidas de cada tipo. Debe sumar {TOTAL_SLOTS}.</p>
+			<div class="quotas">
+				{#each TAGS as tag (tag)}
+					<div class="quota">
+						<label for={idOf(`quota.${tag}`)}>{TAG_LABELS[tag]}</label>
+						<div class="stepper">
+							{#if scripted}
+								<button
+									type="button"
+									aria-label="Quitar una comida de {TAG_LABELS[tag]}"
+									onclick={() => stepQuota(tag, -1)}>−</button
+								>
+							{/if}
+							<input
+								id={idOf(`quota.${tag}`)}
+								name="quota.{tag}"
+								type="number"
+								step="1"
+								min="0"
+								inputmode="numeric"
+								value={quotas[tag]}
+								oninput={(e) => (quotas[tag] = e.currentTarget.value)}
+								aria-invalid={invalid(`quota.${tag}`)}
+								aria-describedby={describedBy(`quota.${tag}`, totalError ? 'quota-error' : null)}
+							/>
+							{#if scripted}
+								<button
+									type="button"
+									aria-label="Añadir una comida de {TAG_LABELS[tag]}"
+									onclick={() => stepQuota(tag, 1)}>＋</button
+								>
+							{/if}
+						</div>
+						{#if errors[`quota.${tag}`]}
+							<p class="error" id={errId(`quota.${tag}`)}>{errors[`quota.${tag}`]}</p>
+						{/if}
+					</div>
 				{/each}
 			</div>
+			<fieldset id="free-slots" tabindex="-1">
+				<legend>Huecos libres (sin plato)</legend>
+				{#if errors.freeSlots}<p class="error">{errors.freeSlots}</p>{/if}
+				<table class="slots">
+					<thead>
+						<tr>
+							<td></td>
+							{#each WEEK_DAYS as day (day)}
+								<th scope="col"><abbr title={dayName(day)}>{dayLetters[day]}</abbr></th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each ['lunch', 'dinner'] as const as meal (meal)}
+							<tr>
+								<th scope="row">{MEAL_LABELS[meal]}</th>
+								{#each WEEK_DAYS as day (day)}
+									<td class:na={!offered(day, meal)}>
+										{#if offered(day, meal)}
+											<input
+												type="checkbox"
+												name="freeSlot"
+												value={slotKey({ day, meal })}
+												bind:group={freeSlots}
+												aria-label="{MEAL_LABELS[meal]} del {dayName(day).toLowerCase()}"
+											/>
+										{/if}
+									</td>
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</fieldset>
+			<div class="progress">
+				<progress
+					max={TOTAL_SLOTS}
+					value={Math.min(quotaTotal, TOTAL_SLOTS)}
+					aria-label="Comidas repartidas"
+				></progress>
+				<p class="total">{quotaTotal} de {TOTAL_SLOTS} comidas</p>
+			</div>
+			<div aria-live="polite">
+				{#if totalError}<p class="error" id="quota-error">{totalError}</p>{/if}
+			</div>
 		</fieldset>
-		<p class="total">Comidas repartidas: {quotaTotal} de {TOTAL_SLOTS}</p>
-		<div aria-live="polite">
-			{#if totalError}<p class="error" id="quota-error">{totalError}</p>{/if}
-		</div>
-	</fieldset>
+	</SettingsSection>
 
-	<fieldset class="card">
-		<legend>Variedad</legend>
-		<div class="grid">
+	<SettingsSection
+		title="Variedad"
+		summary={varietySummary(parse(String(varietyWeeks)) || 0, Number(midweekSessionDay) as Day)}
+		bind:open={opened.variedad}
+	>
+		<fieldset>
+			<legend class="visually-hidden">Variedad</legend>
 			<div class="field">
-				<label for="varietyWeeks">Semanas sin repetir</label>
+				<label for="varietyWeeks">No repetir un plato durante (semanas)</label>
 				<input
 					id="varietyWeeks"
 					name="varietyWeeks"
@@ -311,7 +449,8 @@
 					</p>{/if}
 			</div>
 			<div class="field">
-				<label for="favoriteWeight">Peso de favoritas</label>
+				<label for="favoriteWeight">Preferir favoritas</label>
+				<p class="hint" id="favoriteWeight-hint">2 = el doble de probable que otro plato.</p>
 				<input
 					id="favoriteWeight"
 					name="favoriteWeight"
@@ -321,14 +460,15 @@
 					inputmode="decimal"
 					bind:value={favoriteWeight}
 					aria-invalid={invalid('favoriteWeight')}
-					aria-describedby={describedBy('favoriteWeight')}
+					aria-describedby={describedBy('favoriteWeight', 'favoriteWeight-hint')}
 				/>
 				{#if errors.favoriteWeight}<p class="error" id={errId('favoriteWeight')}>
 						{errors.favoriteWeight}
 					</p>{/if}
 			</div>
 			<div class="field">
-				<label for="repeatWeight">Peso de repeticiones</label>
+				<label for="repeatWeight">Penalizar repetidos</label>
+				<p class="hint" id="repeatWeight-hint">2 = la mitad de probable si salió hace poco.</p>
 				<input
 					id="repeatWeight"
 					name="repeatWeight"
@@ -338,7 +478,7 @@
 					inputmode="decimal"
 					bind:value={repeatWeight}
 					aria-invalid={invalid('repeatWeight')}
-					aria-describedby={describedBy('repeatWeight')}
+					aria-describedby={describedBy('repeatWeight', 'repeatWeight-hint')}
 				/>
 				{#if errors.repeatWeight}<p class="error" id={errId('repeatWeight')}>
 						{errors.repeatWeight}
@@ -361,41 +501,48 @@
 					<p class="error" id={errId('midweekSessionDay')}>{errors.midweekSessionDay}</p>
 				{/if}
 			</div>
-		</div>
-	</fieldset>
+		</fieldset>
+	</SettingsSection>
 
-	<fieldset
-		class="card"
-		id={idOf('requirements')}
-		tabindex="-1"
-		aria-describedby={describedBy('requirements', 'requirements-hint')}
+	<SettingsSection
+		title="Recetas"
+		summary={requirementsSummary(requirements as RequirementTag[])}
+		bind:open={opened.recetas}
 	>
-		<legend>Recetas</legend>
-		<input type="hidden" name="requirementsShown" value="1" />
-		<p id="requirements-hint">Solo recetas que sean:</p>
-		{#if errors.requirements}<p class="error" id={errId('requirements')}>
-				{errors.requirements}
-			</p>{/if}
-		{#each REQUIREMENT_TAGS as tag (tag)}
-			<label class="check">
-				<input type="checkbox" name="requirement" value={tag} bind:group={requirements} />
-				{REQUIREMENT_LABELS[tag]}
-			</label>
-		{/each}
-	</fieldset>
+		<fieldset
+			id={idOf('requirements')}
+			tabindex="-1"
+			aria-describedby={describedBy('requirements', 'requirements-hint')}
+		>
+			<legend class="visually-hidden">Recetas</legend>
+			<input type="hidden" name="requirementsShown" value="1" />
+			<p class="hint" id="requirements-hint">Solo recetas que sean:</p>
+			{#if errors.requirements}<p class="error" id={errId('requirements')}>
+					{errors.requirements}
+				</p>{/if}
+			{#each REQUIREMENT_TAGS as tag (tag)}
+				<label class="check">
+					<input type="checkbox" name="requirement" value={tag} bind:group={requirements} />
+					{REQUIREMENT_LABELS[tag]}
+				</label>
+			{/each}
+		</fieldset>
+	</SettingsSection>
 
-	<button type="submit" class="primary" disabled={saving.active}
+	<button type="submit" class="primary save" disabled={saving.active}
 		><BusyLabel busy={saving.active} idle="Guardar configuración" working="Guardando…" /></button
 	>
 </form>
 
-<section class="card" aria-labelledby="export-heading">
-	<h2 id="export-heading">Exportar configuración</h2>
+<SettingsSection title="Exportar configuración" summary="Familia, reparto, variedad y recetas">
 	<p><a href={resolve('/settings/export')} download="config.json">Descargar config.json</a></p>
-</section>
+</SettingsSection>
 
-<section class="card" aria-labelledby="import-heading">
-	<h2 id="import-heading">Importar configuración</h2>
+<SettingsSection
+	title="Importar configuración"
+	summary="Desde un config.json"
+	open={Boolean(importForm && 'formError' in importForm && importForm.formError)}
+>
 	{#if importForm && 'formError' in importForm && importForm.formError}
 		<ErrorBanner message={importForm.formError} />
 	{/if}
@@ -413,10 +560,9 @@
 			><BusyLabel busy={importing.active} idle="Importar" working="Importando…" /></button
 		>
 	</form>
-</section>
+</SettingsSection>
 
-<section class="card" aria-labelledby="theme-heading">
-	<h2 id="theme-heading">Apariencia</h2>
+<SettingsSection title="Apariencia" summary={SHORT_THEME[theme]}>
 	<form method="POST" action="?/theme" use:enhance={themeSubmit} bind:this={themeForm}>
 		<fieldset>
 			<legend>Tema</legend>
@@ -431,15 +577,14 @@
 			><BusyLabel busy={themeSaving.active} idle="Guardar tema" working="Guardando…" /></button
 		>
 	</form>
-</section>
+</SettingsSection>
 
 {#if data.passwordProtected}
-	<section class="card" aria-labelledby="session-heading">
-		<h2 id="session-heading">Sesión</h2>
+	<SettingsSection title="Sesión" summary="Cerrar sesión en este dispositivo">
 		<form method="POST" action="/login?/logout">
 			<button type="submit">Cerrar sesión</button>
 		</form>
-	</section>
+	</SettingsSection>
 {/if}
 
 <style>
@@ -476,30 +621,129 @@
 		border-color: var(--danger);
 		border-width: 2px;
 	}
-	section,
-	fieldset.card {
-		margin: 0 0 var(--space);
-	}
 	fieldset {
 		min-width: 0;
-	}
-	fieldset:not(.card) {
-		margin: 0 0 var(--space);
-		padding: var(--space);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-	}
-	form button.primary {
-		margin-bottom: var(--space);
+		margin: 0;
+		padding: 0;
+		border: 0;
 	}
 	legend {
-		padding: 0 0.25rem;
+		padding: 0;
 		font-weight: 700;
 	}
-	.grid {
+	.hint {
+		margin: 0 0 0.5rem;
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+	.member-head,
+	.member-row {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-		gap: 0 var(--space);
+		grid-template-columns: minmax(0, 1fr) 5rem 2.75rem;
+		gap: 0.5rem;
+		align-items: center;
+	}
+	.member-head {
+		color: var(--muted);
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+	.member {
+		margin-top: 0.5rem;
+	}
+	.member-row input {
+		width: 100%;
+	}
+	.remove {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		padding: 0;
+		font-weight: 700;
+	}
+	.add {
+		margin-top: 0.75rem;
+	}
+	.quotas {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+		gap: 0.75rem var(--space);
+		margin-bottom: var(--space);
+	}
+	.stepper {
+		display: flex;
+		width: fit-content;
+		border: 1px solid var(--control-border);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.stepper button {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		border: 0;
+		border-radius: 0;
+		background: var(--skeleton);
+		color: var(--text);
+		font-size: 1.125rem;
+		font-weight: 700;
+	}
+	.stepper input:not([type='checkbox']) {
+		width: 3.5rem;
+		border: 0;
+		border-radius: 0;
+		text-align: center;
+	}
+	.slots {
+		width: 100%;
+		max-width: 26rem;
+		table-layout: fixed;
+		border-collapse: collapse;
+		margin-top: 0.5rem;
+	}
+	.slots th[scope='row'],
+	.slots thead td {
+		width: 4.25rem;
+	}
+	.slots th,
+	.slots td {
+		padding: 0.125rem;
+		text-align: center;
+	}
+	.slots th[scope='row'] {
+		padding-right: 0.5rem;
+		text-align: left;
+		font-weight: 600;
+	}
+	.slots abbr {
+		text-decoration: none;
+		color: var(--muted);
+		font-weight: 600;
+	}
+	.slots input {
+		display: block;
+		width: 1.5rem;
+		height: 1.5rem;
+		margin: 0.625rem auto;
+	}
+	.slots td.na {
+		background: repeating-linear-gradient(
+			45deg,
+			var(--skeleton),
+			var(--skeleton) 3px,
+			transparent 3px,
+			transparent 6px
+		);
+		border-radius: var(--radius);
+	}
+	.progress {
+		margin-top: var(--space);
+	}
+	progress {
+		width: 100%;
+		height: 0.5rem;
+		accent-color: var(--accent);
+	}
+	.save {
+		margin: 0.25rem 0 var(--space);
 	}
 	.error {
 		margin: 0.25rem 0 0;

@@ -3,6 +3,7 @@ import {
 	dateText,
 	eatDaysText,
 	expiresSoon,
+	familySummary,
 	freezeChips,
 	cookingText,
 	keepingText,
@@ -11,11 +12,13 @@ import {
 	mealieErrorText,
 	noWeekText,
 	portionsText,
+	requirementsSummary,
 	reservedText,
 	sessionHeading,
 	shortDateText,
 	TAG_LABELS,
 	unmetMessage,
+	varietySummary,
 	weekHeading
 } from './labels';
 
@@ -158,5 +161,19 @@ describe('dish detail texts', () => {
 	it('writes short dates, with the year only when it is not this year', () => {
 		expect(shortDateText('2026-11-02', '2026-11-17')).toBe('2 nov');
 		expect(shortDateText('2027-02-02', '2026-11-17')).toBe('2 feb 2027');
+	});
+
+	it('summarises the settings sections', () => {
+		expect(familySummary([{ factor: 1 }, { factor: 1.3 }, { factor: 0.5 }, { factor: 0.3 }])).toBe(
+			'4 personas · comen 3,1 raciones de adulto'
+		);
+		expect(familySummary([{ factor: 1 }])).toBe('1 persona · come 1 ración de adulto');
+		expect(varietySummary(3, 3)).toBe('No repetir en 3 semanas · sesión el miércoles');
+		expect(varietySummary(0, 2)).toBe('Se puede repetir · sesión el martes');
+		expect(varietySummary(1, 4)).toBe('No repetir en 1 semana · sesión el jueves');
+		expect(requirementsSummary(['apto-bebe', 'bajo-en-sal'])).toBe(
+			'Aptas para bebé · Bajas en sal'
+		);
+		expect(requirementsSummary([])).toBe('Todas las recetas');
 	});
 });
