@@ -205,9 +205,13 @@ describe('dish detail texts', () => {
 			'4 personas · comen 3,1 raciones de adulto'
 		);
 		expect(familySummary([{ factor: 1 }])).toBe('1 persona · come 1 ración de adulto');
-		expect(varietySummary(3)).toBe('No repetir en 3 semanas');
-		expect(varietySummary(0)).toBe('Se puede repetir');
-		expect(varietySummary(1)).toBe('No repetir en 1 semana');
+		expect(varietySummary(3, 2, 2)).toBe(
+			'No repetir en 3 semanas · favoritas ×2 · repetir en la semana ×2'
+		);
+		expect(varietySummary(0, 1.5, 0.5)).toBe(
+			'Se puede repetir · favoritas ×1,5 · repetir en la semana ×0,5'
+		);
+		expect(varietySummary(1, NaN, 2)).toBe('No repetir en 1 semana · repetir en la semana ×2');
 		expect(cookingDaysSummary(0, 3)).toBe('Domingo · segunda el miércoles');
 		expect(cookingDaysSummary(0, null)).toBe('Domingo · sin segunda sesión');
 		expect(requirementsSummary(['apto-bebe', 'bajo-en-sal'])).toBe(

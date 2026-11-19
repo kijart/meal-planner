@@ -196,6 +196,17 @@ test('household settings and their save button are set apart from other options'
 	await expect(household.locator('summary .title', { hasText: 'Apariencia' })).toHaveCount(0);
 });
 
+test('the variety summary names all three options and follows edits', async ({ page }) => {
+	await open(page);
+	const summary = sectionSummary(page, 'Variedad');
+	await expect(summary).toContainText(
+		'No repetir en 3 semanas · favoritas ×2 · repetir en la semana ×2'
+	);
+	await openSection(page, 'Variedad');
+	await page.getByLabel('Repetir en la semana').fill('1.5');
+	await expect(summary).toContainText('repetir en la semana ×1,5');
+});
+
 test('an error opens its section and the summary link focuses the field', async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Variedad');

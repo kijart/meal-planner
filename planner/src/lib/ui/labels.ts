@@ -173,10 +173,14 @@ export function familySummary(members: { factor: number }[]): string {
 	return `${people} · ${eat} ${portions} ${total === 1 ? 'ración' : 'raciones'} de adulto`;
 }
 
-export function varietySummary(weeks: number): string {
-	return weeks > 0
-		? `No repetir en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`
-		: 'Se puede repetir';
+export function varietySummary(weeks: number, favoriteWeight: number, repeatWeight: number) {
+	const parts = [
+		weeks > 0 ? `No repetir en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}` : 'Se puede repetir'
+	];
+	const factor = (n: number) => `×${portionFormat.format(n)}`;
+	if (favoriteWeight > 0) parts.push(`favoritas ${factor(favoriteWeight)}`);
+	if (repeatWeight > 0) parts.push(`repetir en la semana ${factor(repeatWeight)}`);
+	return parts.join(' · ');
 }
 
 export function cookingDaysSummary(main: Weekday, second: Weekday | null): string {

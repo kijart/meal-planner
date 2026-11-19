@@ -504,7 +504,11 @@
 
 		<SettingsSection
 			title="Variedad"
-			summary={varietySummary(parse(String(varietyWeeks)) || 0)}
+			summary={varietySummary(
+				parse(String(varietyWeeks)) || 0,
+				parse(String(favoriteWeight)),
+				parse(String(repeatWeight))
+			)}
 			bind:open={opened.variedad}
 		>
 			<fieldset>
@@ -545,8 +549,10 @@
 						</p>{/if}
 				</div>
 				<div class="field">
-					<label for="repeatWeight">Penalizar repetidos</label>
-					<p class="hint" id="repeatWeight-hint">2 = la mitad de probable si salió hace poco.</p>
+					<label for="repeatWeight">Repetir en la semana</label>
+					<p class="hint" id="repeatWeight-hint">
+						2 = el doble de probable cocinar un plato para dos días.
+					</p>
 					<input
 						id="repeatWeight"
 						name="repeatWeight"

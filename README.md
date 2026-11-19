@@ -17,7 +17,7 @@ The interface is in Spanish. Code and documentation are in English.
   - the family and how much each person eats;
   - which meals of the week are planned (lunch and dinner, any day) and how many of each protein;
   - the cooking days: a main session, which starts the planner's week, and an optional second one;
-  - variety (weeks without repeating a dish, preference for favourites);
+  - variety (weeks without repeating a dish, preference for favourites, how often one dish covers two days of the same week);
   - recipe requirements (suitable for a baby, low in salt).
     Settings can be exported and imported as JSON.
 - **Keeping rules:** a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
