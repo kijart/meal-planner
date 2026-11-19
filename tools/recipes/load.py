@@ -44,10 +44,12 @@ def index(path):
     return {x["name"].lower(): x for x in call("GET", f"{path}?perPage=-1")["items"]}
 
 
-def ensure(cache, path, name, extra=None):
+def ensure(cache, path, name, extra=None, plural=None):
     key = name.lower()
     if key not in cache:
-        cache[key] = call("POST", path, {"name": name, **(extra or {})})
+        cache[key] = call("POST", path, {"name": name, "pluralName": plural, **(extra or {})})
+    elif plural and not cache[key].get("pluralName"):
+        cache[key] = call("PUT", f"{path}/{cache[key]['id']}", {**cache[key], "pluralName": plural})
     return cache[key]
 
 
@@ -64,8 +66,12 @@ def main(file):
         full = call("GET", f"/api/recipes/{slug}")
         ingredients = []
         for i in r["ingredients"]:
-            food = ensure(foods, "/api/foods", i["food"]) if i.get("food") else None
-            unit = ensure(units, "/api/units", i["unit"], {"abbreviation": i["unit"]}) if i.get("unit") else None
+            food = ensure(foods, "/api/foods", i["food"], plural=i.get("foodPlural")) if i.get("food") else None
+            unit = (
+                ensure(units, "/api/units", i["unit"], {"abbreviation": i["unit"]}, i.get("unitPlural"))
+                if i.get("unit")
+                else None
+            )
             ingredients.append({
                 "quantity": i.get("quantity") or 0,
                 "unit": {"id": unit["id"], "name": unit["name"]} if unit else None,

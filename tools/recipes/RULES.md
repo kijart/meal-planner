@@ -20,7 +20,8 @@ Produce a JSON array of recipes, in exactly this shape:
   },
   "ingredients": [
     {"quantity": 600, "unit": "g", "food": "merluza", "note": "en lomos", "text": "600 g de lomos de merluza"},
-    {"quantity": 2, "unit": null, "food": "patata", "note": "medianas", "text": "2 patatas medianas"},
+    {"quantity": 2, "unit": null, "food": "patata", "foodPlural": "patatas", "note": "medianas", "text": "2 patatas medianas"},
+    {"quantity": 10, "unit": "loncha", "unitPlural": "lonchas", "food": "jamón serrano", "note": "", "text": "10 lonchas de jamón serrano"},
     {"quantity": null, "unit": null, "food": "sal", "note": "al gusto", "text": "Sal"}
   ],
   "steps": ["Paso 1 …", "Paso 2 …"],
@@ -42,7 +43,10 @@ Produce a JSON array of recipes, in exactly this shape:
 - **Ingredients:**
   - `food` is the canonical Spanish name: **singular, lowercase, no "de"** ("cebolla", "zanahoria", "lenteja pardina", "aceite de oliva virgen extra", "tomate triturado").
   - Use the same name for the same food across recipes, so the shopping list adds them up.
-  - `unit` is one of `g`, `kg`, `ml`, `L`, `cucharada`, `cucharadita`, `diente`, `pizca`, `lata`, `manojo`, `rama`, `hoja`, or `null` for countable items ("2 zanahorias" → quantity 2, unit null, food "zanahoria").
+  - `unit` is the measure, singular: `g`, `kg`, `ml`, `L`, `cucharada`, `cucharadita`, `pizca`, or a counted unit already in Mealie (`diente`, `lata`, `manojo`, `rama`, `hoja`, `loncha`, `sobre`, `taza`, `vaso`, `tallo`, `trozo`, `rodaja`, `filete`, `lomo`, `cabeza`, `puñado`, `gota`, `onza`…). Use `null` only for whole pieces of the food ("2 zanahorias" → quantity 2, unit null, food "zanahoria").
+  - The measure always goes in `unit`, never in `note`: "10 lonchas de jamón serrano" is unit `loncha`, not unit `null` with note "en lonchas". `note` keeps only size and preparation ("pequeño, picado").
+  - When the measure names a different cut or product, change the food instead: "4 alitas de pollo" is food "alita de pollo", not "pollo troceado" with note "alitas".
+  - `foodPlural` and `unitPlural` give the plural name ("cebollas", "lonchas"). Set `foodPlural` for every food counted in pieces and `unitPlural` for every counted unit; the planner and Mealie show them when the quantity is above 1. They are required when the food or unit is new, and the loader also fills them in on existing ones that lack them. Measured foods ("arroz", "harina de trigo") need no plural.
   - `quantity` is a number, or `null` for "al gusto".
   - `text` is the original line.
 - **steps:** clear, numbered-free sentences. Rewrite them in new wording and keep them concise. Never copy long passages verbatim.
