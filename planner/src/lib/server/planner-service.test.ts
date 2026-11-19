@@ -1337,7 +1337,7 @@ describe('clearData', () => {
 		const deps = { db, client, today: TODAY };
 		await expect(loadWeek(deps, WEEK)).resolves.toBeTruthy();
 		await expect(confirmWeek(deps, WEEK)).resolves.toBeTruthy();
-		await expect(generateDraft(deps, '2026-11-22')).resolves.toBeTruthy();
+		await expect(generateDraft(deps, '2026-11-22', 7)).resolves.toBeTruthy();
 		expect(getWeek(db, WEEK)).not.toBeNull();
 	});
 
