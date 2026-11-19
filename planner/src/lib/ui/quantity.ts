@@ -11,6 +11,20 @@ const PLURALS: Record<string, string> = {
 	cucharadita: 'cucharaditas',
 	pizca: 'pizcas'
 };
+// After these units Spanish names the pieces in plural: «1 bandeja de champiñones».
+const GROUPS = new Set([
+	'bandeja',
+	'paquete',
+	'bolsa',
+	'puñado',
+	'taza',
+	'tazón',
+	'lata',
+	'bote',
+	'tarro',
+	'caja',
+	'manojo'
+]);
 const FRACTIONS: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 
 function withFraction(value: number): string {
@@ -71,6 +85,9 @@ export function ingredientText(line: {
 }): string {
 	if (line.quantity === null) return `${line.food} (al gusto)`;
 	const { text, shown } = rounded(line.quantity, line.unit, line.unitPlural);
-	if (line.unit !== null) return `${text} de ${line.food}`;
+	if (line.unit !== null) {
+		const food = GROUPS.has(line.unit) && line.foodPlural ? line.foodPlural : line.food;
+		return `${text} de ${food}`;
+	}
 	return `${text} ${shown > 1 && line.foodPlural ? line.foodPlural : line.food}`;
 }

@@ -91,6 +91,19 @@ describe('ingredientText', () => {
 		);
 	});
 
+	it('uses the plural food after a container or bunch unit', () => {
+		const champi = { food: 'champiñón', foodPlural: 'champiñones' };
+		expect(
+			ingredientText({ ...champi, unit: 'bandeja', unitPlural: 'bandejas', quantity: 1 })
+		).toBe('1 bandeja de champiñones');
+		expect(
+			ingredientText({ ...champi, unit: 'bandeja', unitPlural: 'bandejas', quantity: 2 })
+		).toBe('2 bandejas de champiñones');
+		expect(ingredientText({ food: 'arroz', foodPlural: null, unit: 'taza', quantity: 1 })).toBe(
+			'1 taza de arroz'
+		);
+	});
+
 	it('keeps the food singular after a unit', () => {
 		expect(ingredientText({ food: 'ajo', foodPlural: 'ajos', quantity: 3, unit: 'diente' })).toBe(
 			'3 dientes de ajo'
