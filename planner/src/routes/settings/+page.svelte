@@ -98,7 +98,13 @@
 	const showConfirm = $derived(clearTargets.length > 0 && !cleared);
 	let confirmHeading: HTMLHeadingElement | undefined = $state();
 	const previewing = createPending({ after: () => confirmHeading?.focus() });
-	const clearing = createPending({ blockPage: true, status: 'Borrando…' });
+	let clearDone: HTMLParagraphElement | undefined = $state();
+	// The confirmation panel goes away: focus the outcome, or the panel again after a failure.
+	const clearing = createPending({
+		blockPage: true,
+		status: 'Borrando…',
+		after: (result) => (result.type === 'success' ? clearDone : confirmHeading)?.focus()
+	});
 	const errors: Record<string, string> = $derived(
 		(saveForm && 'errors' in saveForm ? saveForm.errors : undefined) ?? {}
 	);
@@ -705,7 +711,7 @@
 		open={Boolean(clearForm)}
 	>
 		{#if cleared}
-			<p class="done">{clearedText(cleared)}</p>
+			<p class="done" tabindex="-1" bind:this={clearDone}>{clearedText(cleared)}</p>
 		{/if}
 		{#if clearError}
 			<ErrorBanner message={clearError} />

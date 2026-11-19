@@ -642,6 +642,7 @@ test.describe('clearing data', () => {
 		await expect(page.locator('p.status[role="status"]')).toHaveText(
 			'Datos borrados: semanas y congelador.'
 		);
+		await expect(section(page).getByText('Datos borrados: semanas y congelador.')).toBeFocused();
 		expect(counts()).toEqual({ weeks: 0, freezer: 0 });
 		const calls = (await (await request.get(`${MOCK}/__calls`)).json()) as {
 			method: string;
@@ -682,6 +683,7 @@ test.describe('clearing data', () => {
 			)
 		).toBeVisible();
 		expect(counts()).toEqual({ weeks: 1, freezer: 1 });
+		await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toBeFocused();
 	});
 
 	test('the options and the confirmation have no axe violations', async ({ page }) => {
