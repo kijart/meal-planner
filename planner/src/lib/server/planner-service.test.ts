@@ -1341,6 +1341,61 @@ describe('clearData', () => {
 		expect(getWeek(db, WEEK)).not.toBeNull();
 	});
 
+	it('a freezer item added after clearing is never taken by a kept week', async () => {
+		const { db, client } = await confirmed();
+		await clearData({ db, client, today: TODAY }, ['freezer']);
+		const fresh = addFreezerItem(db, {
+			recipeId: 'r9',
+			recipeName: 'Nuevo',
+			portions: 3.1,
+			frozenOn: TODAY,
+			bestBefore: '2027-01-01',
+			reservedFor: null
+		});
+		await confirmWeek({ db, client, today: TODAY }, WEEK);
+		expect(listFreezer(db, TODAY, FACTOR).find((i) => i.id === fresh)?.reservedFor).toBeNull();
+	});
+
+	it('a Mealie failure on a later week leaves the earlier ones unconfirmed', async () => {
+		const { db, client } = await confirmed();
+		const { client: second } = fakeClient();
+		await confirmWeek({ db, client: second, today: TODAY }, '2026-11-22');
+		const laterIds = new Set(getWeek(db, '2026-11-22')!.mealie!.planEntryIds);
+		const failing: MealieClient = {
+			...client,
+			async deletePlanEntry(id) {
+				if (laterIds.has(id)) throw new MealieError('boom', 500);
+			}
+		};
+		await expect(clearData({ db, client: failing, today: TODAY }, ['weeks'])).rejects.toThrow();
+		expect(getWeek(db, WEEK)!.confirmedAt).toBeNull();
+		expect(getWeek(db, '2026-11-22')!.confirmedAt).not.toBeNull();
+	});
+
+	it('waits for a confirmation in progress before clearing', async () => {
+		const { db, client, log } = await confirmed();
+		const deps = { db, client, today: TODAY };
+		log.length = 0;
+		const confirming = confirmWeek(deps, '2026-11-22');
+		await clearData(deps, ['weeks']);
+		await confirming;
+		expect(getWeek(db, '2026-11-22')).toBeNull();
+		const created = log.filter((l) => l.startsWith('create-')).map((l) => l.split(' ')[1]);
+		const deleted = log.filter((l) => l.startsWith('delete-')).map((l) => l.split(' ')[1]);
+		expect(created.length).toBeGreaterThan(0);
+		expect(deleted).toEqual(expect.arrayContaining(created));
+		const owned = db
+			.prepare('SELECT COUNT(*) AS n FROM freezer_items WHERE created_by_week IS NOT NULL')
+			.get() as { n: number };
+		expect(owned.n).toBe(0);
+	});
+
+	it('clearing weeks drops dishes frozen by sessions that have not happened', async () => {
+		const { db, client, frozenId } = await confirmed();
+		await clearData({ db, client, today: TODAY }, ['weeks']);
+		expect(listFreezer(db, TODAY, FACTOR).map((i) => i.id)).toEqual([frozenId]);
+	});
+
 	it('clearing the settings brings back the defaults', async () => {
 		const { db, client } = await confirmed();
 		saveConfig(db, { ...DEFAULT_CONFIG, varietyWeeks: 5 });

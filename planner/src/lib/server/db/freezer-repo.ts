@@ -107,8 +107,11 @@ export function deleteAllFreezerItems(db: DatabaseSync): void {
 	db.prepare('DELETE FROM freezer_items').run();
 }
 
-/** Frees every item from the weeks: no reservations and no week owns it any more. */
-export function releaseAllReservations(db: DatabaseSync): void {
+/** Frees every item from the weeks. Items of sessions after `today` were never cooked: they go. */
+export function releaseAllReservations(db: DatabaseSync, today: string): void {
+	db.prepare('DELETE FROM freezer_items WHERE created_by_week IS NOT NULL AND frozen_on > ?').run(
+		today
+	);
 	db.prepare(
 		`UPDATE freezer_items SET reserved_week = NULL, reserved_day = NULL, reserved_meal = NULL,
 		   created_by_week = NULL`

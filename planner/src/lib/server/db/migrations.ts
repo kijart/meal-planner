@@ -35,5 +35,25 @@ export const migrations: string[] = [
 		COALESCE((SELECT json_extract(json, '$.midweekSessionDay') FROM config WHERE id = 1), 3)
 	)
 	WHERE json_extract(plan_json, '$.meals') IS NULL;
+	`,
+	// Weeks keep freezer item ids after the freezer is emptied: a new item must never reuse one.
+	`
+	CREATE TABLE freezer_items_new (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		recipe_id TEXT NOT NULL,
+		recipe_name TEXT NOT NULL,
+		portions REAL NOT NULL,
+		frozen_on TEXT NOT NULL,
+		best_before TEXT NOT NULL,
+		reserved_week TEXT,
+		reserved_day INTEGER,
+		reserved_meal TEXT,
+		created_by_week TEXT
+	);
+	INSERT INTO freezer_items_new SELECT * FROM freezer_items;
+	DROP TABLE freezer_items;
+	ALTER TABLE freezer_items_new RENAME TO freezer_items;
+	CREATE INDEX freezer_items_reserved_week ON freezer_items (reserved_week);
+	CREATE INDEX freezer_items_created_by_week ON freezer_items (created_by_week);
 	`
 ];

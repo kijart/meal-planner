@@ -639,7 +639,9 @@ test.describe('clearing data', () => {
 		expect(counts()).toEqual({ weeks: 1, freezer: 1 });
 
 		await section(page).getByRole('button', { name: 'Sí, borrar' }).click();
-		await expect(page.getByText('Datos borrados: semanas y congelador.')).toBeVisible();
+		await expect(page.locator('p.status[role="status"]')).toHaveText(
+			'Datos borrados: semanas y congelador.'
+		);
 		expect(counts()).toEqual({ weeks: 0, freezer: 0 });
 		const calls = (await (await request.get(`${MOCK}/__calls`)).json()) as {
 			method: string;
@@ -704,7 +706,7 @@ test.describe('clearing data', () => {
 			await s.getByRole('button', { name: 'Borrar…' }).click();
 			await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toBeVisible();
 			await section(page).getByRole('button', { name: 'Sí, borrar' }).click();
-			await expect(page.getByText('Datos borrados: semanas.')).toBeVisible();
+			await expect(section(page).getByText('Datos borrados: semanas.')).toBeVisible();
 			expect(counts()).toEqual({ weeks: 0, freezer: 1 });
 		});
 	});

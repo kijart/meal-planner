@@ -705,7 +705,7 @@
 		open={Boolean(clearForm)}
 	>
 		{#if cleared}
-			<p class="done" role="status">{clearedText(cleared)}</p>
+			<p class="done">{clearedText(cleared)}</p>
 		{/if}
 		{#if clearError}
 			<ErrorBanner message={clearError} />

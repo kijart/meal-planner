@@ -612,15 +612,22 @@ export function clearSummary(deps: PlannerDeps, targets: ClearTarget[]): ClearSu
 export async function clearData(deps: PlannerDeps, targets: ClearTarget[]): Promise<void> {
 	const { db } = deps;
 	const weeks = targets.includes('weeks');
+	// A confirmation still pushing would store refs and freezer items after the weeks are gone.
+	await Promise.allSettled(inFlight.values());
 	if (weeks) {
-		for (const w of listWeeks(db)) if (w.mealie) await deleteRefs(deps.client, w.mealie);
+		for (const w of listWeeks(db)) {
+			if (!w.mealie) continue;
+			// Its Mealie entries go now: if a later week fails, this one must not look confirmed.
+			markUnconfirmed(db, w.weekStart);
+			await deleteRefs(deps.client, w.mealie);
+		}
 		// Take off the portions already eaten before their reservations go.
 		listFreezer(db, deps.today, householdFactor(getConfig(db).members));
 	}
 	transaction(db, () => {
 		if (weeks) {
 			deleteAllWeeks(db);
-			releaseAllReservations(db);
+			releaseAllReservations(db, deps.today);
 		}
 		if (targets.includes('freezer')) deleteAllFreezerItems(db);
 		if (targets.includes('config')) deleteConfig(db);

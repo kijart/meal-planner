@@ -121,11 +121,13 @@ export function formStatusText(form: unknown): string {
 		saved?: unknown;
 		action?: unknown;
 		themeSaved?: unknown;
+		cleared?: ('weeks' | 'freezer' | 'config')[];
 	};
 	if (f.confirmed) return 'Semana guardada en Mealie';
 	if (f.noAlternative) return 'No hay otra receta que encaje para esta comida.';
 	if (f.saved) return f.action === 'import' ? 'Configuración importada' : 'Configuración guardada';
 	if (f.themeSaved) return 'Tema guardado';
+	if (f.cleared) return clearedText(f.cleared);
 	return '';
 }
 

@@ -248,5 +248,8 @@ describe('clearing data', () => {
 			'Datos borrados: semanas, congelador y configuración.'
 		);
 		expect(clearedText(['freezer'])).toBe('Datos borrados: congelador.');
+		expect(formStatusText({ action: 'clear', cleared: ['weeks'] })).toBe(
+			'Datos borrados: semanas.'
+		);
 	});
 });
