@@ -1,4 +1,5 @@
-const COUNTABLE = new Set([null, 'diente', 'lata', 'hoja', 'rama', 'manojo']);
+// Units outside MEASURED and SPOONS (diente, lata, loncha…) count pieces.
+const MEASURED = new Set(['g', 'ml', 'kg', 'L']);
 const SPOONS = new Set(['cucharada', 'cucharadita', 'pizca']);
 const PLURALS: Record<string, string> = {
 	diente: 'dientes',
@@ -35,26 +36,30 @@ function rounded(
 	}
 	let shown: number;
 	let text: string;
-	if (COUNTABLE.has(unit)) {
-		shown = Math.max(0.5, Math.ceil(quantity * 2 - NOISE) / 2);
-		text = withFraction(shown);
-	} else if (unit !== null && SPOONS.has(unit)) {
+	if (unit !== null && SPOONS.has(unit)) {
 		shown = Math.max(0.25, Math.round(quantity * 4) / 4);
 		text = withFraction(shown);
 	} else if (unit === 'g' || unit === 'ml') {
 		const step = quantity < 10 ? 1 : quantity < 100 ? 5 : 10;
 		shown = Math.max(step, Math.round(quantity / step) * step);
 		text = String(shown);
-	} else {
+	} else if (unit !== null && MEASURED.has(unit)) {
 		shown = Math.round(quantity * 100) / 100;
 		text = decimal(shown);
+	} else {
+		shown = Math.max(0.5, Math.ceil(quantity * 2 - NOISE) / 2);
+		text = withFraction(shown);
 	}
 	if (unit === null) return { text, shown };
 	return { text: `${text} ${shown > 1 ? (unitPlural ?? PLURALS[unit] ?? unit) : unit}`, shown };
 }
 
-export function quantityText(quantity: number | null, unit: string | null): string {
-	return quantity === null ? '' : rounded(quantity, unit).text;
+export function quantityText(
+	quantity: number | null,
+	unit: string | null,
+	unitPlural: string | null = null
+): string {
+	return quantity === null ? '' : rounded(quantity, unit, unitPlural).text;
 }
 
 export function ingredientText(line: {

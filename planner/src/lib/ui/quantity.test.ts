@@ -11,6 +11,12 @@ describe('quantityText', () => {
 		expect(quantityText(1.2, 'lata')).toBe('1½ latas');
 	});
 
+	it('rounds any other unit like pieces', () => {
+		expect(quantityText(7.8, 'loncha')).toBe('8 loncha');
+		expect(quantityText(0.3, 'sobre')).toBe('½ sobre');
+		expect(quantityText(1.2, 'taza', 'tazas')).toBe('1½ tazas');
+	});
+
 	it('ignores float noise when rounding up', () => {
 		expect(quantityText(2.0000000001, null)).toBe('2');
 		expect(quantityText(0.1 + 0.2 + 0.7, 'diente')).toBe('1 diente');
