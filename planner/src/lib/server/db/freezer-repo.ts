@@ -99,6 +99,22 @@ export function removeFreezerItem(db: DatabaseSync, id: number): void {
 	db.prepare('DELETE FROM freezer_items WHERE id = ?').run(id);
 }
 
+export function countFreezerItems(db: DatabaseSync): number {
+	return (db.prepare('SELECT COUNT(*) AS n FROM freezer_items').get() as { n: number }).n;
+}
+
+export function deleteAllFreezerItems(db: DatabaseSync): void {
+	db.prepare('DELETE FROM freezer_items').run();
+}
+
+/** Frees every item from the weeks: no reservations and no week owns it any more. */
+export function releaseAllReservations(db: DatabaseSync): void {
+	db.prepare(
+		`UPDATE freezer_items SET reserved_week = NULL, reserved_day = NULL, reserved_meal = NULL,
+		   created_by_week = NULL`
+	).run();
+}
+
 // Returns the recipe ids of created items kept because another week reserves them.
 export function releaseWeek(db: DatabaseSync, weekStart: string): Set<string> {
 	db.prepare(

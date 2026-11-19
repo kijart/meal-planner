@@ -57,6 +57,15 @@ export function getWeek(db: DatabaseSync, weekStart: string): StoredWeek | null 
 	return row ? toWeek(row) : null;
 }
 
+export function listWeeks(db: DatabaseSync): StoredWeek[] {
+	const rows = db.prepare('SELECT * FROM weeks ORDER BY week_start').all() as unknown as WeekRow[];
+	return rows.map(toWeek);
+}
+
+export function deleteAllWeeks(db: DatabaseSync): void {
+	db.prepare('DELETE FROM weeks').run();
+}
+
 // Editing unconfirms the week but keeps its Mealie refs so the next confirmation can replace them.
 export function saveDraft(db: DatabaseSync, w: Omit<StoredWeek, 'mealie' | 'confirmedAt'>): void {
 	db.prepare(

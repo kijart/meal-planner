@@ -27,7 +27,9 @@ import {
 	swapDraftSlot,
 	toggleCookDouble,
 	togglePin,
-	HistoryWeekError
+	HistoryWeekError,
+	clearData,
+	clearSummary
 } from './planner-service';
 import { resolveWeek } from './week-context';
 
@@ -1248,5 +1250,102 @@ describe('flexible week', () => {
 		expect(importSettings(d, JSON.stringify(old))).toEqual({ ok: true });
 		expect(getConfig(d.db).secondSessionDay).toBe(4);
 		expect(getConfig(d.db).plannedMeals).toEqual(DEFAULT_CONFIG.plannedMeals);
+	});
+});
+
+describe('clearData', () => {
+	async function confirmed(today = TODAY) {
+		const { db, frozenId } = setup();
+		const fake = fakeClient();
+		await confirmWeek({ db, client: fake.client, today }, WEEK);
+		saveDraft(db, { weekStart: '2026-11-22', plan: weekPlan(frozenId), cookDouble: [] });
+		return { db, frozenId, ...fake };
+	}
+
+	it('clearSummary counts only the selected targets', async () => {
+		const { db, client } = await confirmed();
+		const deps = { db, client, today: TODAY };
+		const items = listFreezer(db, TODAY, FACTOR).length;
+		expect(clearSummary(deps, ['weeks', 'freezer', 'config'])).toEqual({
+			weeks: 2,
+			confirmedWeeks: 1,
+			freezerItems: items,
+			config: true
+		});
+		expect(clearSummary(deps, ['freezer'])).toEqual({
+			weeks: null,
+			confirmedWeeks: 0,
+			freezerItems: items,
+			config: false
+		});
+	});
+
+	it('clearing weeks deletes them and their Mealie entries, keeping settings', async () => {
+		const { db, client, log } = await confirmed();
+		saveConfig(db, { ...DEFAULT_CONFIG, varietyWeeks: 5 });
+		const refs = getWeek(db, WEEK)!.mealie!;
+		log.length = 0;
+		await clearData({ db, client, today: TODAY }, ['weeks']);
+		expect(getWeek(db, WEEK)).toBeNull();
+		expect(getWeek(db, '2026-11-22')).toBeNull();
+		expect(log).toEqual([
+			...refs.planEntryIds.map((id) => `delete-entry ${id}`),
+			...refs.shoppingListIds.map((id) => `delete-list ${id}`)
+		]);
+		expect(getConfig(db).varietyWeeks).toBe(5);
+		expect(listFreezer(db, TODAY, FACTOR).length).toBeGreaterThan(0);
+	});
+
+	it('clearing weeks consumes past reservations and frees the rest', async () => {
+		const { db, client, frozenId } = await confirmed();
+		const later = '2026-11-20'; // Thursday's frozen slot has passed, Saturday's has not
+		await clearData({ db, client, today: later }, ['weeks']);
+		const items = listFreezer(db, later, FACTOR);
+		expect(items.every((i) => i.reservedFor === null)).toBe(true);
+		expect(items.find((i) => i.id === frozenId)?.portions).toBe(3.1);
+		expect(items.some((i) => i.recipeId === 'r5')).toBe(false);
+		const owned = db
+			.prepare('SELECT COUNT(*) AS n FROM freezer_items WHERE created_by_week IS NOT NULL')
+			.get() as { n: number };
+		expect(owned.n).toBe(0);
+	});
+
+	it('ignores Mealie entries that are already gone', async () => {
+		const { db, client } = await confirmed();
+		const w = getWeek(db, WEEK)!;
+		markConfirmed(db, WEEK, { ...w.mealie!, planEntryIds: ['gone'] }, '2026-11-14T10:00:00Z');
+		await clearData({ db, client, today: TODAY }, ['weeks']);
+		expect(getWeek(db, WEEK)).toBeNull();
+	});
+
+	it('a Mealie failure deletes nothing', async () => {
+		const { db, frozenId } = await confirmed();
+		const failing = fakeClient({ failDelete: true }).client;
+		const before = freezerSnapshot(db);
+		await expect(
+			clearData({ db, client: failing, today: TODAY }, ['weeks', 'freezer', 'config'])
+		).rejects.toBeInstanceOf(MealieError);
+		expect(getWeek(db, WEEK)).not.toBeNull();
+		expect(freezerSnapshot(db)).toEqual(before);
+		expect(frozenId).toBeGreaterThan(0);
+	});
+
+	it('clearing the freezer keeps weeks working', async () => {
+		const { db, client } = await confirmed();
+		await clearData({ db, client, today: TODAY }, ['freezer']);
+		expect(listFreezer(db, TODAY, FACTOR)).toEqual([]);
+		const deps = { db, client, today: TODAY };
+		await expect(loadWeek(deps, WEEK)).resolves.toBeTruthy();
+		await expect(confirmWeek(deps, WEEK)).resolves.toBeTruthy();
+		await expect(generateDraft(deps, '2026-11-22')).resolves.toBeTruthy();
+		expect(getWeek(db, WEEK)).not.toBeNull();
+	});
+
+	it('clearing the settings brings back the defaults', async () => {
+		const { db, client } = await confirmed();
+		saveConfig(db, { ...DEFAULT_CONFIG, varietyWeeks: 5 });
+		await clearData({ db, client, today: TODAY }, ['config']);
+		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
+		expect(getWeek(db, WEEK)).not.toBeNull();
 	});
 });

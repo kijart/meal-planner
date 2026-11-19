@@ -82,6 +82,10 @@ export function getConfig(db: DatabaseSync): HouseholdConfig {
 	return { ...stored, requirements: stored.requirements ?? DEFAULT_CONFIG.requirements };
 }
 
+export function deleteConfig(db: DatabaseSync): void {
+	db.prepare('DELETE FROM config').run();
+}
+
 export function saveConfig(db: DatabaseSync, c: HouseholdConfig): void {
 	const valid = householdConfigSchema.parse(c);
 	db.prepare(

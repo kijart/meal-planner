@@ -23,6 +23,7 @@ import {
 	DUPLICATE_SLOT,
 	DUPLICATE_TAG,
 	NO_MEALS,
+	deleteConfig,
 	getConfig,
 	householdConfigSchema,
 	saveConfig,
@@ -30,8 +31,11 @@ import {
 } from './db/config-repo';
 import {
 	addFreezerItem,
+	countFreezerItems,
+	deleteAllFreezerItems,
 	getPortions,
 	listFreezer,
+	releaseAllReservations,
 	releaseItem,
 	releaseWeek,
 	removeFreezerItem,
@@ -39,7 +43,9 @@ import {
 	updatePortions
 } from './db/freezer-repo';
 import {
+	deleteAllWeeks,
 	getWeek,
+	listWeeks,
 	markConfirmed,
 	markUnconfirmed,
 	recentRecipeIds,
@@ -580,4 +586,43 @@ export function importSettings(deps: PlannerDeps, jsonText: string): SettingsRes
 	if (!parsed.success) return invalid;
 	saveConfig(deps.db, parsed.data as HouseholdConfig);
 	return { ok: true };
+}
+
+export const CLEAR_TARGETS = ['weeks', 'freezer', 'config'] as const;
+export type ClearTarget = (typeof CLEAR_TARGETS)[number];
+
+export interface ClearSummary {
+	weeks: number | null;
+	confirmedWeeks: number;
+	freezerItems: number | null;
+	config: boolean;
+}
+
+export function clearSummary(deps: PlannerDeps, targets: ClearTarget[]): ClearSummary {
+	const weeks = targets.includes('weeks') ? listWeeks(deps.db) : null;
+	return {
+		weeks: weeks?.length ?? null,
+		confirmedWeeks: weeks?.filter((w) => w.confirmedAt !== null).length ?? 0,
+		freezerItems: targets.includes('freezer') ? countFreezerItems(deps.db) : null,
+		config: targets.includes('config')
+	};
+}
+
+/** Deletes in Mealie first: if that fails, nothing in the planner is deleted. */
+export async function clearData(deps: PlannerDeps, targets: ClearTarget[]): Promise<void> {
+	const { db } = deps;
+	const weeks = targets.includes('weeks');
+	if (weeks) {
+		for (const w of listWeeks(db)) if (w.mealie) await deleteRefs(deps.client, w.mealie);
+		// Take off the portions already eaten before their reservations go.
+		listFreezer(db, deps.today, householdFactor(getConfig(db).members));
+	}
+	transaction(db, () => {
+		if (weeks) {
+			deleteAllWeeks(db);
+			releaseAllReservations(db);
+		}
+		if (targets.includes('freezer')) deleteAllFreezerItems(db);
+		if (targets.includes('config')) deleteConfig(db);
+	});
 }
