@@ -95,17 +95,15 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 		return v;
 	}
 
+	// Mealie only lets a user read their own favourites; its recipe filter sees the whole household's.
 	async function favoriteIds(): Promise<Set<string>> {
-		try {
-			const r = await required<{ ratings: { recipeId: string; isFavorite: boolean }[] }>(
-				'GET',
-				'/api/users/self/ratings'
-			);
-			return new Set(r.ratings.filter((x) => x.isFavorite).map((x) => x.recipeId));
-		} catch (e) {
-			if (e instanceof MealieError && e.status === 404) return new Set();
-			throw e;
-		}
+		const me = await required<{ householdId: string }>('GET', '/api/users/self');
+		const filter = `favoritedBy.householdId = "${me.householdId}"`;
+		const r = await required<{ items: { id: string }[] }>(
+			'GET',
+			`/api/recipes?perPage=-1&queryFilter=${encodeURIComponent(filter)}`
+		);
+		return new Set(r.items.map((i) => i.id));
 	}
 
 	async function fetchRecipes() {

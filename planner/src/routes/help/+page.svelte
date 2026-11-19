@@ -50,8 +50,8 @@
 			se cocina en esa sesión.
 		</li>
 		<li>
-			<strong>Variedad:</strong> semanas sin repetir un plato, cuánto preferir las favoritas y cuánto
-			repetir un plato en la misma semana.
+			<strong>Variedad:</strong> semanas sin repetir un plato, cuánto preferir las favoritas (las que
+			marca cualquiera de la casa en Mealie) y cuánto repetir un plato en la misma semana.
 		</li>
 		<li>
 			<strong>Recetas:</strong> qué deben cumplir todas las recetas (aptas para bebé, bajas en sal). Cuando

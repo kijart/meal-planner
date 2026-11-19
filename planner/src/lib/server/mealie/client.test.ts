@@ -22,27 +22,30 @@ const full = (slug: string) => ({
 	recipeIngredient: []
 });
 
-function router(routes: Record<string, () => Response>) {
+function router(routes: Record<string, (url: URL) => Response>) {
 	return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(String(input));
 		const key = `${init?.method ?? 'GET'} ${url.pathname}`;
 		const h = routes[key];
 		if (!h) throw new Error(`unexpected ${key}`);
-		return h();
+		return h(url);
 	});
 }
 
+const HOUSEHOLD_FILTER = 'favoritedBy.householdId = "h1"';
 const listRoutes = {
-	'GET /api/recipes': () =>
-		json({
-			items: [
-				summary('a'),
-				summary('b'),
-				summary('c', 'base'),
-				summary('d', 'plato-principal', 'x')
-			]
-		}),
-	'GET /api/users/self/ratings': () => json({ ratings: [{ recipeId: 'id-a', isFavorite: true }] }),
+	'GET /api/users/self': () => json({ groupSlug: 'home', householdId: 'h1' }),
+	'GET /api/recipes': (url: URL) =>
+		url.searchParams.get('queryFilter') === HOUSEHOLD_FILTER
+			? json({ items: [{ id: 'id-a' }] })
+			: json({
+					items: [
+						summary('a'),
+						summary('b'),
+						summary('c', 'base'),
+						summary('d', 'plato-principal', 'x')
+					]
+				}),
 	'GET /api/recipes/a': () => json(full('a')),
 	'GET /api/recipes/b': () => json({ ...full('b'), extras: {} }),
 	'GET /api/recipes/d': () => json({ ...full('d'), tags: [{ slug: 'legumbre' }] })
@@ -83,13 +86,14 @@ describe('MealieClient', () => {
 		await expect(client.ping()).rejects.toMatchObject({ status: null });
 	});
 
-	it('treats a 404 on ratings as no favourites, other failures throw', async () => {
-		const ok = router({ ...listRoutes, 'GET /api/users/self/ratings': () => json({}, 404) });
-		const c1 = createMealieClient({ baseUrl: 'http://m', token: 't', fetch: ok });
-		expect((await c1.listRecipes()).recipes[0].favorite).toBe(false);
-		const bad = router({ ...listRoutes, 'GET /api/users/self/ratings': () => json({}, 500) });
-		const c2 = createMealieClient({ baseUrl: 'http://m', token: 't', fetch: bad });
-		await expect(c2.listRecipes()).rejects.toMatchObject({ status: 500 });
+	it('a failed household favourites query fails the listing, with no fallback', async () => {
+		const bad = router({
+			...listRoutes,
+			'GET /api/recipes': (url: URL) =>
+				url.searchParams.has('queryFilter') ? json({}, 400) : listRoutes['GET /api/recipes'](url)
+		});
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch: bad });
+		await expect(client.listRecipes()).rejects.toMatchObject({ status: 400 });
 	});
 
 	it('caches listRecipes within the TTL and not when TTL is 0', async () => {
@@ -118,9 +122,11 @@ describe('MealieClient', () => {
 		let peak = 0;
 		const slugs = Array.from({ length: 12 }, (_, i) => `r${i}`);
 		const fetch = vi.fn(async (input: RequestInfo | URL) => {
-			const p = new URL(String(input)).pathname;
+			const url = new URL(String(input));
+			const p = url.pathname;
+			if (p === '/api/users/self') return json({ householdId: 'h1' });
+			if (p === '/api/recipes' && url.searchParams.has('queryFilter')) return json({ items: [] });
 			if (p === '/api/recipes') return json({ items: slugs.map((s) => summary(s)) });
-			if (p === '/api/users/self/ratings') return json({ ratings: [] });
 			active++;
 			peak = Math.max(peak, active);
 			await new Promise((r) => setTimeout(r, 5));
@@ -216,7 +222,7 @@ describe('MealieClient', () => {
 		await expect(client.getRecipeRaw('gone')).rejects.toMatchObject({ status: 404 });
 	});
 
-	it('favoriteRecipeIds returns the favourite recipe ids', async () => {
+	it('favoriteRecipeIds returns the recipes favourited by anyone in the household', async () => {
 		const fetch = router(listRoutes);
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
 		expect([...(await client.favoriteRecipeIds())]).toEqual(['id-a']);

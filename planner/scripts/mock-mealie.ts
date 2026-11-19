@@ -27,7 +27,9 @@ interface FixtureRecipe {
 
 const PORT = Number(process.env.MOCK_PORT ?? 9926);
 const GROUP_SLUG = 'casa';
+// Favourites of the whole household, as Mealie's recipe filter returns them.
 const FAVORITE_SLUGS = ['lentejas-estofadas', 'pollo-al-limon'];
+const HOUSEHOLD_ID = 'household-1';
 const MODES: Mode[] = ['ok', 'unauthorized', 'reject'];
 
 const recipes = JSON.parse(
@@ -67,16 +69,26 @@ function summary(r: FixtureRecipe) {
 	return { id: r.id, slug: r.slug, name: r.name, recipeCategory: r.recipeCategory, tags: r.tags };
 }
 
-function handleApi(method: string, path: string, res: ServerResponse): void {
+function handleApi(
+	method: string,
+	path: string,
+	query: URLSearchParams,
+	res: ServerResponse
+): void {
 	if (method === 'GET') {
 		if (path === '/api/users/self') {
-			return send(res, 200, { id: 'user-1', username: 'familia', groupSlug: GROUP_SLUG });
+			return send(res, 200, {
+				id: 'user-1',
+				username: 'familia',
+				groupSlug: GROUP_SLUG,
+				householdId: HOUSEHOLD_ID
+			});
 		}
-		if (path === '/api/users/self/ratings') {
-			const ratings = recipes
-				.filter((r) => FAVORITE_SLUGS.includes(r.slug))
-				.map((r) => ({ recipeId: r.id, rating: null, isFavorite: true }));
-			return send(res, 200, { ratings });
+		if (path === '/api/recipes' && query.has('queryFilter')) {
+			if (query.get('queryFilter') !== `favoritedBy.householdId = "${HOUSEHOLD_ID}"`)
+				return send(res, 400, { detail: 'invalid query filter' });
+			const items = recipes.filter((r) => FAVORITE_SLUGS.includes(r.slug)).map(summary);
+			return send(res, 200, { page: 1, per_page: -1, total: items.length, total_pages: 1, items });
 		}
 		if (path === '/api/recipes') {
 			return send(res, 200, {
@@ -110,7 +122,8 @@ function handleApi(method: string, path: string, res: ServerResponse): void {
 
 const server = createServer(async (req, res) => {
 	const method = req.method ?? 'GET';
-	const path = new URL(req.url ?? '/', 'http://mock').pathname;
+	const url = new URL(req.url ?? '/', 'http://mock');
+	const path = url.pathname;
 	const body = await readBody(req);
 
 	if (path === '/__mode' && method === 'POST') {
@@ -130,7 +143,7 @@ const server = createServer(async (req, res) => {
 	if (!path.startsWith('/api/')) return send(res, 404, { detail: 'Not found' });
 	if (mode === 'unauthorized') return send(res, 401, { detail: 'Unauthorized' });
 	if (method !== 'GET') calls.push({ method, path, body });
-	handleApi(method, path, res);
+	handleApi(method, path, url.searchParams, res);
 });
 
 server.listen(PORT, () => {

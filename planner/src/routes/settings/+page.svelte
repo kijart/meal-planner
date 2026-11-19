@@ -577,7 +577,9 @@
 				</div>
 				<div class="field">
 					<label for="favoriteWeight">Preferir favoritas</label>
-					<p class="hint" id="favoriteWeight-hint">2 = el doble de probable que otro plato.</p>
+					<p class="hint" id="favoriteWeight-hint">
+						Las que marca cualquiera de la casa en Mealie. 2 = el doble de probable que otro plato.
+					</p>
 					<input
 						id="favoriteWeight"
 						name="favoriteWeight"

@@ -108,7 +108,7 @@ Each recipe also needs a number of servings and these **extras** (recipe setting
 | `freezer_months` | months it keeps frozen, e.g. `3`        | no       |
 | `toddler_notes`  | free text shown for the youngest eaters | no       |
 
-`toddler_notes` is shown only while "Aptas para bebé" is checked. Recipes marked as favourites in Mealie are picked more often.
+`toddler_notes` is shown only while "Aptas para bebé" is checked. Recipes marked as favourites in Mealie by anyone in the household are picked more often.
 
 Semana lists the recipes that are tagged for the planner but miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. Foods and units show their plural name from Mealie (plural name in the food or unit settings) when more than one is needed, e.g. «2 cebollas», «10 lonchas de jamón serrano». After a container or bunch unit (bandeja, paquete, bolsa, puñado, taza, lata, manojo…) the food is named in plural when it has one: «1 bandeja de champiñones». A food without one stays singular; a unit without one uses a small built-in list (diente, lata, cucharada…).
 
