@@ -1,6 +1,15 @@
 import { fail } from '@sveltejs/kit';
 import { plannerDeps } from '#lib/server/context.ts';
-import { importSettings, loadSettings, saveSettings } from '#lib/server/planner-service.ts';
+import {
+	CLEAR_TARGETS,
+	clearData,
+	clearSummary,
+	importSettings,
+	loadSettings,
+	saveSettings,
+	type ClearTarget
+} from '#lib/server/planner-service.ts';
+import { MealieError } from '#lib/server/mealie/client.ts';
 import type { HouseholdConfig, MealTime, ProteinTag, RequirementTag } from '#lib/core/types.ts';
 import { mealieErrorText } from '#lib/ui/labels.ts';
 import { getEnv } from '#lib/server/app-env.ts';
@@ -81,6 +90,14 @@ function toConfig(v: SettingsValues): HouseholdConfig {
 	};
 }
 
+const NO_TARGET = 'Marca al menos una opción';
+const CLEAR_FAILED = 'No se pudo borrar en Mealie. No se ha borrado nada; inténtalo de nuevo.';
+
+function readTargets(data: FormData): ClearTarget[] {
+	const picked = data.getAll('target').map(String);
+	return CLEAR_TARGETS.filter((t) => picked.includes(t));
+}
+
 export const load: PageServerLoad = async ({ cookies }) => {
 	const { config, mealie } = await loadSettings(plannerDeps());
 	return {
@@ -107,6 +124,28 @@ export const actions: Actions = {
 				: ({ ok: false, errors: {}, formError: 'Archivo de configuración no válido' } as const);
 		if (!result.ok) return fail(400, { action: 'import' as const, formError: result.formError });
 		return { action: 'import' as const, saved: true as const };
+	},
+	clearPreview: async ({ request }) => {
+		const targets = readTargets(await request.formData());
+		if (targets.length === 0)
+			return fail(400, { action: 'clearPreview' as const, clearError: NO_TARGET });
+		return {
+			action: 'clearPreview' as const,
+			targets,
+			summary: clearSummary(plannerDeps(), targets)
+		};
+	},
+	clear: async ({ request }) => {
+		const targets = readTargets(await request.formData());
+		if (targets.length === 0) return fail(400, { action: 'clear' as const, clearError: NO_TARGET });
+		try {
+			await clearData(plannerDeps(), targets);
+		} catch (e) {
+			if (e instanceof MealieError)
+				return fail(502, { action: 'clear' as const, clearError: CLEAR_FAILED, targets });
+			throw e;
+		}
+		return { action: 'clear' as const, cleared: targets };
 	},
 	theme: async ({ request, cookies, url }) => {
 		const value = String((await request.formData()).get('theme') ?? '');

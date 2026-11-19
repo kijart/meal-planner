@@ -556,3 +556,156 @@ test.describe('without JavaScript', () => {
 		await expect(page.getByRole('status')).toHaveText('Tema guardado');
 	});
 });
+
+test.describe('clearing data', () => {
+	const WEEK = '2026-11-15';
+	const dataDb = () => new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	const counts = () => {
+		const db = dataDb();
+		const n = (table: string) =>
+			(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
+		const result = { weeks: n('weeks'), freezer: n('freezer_items') };
+		db.close();
+		return result;
+	};
+
+	test.beforeEach(() => {
+		const db = dataDb();
+		db.prepare('DELETE FROM weeks').run();
+		db.prepare('DELETE FROM freezer_items').run();
+		const plan = { weekStart: WEEK, slots: [], unmet: [], meals: [], secondSessionDay: null };
+		db.prepare(
+			`INSERT INTO weeks (week_start, plan_json, cook_double_json, mealie_json, confirmed_at)
+			 VALUES (?, ?, '[]', ?, '2026-11-14T10:00:00Z')`
+		).run(
+			WEEK,
+			JSON.stringify(plan),
+			JSON.stringify({ planEntryIds: ['11', '12'], shoppingListIds: ['L1'] })
+		);
+		db.prepare(
+			`INSERT INTO freezer_items (recipe_id, recipe_name, portions, frozen_on, best_before)
+			 VALUES ('r', 'Lentejas', 3, '2026-11-01', '2027-02-01')`
+		).run();
+		db.close();
+	});
+
+	const section = (page: Page) =>
+		page.locator('details.section').filter({
+			has: page.locator('summary .title', { hasText: /^Borrar datos$/ })
+		});
+
+	async function preview(page: Page, labels: string[]) {
+		await openSection(page, 'Borrar datos');
+		for (const label of labels) await section(page).getByLabel(label, { exact: true }).check();
+		await section(page).getByRole('button', { name: 'Borrar…' }).click();
+	}
+
+	test('each option explains its effect', async ({ page }) => {
+		await open(page);
+		await openSection(page, 'Borrar datos');
+		const s = section(page);
+		await expect(s.getByLabel('Semanas', { exact: true })).toHaveAccessibleDescription(
+			/Borra todas las semanas, también el historial.*listas de la compra que creó el planner/
+		);
+		await expect(s.getByLabel('Congelador', { exact: true })).toHaveAccessibleDescription(
+			/Vacía el congelador.*ya no descuentan raciones/
+		);
+		await expect(s.getByLabel('Configuración', { exact: true })).toHaveAccessibleDescription(
+			/vuelven a los valores por defecto. Las semanas ya generadas no cambian/
+		);
+	});
+
+	test('nothing checked asks for an option', async ({ page }) => {
+		await open(page);
+		await preview(page, []);
+		await expect(section(page).getByText('Marca al menos una opción')).toBeVisible();
+		await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toHaveCount(0);
+	});
+
+	test('confirming deletes the weeks, their Mealie entries and the freezer', async ({
+		page,
+		request
+	}) => {
+		await open(page);
+		await preview(page, ['Semanas', 'Congelador']);
+		const heading = page.getByRole('heading', { name: '¿Borrar estos datos?' });
+		await expect(heading).toBeFocused();
+		await expect(section(page).getByRole('listitem')).toHaveText([
+			'1 semana, confirmada en Mealie',
+			'1 plato del congelador'
+		]);
+		await expect(section(page).getByText('No se puede deshacer.')).toBeVisible();
+		await expect(section(page).getByRole('link', { name: /Exportar/ })).toHaveCount(0);
+		expect(counts()).toEqual({ weeks: 1, freezer: 1 });
+
+		await section(page).getByRole('button', { name: 'Sí, borrar' }).click();
+		await expect(page.getByText('Datos borrados: semanas y congelador.')).toBeVisible();
+		expect(counts()).toEqual({ weeks: 0, freezer: 0 });
+		const calls = (await (await request.get(`${MOCK}/__calls`)).json()) as {
+			method: string;
+			path: string;
+		}[];
+		expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.path)).toEqual([
+			'/api/households/mealplans/11',
+			'/api/households/mealplans/12',
+			'/api/households/shopping/lists/L1'
+		]);
+	});
+
+	test('checking the settings offers to export them first', async ({ page }) => {
+		await open(page);
+		await preview(page, ['Configuración']);
+		await expect(section(page).getByRole('listitem')).toHaveText(['La configuración']);
+		await expect(
+			section(page).getByRole('link', { name: 'Exportar la configuración antes' })
+		).toHaveAttribute('href', '/settings/export');
+	});
+
+	test('cancel deletes nothing', async ({ page }) => {
+		await open(page);
+		await preview(page, ['Semanas', 'Congelador', 'Configuración']);
+		await section(page).getByRole('link', { name: 'Cancelar' }).click();
+		await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toHaveCount(0);
+		expect(counts()).toEqual({ weeks: 1, freezer: 1 });
+	});
+
+	test('a Mealie failure deletes nothing', async ({ page, request }) => {
+		await open(page);
+		await preview(page, ['Semanas', 'Congelador']);
+		await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
+		await section(page).getByRole('button', { name: 'Sí, borrar' }).click();
+		await expect(
+			section(page).getByText(
+				'No se pudo borrar en Mealie. No se ha borrado nada; inténtalo de nuevo.'
+			)
+		).toBeVisible();
+		expect(counts()).toEqual({ weeks: 1, freezer: 1 });
+	});
+
+	test('the options and the confirmation have no axe violations', async ({ page }) => {
+		await open(page);
+		await openSection(page, 'Borrar datos');
+		const axe = () =>
+			new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+		expect((await axe()).violations).toEqual([]);
+		await preview(page, ['Semanas']);
+		await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toBeVisible();
+		expect((await axe()).violations).toEqual([]);
+	});
+
+	test.describe('without JavaScript', () => {
+		test.use({ javaScriptEnabled: false });
+
+		test('the confirmation flow works', async ({ page }) => {
+			await page.goto('/settings');
+			const s = section(page);
+			await s.locator('summary').click();
+			await s.getByLabel('Semanas', { exact: true }).check();
+			await s.getByRole('button', { name: 'Borrar…' }).click();
+			await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toBeVisible();
+			await section(page).getByRole('button', { name: 'Sí, borrar' }).click();
+			await expect(page.getByText('Datos borrados: semanas.')).toBeVisible();
+			expect(counts()).toEqual({ weeks: 0, freezer: 1 });
+		});
+	});
+});

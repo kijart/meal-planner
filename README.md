@@ -19,7 +19,7 @@ The interface is in Spanish. Code and documentation are in English.
   - the cooking days: a main session, which starts the planner's week, and an optional second one;
   - variety (weeks without repeating a dish, preference for favourites, how often one dish covers two days of the same week);
   - recipe requirements (suitable for a baby, low in salt).
-    Settings can be exported and imported as JSON.
+    Settings can be exported and imported as JSON. **Borrar datos** deletes the weeks, the freezer and/or the settings after a confirmation that shows what goes; deleting the weeks also deletes the meal-plan entries and shopping lists the planner created in Mealie.
 - **Keeping rules:** a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
 - **Each week keeps its settings:** changing **Ajustes** never alters a week already generated; **Generar de nuevo** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
 - **Ayuda:** an in-app guide to the weekly routine.

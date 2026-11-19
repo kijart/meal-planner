@@ -13,6 +13,8 @@
 		MEAL_LABELS,
 		REQUIREMENT_LABELS,
 		TAG_LABELS,
+		clearLines,
+		clearedText,
 		cookingDaysSummary,
 		familySummary,
 		portionsText,
@@ -60,6 +62,43 @@
 
 	const saveForm = $derived(form && 'action' in form && form.action === 'save' ? form : null);
 	const importForm = $derived(form && 'action' in form && form.action === 'import' ? form : null);
+	const clearForm = $derived(
+		form && 'action' in form && (form.action === 'clearPreview' || form.action === 'clear')
+			? form
+			: null
+	);
+	const clearSummaryShown = $derived(
+		clearForm && 'summary' in clearForm ? (clearForm.summary ?? null) : null
+	);
+	const clearError = $derived(clearForm && 'clearError' in clearForm ? clearForm.clearError : null);
+	const cleared = $derived(
+		clearForm && 'cleared' in clearForm ? (clearForm.cleared ?? null) : null
+	);
+	// A failed confirmation keeps the panel: the same targets can be tried again.
+	const clearTargets: string[] = $derived(
+		clearForm && 'targets' in clearForm ? (clearForm.targets ?? []) : []
+	);
+	const CLEAR_OPTIONS = [
+		{
+			value: 'weeks',
+			label: 'Semanas',
+			hint: 'Borra todas las semanas, también el historial: pueden volver a salir platos recientes. En Mealie se borran el menú, los avisos de descongelar y las listas de la compra que creó el planner.'
+		},
+		{
+			value: 'freezer',
+			label: 'Congelador',
+			hint: 'Vacía el congelador. Las semanas guardadas siguen mostrando esos platos, pero ya no descuentan raciones.'
+		},
+		{
+			value: 'config',
+			label: 'Configuración',
+			hint: 'Familia, reparto, días de cocina, variedad y recetas vuelven a los valores por defecto. Las semanas ya generadas no cambian.'
+		}
+	];
+	const showConfirm = $derived(clearTargets.length > 0 && !cleared);
+	let confirmHeading: HTMLHeadingElement | undefined = $state();
+	const previewing = createPending({ after: () => confirmHeading?.focus() });
+	const clearing = createPending({ blockPage: true, status: 'Borrando…' });
 	const errors: Record<string, string> = $derived(
 		(saveForm && 'errors' in saveForm ? saveForm.errors : undefined) ?? {}
 	);
@@ -660,6 +699,69 @@
 		</form>
 	</SettingsSection>
 
+	<SettingsSection
+		title="Borrar datos"
+		summary="Semanas, congelador o configuración"
+		open={Boolean(clearForm)}
+	>
+		{#if cleared}
+			<p class="done" role="status">{clearedText(cleared)}</p>
+		{/if}
+		{#if clearError}
+			<ErrorBanner message={clearError} />
+		{/if}
+		{#if showConfirm}
+			<div class="confirm">
+				<h3 id="clear-heading" tabindex="-1" bind:this={confirmHeading}>¿Borrar estos datos?</h3>
+				{#if clearSummaryShown}
+					<ul>
+						{#each clearLines(clearSummaryShown) as line (line)}
+							<li>{line}</li>
+						{/each}
+					</ul>
+				{/if}
+				<p><strong>No se puede deshacer.</strong></p>
+				{#if clearTargets.includes('config')}
+					<p>
+						<a href={resolve('/settings/export')} download="config.json"
+							>Exportar la configuración antes</a
+						>
+					</p>
+				{/if}
+				<form method="POST" action="?/clear" use:enhance={clearing.submit} class="actions">
+					{#each clearTargets as target (target)}
+						<input type="hidden" name="target" value={target} />
+					{/each}
+					<button type="submit" class="danger" disabled={clearing.active}
+						><BusyLabel busy={clearing.active} idle="Sí, borrar" working="Borrando…" /></button
+					>
+					<a href={resolve('/settings')}>Cancelar</a>
+				</form>
+			</div>
+		{:else}
+			<form method="POST" action="?/clearPreview" use:enhance={previewing.submit}>
+				<fieldset>
+					<legend>Qué borrar</legend>
+					{#each CLEAR_OPTIONS as option (option.value)}
+						<div class="field">
+							<label class="check">
+								<input
+									type="checkbox"
+									name="target"
+									value={option.value}
+									aria-describedby="clear-{option.value}-hint"
+								/>
+								{option.label}
+							</label>
+							<p class="hint" id="clear-{option.value}-hint">{option.hint}</p>
+						</div>
+					{/each}
+				</fieldset>
+				<button type="submit" disabled={previewing.active}>Borrar…</button>
+			</form>
+		{/if}
+	</SettingsSection>
+
 	{#if data.passwordProtected}
 		<SettingsSection title="Sesión" summary="Cerrar sesión en este dispositivo">
 			<form method="POST" action="/login?/logout">
@@ -712,6 +814,28 @@
 	legend {
 		padding: 0;
 		font-weight: 700;
+	}
+	.confirm h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.125rem;
+	}
+	.confirm ul {
+		margin: 0 0 0.75rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space);
+	}
+	button.danger {
+		border-color: var(--danger);
+		background: var(--danger-bg);
+		color: var(--danger-text);
+		font-weight: 600;
+	}
+	.done {
+		font-weight: 600;
 	}
 	.hint {
 		margin: 0 0 0.5rem;

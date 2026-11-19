@@ -194,3 +194,35 @@ export function requirementsSummary(tags: RequirementTag[]): string {
 		? 'Todas las recetas'
 		: tags.map((t) => REQUIREMENT_LABELS[t]).join(' · ');
 }
+
+export function clearLines(s: {
+	weeks: number | null;
+	confirmedWeeks: number;
+	freezerItems: number | null;
+	config: boolean;
+}): string[] {
+	const lines: string[] = [];
+	if (s.weeks !== null) {
+		let text = `${s.weeks} ${s.weeks === 1 ? 'semana' : 'semanas'}`;
+		if (s.weeks === 1 && s.confirmedWeeks === 1) text += ', confirmada en Mealie';
+		else if (s.confirmedWeeks > 0)
+			text += `, ${s.confirmedWeeks} de ellas ${s.confirmedWeeks === 1 ? 'confirmada' : 'confirmadas'} en Mealie`;
+		lines.push(text);
+	}
+	if (s.freezerItems !== null)
+		lines.push(`${s.freezerItems} ${s.freezerItems === 1 ? 'plato' : 'platos'} del congelador`);
+	if (s.config) lines.push('La configuración');
+	return lines;
+}
+
+const CLEARED: Record<'weeks' | 'freezer' | 'config', string> = {
+	weeks: 'semanas',
+	freezer: 'congelador',
+	config: 'configuración'
+};
+
+export function clearedText(targets: ('weeks' | 'freezer' | 'config')[]): string {
+	const names = targets.map((t) => CLEARED[t]);
+	const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names[0];
+	return `Datos borrados: ${list}.`;
+}

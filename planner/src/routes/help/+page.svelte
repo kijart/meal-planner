@@ -62,6 +62,11 @@
 			<strong>Apariencia:</strong> tema automático, claro u oscuro, guardado en cada dispositivo.
 		</li>
 		<li>
+			<strong>Borrar datos:</strong> para empezar de cero. Se elige qué borrar (semanas, congelador o
+			configuración) y antes de hacerlo se muestra cuánto se va a borrar. Al borrar las semanas también
+			se borra de Mealie el menú y las listas de la compra que creó el planner. No se puede deshacer.
+		</li>
+		<li>
 			<strong>Sesión:</strong> si el planner tiene contraseña, «Recordarme en este dispositivo» mantiene
 			la sesión abierta unos meses; «Cerrar sesión» está en la última sección.
 		</li>

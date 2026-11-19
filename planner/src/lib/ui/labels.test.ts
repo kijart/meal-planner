@@ -22,6 +22,8 @@ import {
 	TAG_LABELS,
 	unmetMessage,
 	varietySummary,
+	clearLines,
+	clearedText,
 	cookingDaysSummary,
 	weekHeading
 } from './labels';
@@ -218,5 +220,33 @@ describe('dish detail texts', () => {
 			'Aptas para bebé · Bajas en sal'
 		);
 		expect(requirementsSummary([])).toBe('Todas las recetas');
+	});
+});
+
+describe('clearing data', () => {
+	it('lists what will be deleted with counts', () => {
+		expect(clearLines({ weeks: 12, confirmedWeeks: 3, freezerItems: 5, config: true })).toEqual([
+			'12 semanas, 3 de ellas confirmadas en Mealie',
+			'5 platos del congelador',
+			'La configuración'
+		]);
+		expect(clearLines({ weeks: 1, confirmedWeeks: 1, freezerItems: 1, config: false })).toEqual([
+			'1 semana, confirmada en Mealie',
+			'1 plato del congelador'
+		]);
+		expect(clearLines({ weeks: 2, confirmedWeeks: 1, freezerItems: null, config: false })).toEqual([
+			'2 semanas, 1 de ellas confirmada en Mealie'
+		]);
+		expect(clearLines({ weeks: 0, confirmedWeeks: 0, freezerItems: 0, config: false })).toEqual([
+			'0 semanas',
+			'0 platos del congelador'
+		]);
+	});
+
+	it('says what was deleted', () => {
+		expect(clearedText(['weeks', 'freezer', 'config'])).toBe(
+			'Datos borrados: semanas, congelador y configuración.'
+		);
+		expect(clearedText(['freezer'])).toBe('Datos borrados: congelador.');
 	});
 });
