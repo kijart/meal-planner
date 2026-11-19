@@ -14,6 +14,12 @@ function raw(over: Partial<MealieRecipeOut> = {}): MealieRecipeOut {
 		recipeIngredient: [
 			{ quantity: 200, unit: { name: 'g' }, food: { name: 'lentejas' }, display: '200 g lentejas' },
 			{
+				quantity: 10,
+				unit: { name: 'loncha', pluralName: 'lonchas' },
+				food: { name: 'jamón serrano' },
+				display: '10 lonchas jamón serrano'
+			},
+			{
 				quantity: 2,
 				unit: null,
 				food: { name: 'cebolla', pluralName: 'cebollas' },
@@ -63,17 +69,41 @@ describe('mapRecipe', () => {
 						unit: 'g',
 						food: 'lentejas',
 						foodPlural: null,
+						unitPlural: null,
 						display: '200 g lentejas'
+					},
+					{
+						quantity: 10,
+						unit: 'loncha',
+						food: 'jamón serrano',
+						foodPlural: null,
+						unitPlural: 'lonchas',
+						display: '10 lonchas jamón serrano'
 					},
 					{
 						quantity: 2,
 						unit: null,
 						food: 'cebolla',
 						foodPlural: 'cebollas',
+						unitPlural: null,
 						display: '2 cebollas'
 					},
-					{ quantity: null, unit: null, food: null, foodPlural: null, display: 'sal' },
-					{ quantity: 1, unit: null, food: 'Sofrito', foodPlural: null, display: '1 sofrito' }
+					{
+						quantity: null,
+						unit: null,
+						food: null,
+						foodPlural: null,
+						unitPlural: null,
+						display: 'sal'
+					},
+					{
+						quantity: 1,
+						unit: null,
+						food: 'Sofrito',
+						foodPlural: null,
+						unitPlural: null,
+						display: '1 sofrito'
+					}
 				],
 				baseRecipeIds: ['base1'],
 				hasImage: false

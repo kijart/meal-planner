@@ -16,7 +16,7 @@ export interface MealieRecipeSummary {
 
 export interface MealieIngredient {
 	quantity?: number | null;
-	unit?: { name?: string | null } | null;
+	unit?: { name?: string | null; pluralName?: string | null } | null;
 	food?: { name?: string | null; pluralName?: string | null } | null;
 	referencedRecipe?: { id: string; name?: string | null } | null;
 	display?: string | null;
@@ -67,6 +67,7 @@ function mapIngredient(i: MealieIngredient): Ingredient {
 	return {
 		quantity: i.quantity ? i.quantity : null,
 		unit: i.unit?.name || null,
+		unitPlural: i.unit?.pluralName || null,
 		food: i.referencedRecipe ? (i.referencedRecipe.name ?? null) : i.food?.name || null,
 		foodPlural: i.referencedRecipe ? null : i.food?.pluralName || null,
 		display: i.display ?? ''

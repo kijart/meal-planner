@@ -25,7 +25,11 @@ const decimal = (value: number) => String(value).replace('.', ',');
 const NOISE = 1e-9;
 const SMALLER: Record<string, string> = { kg: 'g', L: 'ml' };
 
-function rounded(quantity: number, unit: string | null): { text: string; shown: number } {
+function rounded(
+	quantity: number,
+	unit: string | null,
+	unitPlural: string | null = null
+): { text: string; shown: number } {
 	if (unit !== null && unit in SMALLER && quantity < 1) {
 		return rounded(quantity * 1000, SMALLER[unit]);
 	}
@@ -46,7 +50,7 @@ function rounded(quantity: number, unit: string | null): { text: string; shown: 
 		text = decimal(shown);
 	}
 	if (unit === null) return { text, shown };
-	return { text: `${text} ${shown > 1 ? (PLURALS[unit] ?? unit) : unit}`, shown };
+	return { text: `${text} ${shown > 1 ? (unitPlural ?? PLURALS[unit] ?? unit) : unit}`, shown };
 }
 
 export function quantityText(quantity: number | null, unit: string | null): string {
@@ -58,9 +62,10 @@ export function ingredientText(line: {
 	foodPlural?: string | null;
 	quantity: number | null;
 	unit: string | null;
+	unitPlural?: string | null;
 }): string {
 	if (line.quantity === null) return `${line.food} (al gusto)`;
-	const { text, shown } = rounded(line.quantity, line.unit);
+	const { text, shown } = rounded(line.quantity, line.unit, line.unitPlural);
 	if (line.unit !== null) return `${text} de ${line.food}`;
 	return `${text} ${shown > 1 && line.foodPlural ? line.foodPlural : line.food}`;
 }

@@ -69,6 +69,22 @@ describe('ingredientText', () => {
 		expect(ingredientText({ ...cebolla, quantity: null })).toBe('cebolla (al gusto)');
 	});
 
+	it('uses the plural name of the unit from Mealie, else the built-in one', () => {
+		const jamon = { food: 'jamón serrano', unit: 'loncha' };
+		expect(ingredientText({ ...jamon, unitPlural: 'lonchas', quantity: 10 })).toBe(
+			'10 lonchas de jamón serrano'
+		);
+		expect(ingredientText({ ...jamon, unitPlural: 'lonchas', quantity: 1 })).toBe(
+			'1 loncha de jamón serrano'
+		);
+		expect(ingredientText({ ...jamon, unitPlural: null, quantity: 10 })).toBe(
+			'10 loncha de jamón serrano'
+		);
+		expect(ingredientText({ food: 'ajo', unit: 'diente', unitPlural: null, quantity: 3 })).toBe(
+			'3 dientes de ajo'
+		);
+	});
+
 	it('keeps the food singular after a unit', () => {
 		expect(ingredientText({ food: 'ajo', foodPlural: 'ajos', quantity: 3, unit: 'diente' })).toBe(
 			'3 dientes de ajo'

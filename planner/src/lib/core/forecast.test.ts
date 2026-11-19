@@ -36,19 +36,27 @@ const ing = (
 	quantity: number | null,
 	unit: string | null,
 	display = '',
-	foodPlural: string | null = null
+	foodPlural: string | null = null,
+	unitPlural: string | null = null
 ): Ingredient => ({
 	food,
 	foodPlural,
 	quantity,
 	unit,
+	unitPlural,
 	display
 });
 
 describe('dishIngredients', () => {
 	it('dishIngredients groups scaled lines by dish in session order', () => {
 		const byId = new Map([
-			['a', recipe('a', [ing('ajo', 1, 'diente'), ing('lenteja', 200, 'g', '', 'lentejas')])],
+			[
+				'a',
+				recipe('a', [
+					ing('ajo', 1, 'diente', '', null, 'dientes'),
+					ing('lenteja', 200, 'g', '', 'lentejas')
+				])
+			],
 			['b', recipe('b', [ing('ajo', 2, 'diente')])]
 		]);
 		expect(dishIngredients(session([item('b', 1.5), item('a', 2), item('gone', 1)]), byId)).toEqual(
@@ -56,15 +64,15 @@ describe('dishIngredients', () => {
 				{
 					recipeId: 'b',
 					recipeName: 'Receta b',
-					lines: [{ food: 'ajo', foodPlural: null, quantity: 3, unit: 'diente' }],
+					lines: [{ food: 'ajo', foodPlural: null, quantity: 3, unit: 'diente', unitPlural: null }],
 					unparsed: []
 				},
 				{
 					recipeId: 'a',
 					recipeName: 'Receta a',
 					lines: [
-						{ food: 'ajo', foodPlural: null, quantity: 2, unit: 'diente' },
-						{ food: 'lenteja', foodPlural: 'lentejas', quantity: 400, unit: 'g' }
+						{ food: 'ajo', foodPlural: null, quantity: 2, unit: 'diente', unitPlural: 'dientes' },
+						{ food: 'lenteja', foodPlural: 'lentejas', quantity: 400, unit: 'g', unitPlural: null }
 					],
 					unparsed: []
 				}
@@ -80,7 +88,7 @@ describe('dishIngredients', () => {
 			{
 				recipeId: 'a',
 				recipeName: 'Receta a',
-				lines: [{ food: 'sal', foodPlural: null, quantity: null, unit: null }],
+				lines: [{ food: 'sal', foodPlural: null, quantity: null, unit: null, unitPlural: null }],
 				unparsed: ['Sal y comino al gusto']
 			}
 		]);

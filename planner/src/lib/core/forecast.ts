@@ -9,6 +9,7 @@ export interface DishIngredients {
 		foodPlural: string | null;
 		quantity: number | null;
 		unit: string | null;
+		unitPlural: string | null;
 	}[];
 	unparsed: string[];
 }
@@ -29,7 +30,8 @@ export function dishIngredients(
 					food: ing.food,
 					foodPlural: ing.foodPlural,
 					quantity: ing.quantity === null ? null : ing.quantity * item.scale,
-					unit: ing.unit
+					unit: ing.unit,
+					unitPlural: ing.unitPlural
 				});
 		}
 		return [{ recipeId: recipe.id, recipeName: recipe.name, lines, unparsed }];
