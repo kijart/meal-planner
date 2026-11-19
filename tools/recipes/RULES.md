@@ -45,7 +45,7 @@ Produce a JSON array of recipes, in exactly this shape:
   - `unit` is one of `g`, `kg`, `ml`, `L`, `cucharada`, `cucharadita`, `diente`, `pizca`, `lata`, `manojo`, `rama`, `hoja`, or `null` for countable items ("2 zanahorias" → quantity 2, unit null, food "zanahoria").
   - `quantity` is a number, or `null` for "al gusto".
   - `text` is the original line.
-- **steps:** clear, numbered-free sentences. Rewrite in your own words and keep them concise. Never copy long passages verbatim.
+- **steps:** clear, numbered-free sentences. Rewrite them in new wording and keep them concise. Never copy long passages verbatim.
 - **extras:**
   - `fridge_days`: realistic days the cooked dish keeps in the fridge. Stews and legumes 3–4, cooked fish 1–2, tortilla 1–2, chicken 3.
   - `freezable`: true only if it freezes well once cooked. Stews, legumes, meatballs and sauces are true. Dishes with potato chunks, tortillas and battered fish are false.
@@ -77,7 +77,7 @@ Rinsed canned pulses, canned crushed tomato and a little mustard are fine. Salt 
 
 ## Sources
 - Prefer reputable Spanish sites with complete recipes: consumer.es, directoalpaladar.com, elcorteingles.es/aptc, vitonica.com, publico.es/culturas/recetas, recetasderechupete.com, hogarmania.com.
-- Local books in `_wip/ebooks/` (batch cooking guide, Futurlife21 books, Taurus MyCook ebooks), read with python pypdf (`python3 -I`). Only free or purchased official copies; never download pirated books.
+- Local books (batch cooking guide, Futurlife21 books, Taurus MyCook ebooks), only free or purchased official copies, read with python pypdf (`python3 -I`). Never download pirated books.
 - Always record `source`.
 
 ## Image (required)
@@ -96,6 +96,6 @@ The family owns a **Crock-Pot slow cooker (4.7 L)** and a **Taurus MyCook Easy**
 - Mention the appliance in the name, e.g. "Lentejas a la Crock-Pot".
 
 ## Appliance sources
-- MyCook (family model: **MyCook Easy**): https://mycook.es/ (official Taurus recipes). Pages are JavaScript-rendered: read them with `node tools/recipes/fetch-page.mjs <url> "Mycook estándar"`, which renders the page headlessly, selects the variant and prints the text and `og:image`. Use the "Mycook estándar" variant (non-connected models such as the Easy) when offered, otherwise the published one and say which in `source`. Keep machine settings exactly as published. Official Taurus ebooks are in `_wip/ebooks/`.
+- MyCook (family model: **MyCook Easy**): https://mycook.es/ (official Taurus recipes). Pages are JavaScript-rendered: read them with `node tools/recipes/fetch-page.mjs <url> "Mycook estándar"`, which renders the page headlessly, selects the variant and prints the text and `og:image`. Use the "Mycook estándar" variant (non-connected models such as the Easy) when offered, otherwise the published one and say which in `source`. Keep machine settings exactly as published.
 - Crock-Pot: https://www.crockpot.com.es/recetas/, https://www.crockpotting.es/p/indice and https://www.directoalpaladar.com/recetario/14-recetas-crock-pot-para-comer-bien-esclavizarse-cocina. Others are fine if they are reputable.
-- Mark a recipe that is your own adaptation by adding "(adaptado)" to `source`.
+- Mark a recipe adapted from its source by adding "(adaptado)" to `source`.

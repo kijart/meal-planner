@@ -2,21 +2,41 @@
 
 # Meal Planner
 
-A small family meal planner that sits next to a self-hosted [Mealie](https://mealie.io).
-Mealie keeps the recipes. The planner (a SvelteKit app, UI in Spanish) builds the week:
+A weekly meal planner for families who batch-cook, built as a companion to a self-hosted [Mealie](https://mealie.io).
 
-- the meals each household chooses (lunch and dinner, any day of the week);
-- protein quotas and variety across weeks;
-- a main cooking session that starts the week, and an optional second one, with the fridge and freezer in mind;
-- portions scaled to the family.
+Mealie keeps the recipes. The planner picks the dishes for the week, organises the cooking sessions around what keeps in the fridge or the freezer, and sends the meal plan and the shopping lists back to Mealie. It runs at home with Docker Compose, works on a phone, and needs no account anywhere.
 
-All of this is set in **Ajustes**: "Reparto semanal" (which meals are planned and how many of each type) and "Días de cocina" (the main session day, where the planner's week starts, and the second session day or none). A week keeps the settings it was generated with until it is generated again. Weeks stored before a change of the main session day stay viewable as read-only history.
+The interface is in Spanish. Code and documentation are in English.
 
-When you confirm a week, the planner writes the meal plan and the shopping lists to Mealie.
+## Features
 
-Both run with Docker Compose: `mealie` on port 9925 and `planner` on port 3000.
+- **Semana (week):** generates the week from the household's planned meals and protein quotas (legumes, fish, oily fish, eggs, meat, white meat). Each dish can be swapped (**Cambiar**) or pinned (**Fijar**) so it survives the next generation. **Confirmar semana** writes the meal plan and one shopping list per cooking session to Mealie.
+- **Sesiones (cooking sessions):** what to cook in each session, with portions scaled to the family, the days each dish is eaten, what to freeze and an ingredient checklist. A dish that freezes well can be cooked double to fill the freezer.
+- **Congelador (freezer):** what is frozen, how many portions are left and when it expires. Frozen dishes are offered in later weeks and their portions are taken off once eaten. Thaw reminders go to the Mealie calendar.
+- **Ajustes (settings):**
+  - the family and how much each person eats;
+  - which meals of the week are planned (lunch and dinner, any day) and how many of each protein;
+  - the cooking days: a main session, which starts the planner's week, and an optional second one;
+  - variety (weeks without repeating a dish, preference for favourites);
+  - recipe requirements (suitable for a baby, low in salt).
+    Settings can be exported and imported as JSON.
+- **Keeping rules:** a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
+- **Each week keeps its settings:** changing **Ajustes** never alters a week already generated; **Generar de nuevo** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
+- **Ayuda:** an in-app guide to the weekly routine.
+- Optional shared password, light and dark themes, works without JavaScript, built to WCAG 2.2 AA.
 
-## First run
+## How it works with Mealie
+
+- Recipes, images, the meal-plan calendar and the shopping lists live in Mealie.
+- The planner reads the recipes through the Mealie API (with a token) and keeps its own small database: settings, weeks and freezer.
+- The planner owns the week. Confirming a week again replaces the meal-plan entries and shopping lists it created before, so changes made to them directly in Mealie are lost. Changes belong in the planner, followed by a new confirmation.
+
+## Requirements
+
+- Docker with Compose (or Podman with `podman compose`).
+- For development only: Node 24.
+
+## Getting started
 
 1. Copy the environment file:
 
@@ -30,23 +50,40 @@ Both run with Docker Compose: `mealie` on port 9925 and `planner` on port 3000.
    docker compose up -d mealie
    ```
 
-3. Open <http://localhost:9925> and log in with Mealie's default admin, `changeme@example.com` / `MyPassword`. **Change the password immediately.**
-4. Create an API token at <http://localhost:9925/user/profile/api-tokens> and put it in `.env` as `MEALIE_TOKEN`.
+3. Open <http://localhost:9925> and log in with Mealie's default admin, `changeme@example.com` / `MyPassword`. **Change that password straight away.**
+4. Create an API token at <http://localhost:9925/user/profile/api-tokens> and set it in `.env` as `MEALIE_TOKEN`.
 5. Start everything:
 
    ```sh
    docker compose up -d
    ```
 
-   Then open <http://localhost:3000>.
+6. Open <http://localhost:3000>, go to **Ajustes** and describe the household. **Ayuda** explains the rest.
 
-`docker compose ps` should show both services as `healthy`. If you open the planner at another address (another host name or port), set `PLANNER_PUBLIC_URL` in `.env` to that address. Otherwise form submissions are rejected. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one you open on the phone. The **Ajustes** page shows whether the planner can reach Mealie.
+`docker compose ps` should show both services as `healthy`. **Ajustes → Mealie** shows whether the planner can reach Mealie.
+
+The planner must know the exact address it is opened at, or form submissions are rejected. When it is opened at anything other than `http://localhost:3000`, set `PLANNER_PUBLIC_URL` to that address. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one the phones open.
+
+## Configuration
+
+All settings go in `.env` at the repository root (git-ignored):
+
+| Variable             | Purpose                                                                                                                        | In `.env.example`       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `MEALIE_TOKEN`       | Mealie API token (required). Never commit it.                                                                                  | `change-me`             |
+| `MEALIE_PUBLIC_URL`  | Address of Mealie as opened in a browser, used for links to recipes.                                                           | `http://localhost:9925` |
+| `MEALIE_URL`         | Address of Mealie for commands run on the host (`npm run dev`, recipe export). The container always uses `http://mealie:9000`. | `http://localhost:9925` |
+| `PLANNER_PUBLIC_URL` | Address the planner is opened at (see above).                                                                                  | `http://localhost:3000` |
+| `PLANNER_PASSWORD`   | Shared password for the planner. Empty means no password.                                                                      | (empty)                 |
+| `MEALIE_PORT`        | Host port for Mealie.                                                                                                          | `9925`                  |
+| `PLANNER_PORT`       | Host port for the planner.                                                                                                     | `3000`                  |
+| `TZ`                 | Time zone, which decides what "today" and "this week" are.                                                                     | `Europe/Madrid`         |
 
 ## Password
 
-The planner can ask for one shared password. Set `PLANNER_PASSWORD` in `.env` and restart the planner (`docker compose up -d planner`); leave it empty to turn the protection off.
+Set `PLANNER_PASSWORD` in `.env` and restart the planner (`docker compose up -d planner`). Leave it empty to turn the protection off.
 
-- Every page asks for the password first. "Recordarme en este dispositivo" keeps the device signed in for 180 days; without it, the session ends when the browser closes (12 hours at most).
+- Every page asks for the password first. "Recordarme en este dispositivo" keeps the device signed in for 180 days. Without it, the session ends when the browser closes (12 hours at most).
 - "Cerrar sesión" is at the end of **Ajustes**.
 - Changing the password signs every device out.
 - After 5 wrong attempts from the same address, logging in is blocked for 10 minutes.
@@ -62,8 +99,6 @@ The planner only uses recipes that:
 - have at least one protein tag: `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne` or `carne-blanca`;
 - have every tag the household requires under **Ajustes → Recetas**: `apto-bebe` for "Aptas para bebé" (checked by default) and `bajo-en-sal` for "Bajas en sal".
 
-The `toddler_notes` extra is shown only while "Aptas para bebé" is checked.
-
 Each recipe also needs a number of servings and these **extras** (recipe settings → extras, key/value):
 
 | Key              | Value                                   | Required |
@@ -73,20 +108,18 @@ Each recipe also needs a number of servings and these **extras** (recipe setting
 | `freezer_months` | months it keeps frozen, e.g. `3`        | no       |
 | `toddler_notes`  | free text shown for the youngest eaters | no       |
 
-The planner lists recipes that are tagged for it but miss one of these values, so you can fix them. Ingredients parsed in Mealie (quantity, unit, food) give better shopping lists.
+`toddler_notes` is shown only while "Aptas para bebé" is checked. Recipes marked as favourites in Mealie are picked more often.
 
-## Edit the week in the planner, not in Mealie
-
-The planner owns the week. Re-confirming a week replaces the meal-plan entries and shopping lists it created in Mealie, so changes made to them directly in Mealie are lost. Make changes in the planner and confirm again.
+Semana lists the recipes that are tagged for the planner but miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists.
 
 ## Data, backups and moving hosts
 
-All state lives in the project folder, in `data/` (git-ignored):
+All state lives in `data/` (git-ignored):
 
 - `data/mealie/`: Mealie's database, images and its own backups.
 - `data/planner/`: `planner.db` (settings, weeks, freezer).
 
-**Always stop the stack before copying `data/`.** Both databases are SQLite, and copying them while they are in use can corrupt them.
+**Always stop the stack before copying `data/`.** Both databases are SQLite, and copying them while in use can corrupt them.
 
 ```sh
 docker compose down
@@ -94,22 +127,35 @@ tar czf meal-planner-data-$(date +%F).tgz data .env
 docker compose up -d
 ```
 
-Keep that archive off this host.
+Keep that archive on another machine.
 
-**To move to another host** (e.g. a homelab):
+To move to another host (e.g. a home server):
 
 1. Run `docker compose down` on the old host.
 2. Copy the whole project folder, including `data/` and `.env`.
 3. On the new host, update `MEALIE_PUBLIC_URL` and `PLANNER_PUBLIC_URL` in `.env` to the new addresses.
 4. Run `docker compose up -d --build`.
 
-Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data.
+Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data. The planner's settings alone can be exported and imported as JSON from **Ajustes**; files exported by older versions still import.
 
-Settings alone (family, quotas, planned meals, cooking days) can also be exported and imported as JSON from **Ajustes**. Files exported by older versions still import.
+Updates of the planner convert stored settings and weeks automatically when the database is first opened.
+
+## Project layout
+
+```text
+compose.yaml        Mealie and the planner
+planner/            the SvelteKit app (UI, server, tests, Dockerfile)
+  src/lib/core/     planning logic: generation, keeping rules, sessions, dates
+  src/lib/server/   database, Mealie client, planner service
+  src/lib/ui/       shared components and Spanish copy
+  src/routes/       pages: week, sessions, freezer, settings, help, login
+  tests/e2e/        Playwright tests against a mock Mealie
+  scripts/          recipe export and the mock Mealie
+tools/recipes/      optional loader for normalised recipe batches
+data/               runtime data (git-ignored)
+```
 
 ## Development
-
-The app lives in `planner/` and needs Node 24.
 
 ```sh
 docker compose up -d mealie
@@ -119,13 +165,27 @@ set -a; . ../.env; set +a   # MEALIE_URL, MEALIE_TOKEN, ... from the root .env
 npm run dev
 ```
 
-The dev database goes to `planner/data/planner.db` (`DATA_DIR`, git-ignored). Checks: `npm run check`, `npm run lint`, `npm test` and `npm run test:e2e`. The e2e tests run against a mock Mealie, not the real one.
+The development database goes to `planner/data/planner.db` (`DATA_DIR`, git-ignored).
 
-## Recipe export
+Checks:
 
 ```sh
-cd planner
-npm run recipes:export
+npm run check      # types (svelte-check)
+npm run lint       # Prettier and ESLint
+npm test           # unit tests (Vitest)
+npm run test:e2e   # browser tests (Playwright) against a mock Mealie
 ```
 
-This writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), so an AI assistant can search the library. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` to write somewhere else. Each file it writes carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only `.md` files with that marker and leaves your other files alone.
+Conventions:
+
+- SvelteKit 2 and Svelte 5, TypeScript, SQLite through `node:sqlite`, zod for validation.
+- Test first: unit tests for `src/lib`, Playwright for screens.
+- Every form works without JavaScript; accessibility target WCAG 2.2 AA.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org), on one line.
+- UI copy is in Spanish; code, comments and documentation in English, without "you" or "your".
+
+## Recipe tools
+
+**Export.** `npm run recipes:export` (from `planner/`) writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), handy for searching the library with an AI assistant. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` for another folder. Each written file carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only files with that marker.
+
+**Loader.** `tools/recipes/` loads normalised recipe batches into Mealie with the tags and extras the planner expects. See [tools/recipes/README.md](tools/recipes/README.md).
