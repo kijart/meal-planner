@@ -59,4 +59,19 @@ describe('ingredientText', () => {
 		);
 		expect(ingredientText({ food: 'cebolla', quantity: 2, unit: null })).toBe('2 cebolla');
 	});
+
+	it('uses the plural name for more than one piece', () => {
+		const cebolla = { food: 'cebolla', foodPlural: 'cebollas', unit: null };
+		expect(ingredientText({ ...cebolla, quantity: 2 })).toBe('2 cebollas');
+		expect(ingredientText({ ...cebolla, quantity: 1.2 })).toBe('1½ cebollas');
+		expect(ingredientText({ ...cebolla, quantity: 1 })).toBe('1 cebolla');
+		expect(ingredientText({ ...cebolla, quantity: 0.3 })).toBe('½ cebolla');
+		expect(ingredientText({ ...cebolla, quantity: null })).toBe('cebolla (al gusto)');
+	});
+
+	it('keeps the food singular after a unit', () => {
+		expect(ingredientText({ food: 'ajo', foodPlural: 'ajos', quantity: 3, unit: 'diente' })).toBe(
+			'3 dientes de ajo'
+		);
+	});
 });

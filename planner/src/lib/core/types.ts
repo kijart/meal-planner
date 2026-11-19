@@ -15,6 +15,7 @@ export interface Ingredient {
 	quantity: number | null;
 	unit: string | null;
 	food: string | null;
+	foodPlural: string | null;
 	display: string;
 }
 export const REQUIREMENT_TAGS = ['apto-bebe', 'bajo-en-sal'] as const;

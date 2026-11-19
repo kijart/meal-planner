@@ -4,7 +4,12 @@ import type { Recipe } from './types';
 export interface DishIngredients {
 	recipeId: string;
 	recipeName: string;
-	lines: { food: string; quantity: number | null; unit: string | null }[];
+	lines: {
+		food: string;
+		foodPlural: string | null;
+		quantity: number | null;
+		unit: string | null;
+	}[];
 	unparsed: string[];
 }
 
@@ -22,6 +27,7 @@ export function dishIngredients(
 			else
 				lines.push({
 					food: ing.food,
+					foodPlural: ing.foodPlural,
 					quantity: ing.quantity === null ? null : ing.quantity * item.scale,
 					unit: ing.unit
 				});

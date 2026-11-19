@@ -80,7 +80,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -320,7 +321,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -806,7 +808,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -1039,7 +1042,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -1525,7 +1529,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -1632,7 +1637,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "3 cebolla",
@@ -1763,7 +1769,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -2698,7 +2705,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -3310,7 +3318,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",
@@ -3669,7 +3678,8 @@
 				"unit": null,
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
-					"name": "cebolla"
+					"name": "cebolla",
+					"pluralName": "cebollas"
 				},
 				"note": "",
 				"display": "1 cebolla",

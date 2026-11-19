@@ -13,6 +13,12 @@ function raw(over: Partial<MealieRecipeOut> = {}): MealieRecipeOut {
 		extras: { fridge_days: '3', freezable: 'true', freezer_months: '2', toddler_notes: 'Triturar' },
 		recipeIngredient: [
 			{ quantity: 200, unit: { name: 'g' }, food: { name: 'lentejas' }, display: '200 g lentejas' },
+			{
+				quantity: 2,
+				unit: null,
+				food: { name: 'cebolla', pluralName: 'cebollas' },
+				display: '2 cebollas'
+			},
 			{ quantity: 0, unit: null, food: null, display: 'sal' },
 			{
 				quantity: 1,
@@ -52,9 +58,22 @@ describe('mapRecipe', () => {
 				requirements: ['apto-bebe'],
 				favorite: true,
 				ingredients: [
-					{ quantity: 200, unit: 'g', food: 'lentejas', display: '200 g lentejas' },
-					{ quantity: null, unit: null, food: null, display: 'sal' },
-					{ quantity: 1, unit: null, food: 'Sofrito', display: '1 sofrito' }
+					{
+						quantity: 200,
+						unit: 'g',
+						food: 'lentejas',
+						foodPlural: null,
+						display: '200 g lentejas'
+					},
+					{
+						quantity: 2,
+						unit: null,
+						food: 'cebolla',
+						foodPlural: 'cebollas',
+						display: '2 cebollas'
+					},
+					{ quantity: null, unit: null, food: null, foodPlural: null, display: 'sal' },
+					{ quantity: 1, unit: null, food: 'Sofrito', foodPlural: null, display: '1 sofrito' }
 				],
 				baseRecipeIds: ['base1'],
 				hasImage: false

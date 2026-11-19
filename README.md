@@ -110,7 +110,7 @@ Each recipe also needs a number of servings and these **extras** (recipe setting
 
 `toddler_notes` is shown only while "Aptas para bebé" is checked. Recipes marked as favourites in Mealie are picked more often.
 
-Semana lists the recipes that are tagged for the planner but miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists.
+Semana lists the recipes that are tagged for the planner but miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. A food counted in pieces shows its plural name from Mealie (food settings → plural name) when more than one is needed, e.g. «2 cebollas»; without it the name stays singular.
 
 ## Data, backups and moving hosts
 

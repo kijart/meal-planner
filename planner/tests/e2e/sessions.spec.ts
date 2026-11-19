@@ -72,6 +72,18 @@ test('ingredients are grouped by dish with readable quantities', async ({ page, 
 	await expect(panel.locator('label').filter({ hasText: /\d,\d\d/ })).toHaveCount(0);
 });
 
+test('more than one piece uses the plural name from Mealie', async ({ page, request }) => {
+	await seedWeek(request);
+	await page.goto('/sessions', { waitUntil: 'networkidle' });
+	const sunday = page.getByRole('region', { name: /^Domingo/ });
+	const lentejas = sunday.locator('.ingredients .dish').filter({
+		has: page.getByRole('heading', { name: 'Lentejas estofadas' })
+	});
+	await expect(lentejas.getByRole('checkbox', { name: '1 cebolla', exact: true })).toHaveCount(1);
+	await sunday.getByRole('switch', { name: /Lentejas/ }).click();
+	await expect(lentejas.getByRole('checkbox', { name: '2 cebollas', exact: true })).toHaveCount(1);
+});
+
 test('ticking ingredients updates the counter', async ({ page, request }) => {
 	await seedWeek(request);
 	await page.goto('/sessions', { waitUntil: 'networkidle' });
