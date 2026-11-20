@@ -25,7 +25,8 @@ Produce a JSON array of recipes, in exactly this shape:
     {"quantity": null, "unit": null, "food": "sal", "note": "al gusto", "text": "Sal"}
   ],
   "steps": ["Paso 1 …", "Paso 2 …"],
-  "source": "https://… (the page the recipe was taken from, or 'Guía Batch Cooking (PDF), p. N')",
+  "source": "https://… (only the URL of the page the recipe was taken from, or 'Guía Batch Cooking (PDF), p. N')",
+  "sourceNote": "versión Mycook estándar; adaptado: sin panceta (optional: variant or adaptation)",
   "image": "https://…/photo.jpg (direct image URL, jpg/png/webp, of this dish)"
 }
 ```
@@ -82,7 +83,7 @@ Rinsed canned pulses, canned crushed tomato and a little mustard are fine. Salt 
 ## Sources
 - Prefer reputable Spanish sites with complete recipes: consumer.es, directoalpaladar.com, elcorteingles.es/aptc, vitonica.com, publico.es/culturas/recetas, recetasderechupete.com, hogarmania.com.
 - Local books (batch cooking guide, Futurlife21 books, Taurus MyCook ebooks), only free or purchased official copies, read with python pypdf (`python3 -I`). Never download pirated books.
-- Always record `source`.
+- Always record `source`: a bare URL, nothing after it, or a book reference. Remarks about the variant or the adaptation go in `sourceNote`, which the loader saves as a recipe note titled «Origen».
 
 ## Image (required)
 - `image` may also be a path relative to the batch file (e.g. `img/receta.jpg`) for photos extracted from a local book; the loader uploads the file.
@@ -100,6 +101,6 @@ The family owns a **Crock-Pot slow cooker (4.7 L)** and a **Taurus MyCook Easy**
 - Mention the appliance in the name, e.g. "Lentejas a la Crock-Pot".
 
 ## Appliance sources
-- MyCook (family model: **MyCook Easy**): https://mycook.es/ (official Taurus recipes). Pages are JavaScript-rendered: read them with `node tools/recipes/fetch-page.mjs <url> "Mycook estándar"`, which renders the page headlessly, selects the variant and prints the text and `og:image`. Use the "Mycook estándar" variant (non-connected models such as the Easy) when offered, otherwise the published one and say which in `source`. Keep machine settings exactly as published.
+- MyCook (family model: **MyCook Easy**): https://mycook.es/ (official Taurus recipes). Pages are JavaScript-rendered: read them with `node tools/recipes/fetch-page.mjs <url> "Mycook estándar"`, which renders the page headlessly, selects the variant and prints the text and `og:image`. Use the "Mycook estándar" variant (non-connected models such as the Easy) when offered, otherwise the published one and say which in `sourceNote`. Keep machine settings exactly as published.
 - Crock-Pot: https://www.crockpot.com.es/recetas/, https://www.crockpotting.es/p/indice and https://www.directoalpaladar.com/recetario/14-recetas-crock-pot-para-comer-bien-esclavizarse-cocina. Others are fine if they are reputable.
-- Mark a recipe adapted from its source by adding "(adaptado)" to `source`.
+- Mark a recipe adapted from its source in `sourceNote` ("adaptado: …", saying what changed).

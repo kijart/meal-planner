@@ -86,6 +86,8 @@ def main(file):
             "recipeYieldQuantity": 0,
             "recipeYield": "",
             "orgURL": r.get("source"),
+            "notes": [n for n in full.get("notes") or [] if n.get("title") != "Origen"]
+            + ([{"title": "Origen", "text": r["sourceNote"]}] if r.get("sourceNote") else []),
             "recipeCategory": [ensure(cats, "/api/organizers/categories", c) for c in r["categories"]],
             "tags": [ensure(tags, "/api/organizers/tags", t) for t in r["tags"]],
             "recipeIngredient": ingredients,
