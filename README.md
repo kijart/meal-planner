@@ -6,7 +6,7 @@ A weekly meal planner for families who batch-cook, built as a companion to a sel
 
 Mealie keeps the recipes. The planner picks the dishes for the week, organises the cooking sessions around what keeps in the fridge or the freezer, and sends the meal plan and the shopping lists back to Mealie. It runs at home with Docker Compose, works on a phone, and needs no account anywhere.
 
-The interface is available in English and Spanish, chosen per household in **Ajustes / Settings** (English for new installs; installs from before keep Spanish). Code and documentation are in English.
+The interface is available in English (default) and Spanish, chosen per household in **Settings**. Code and documentation are in English.
 
 ## Features
 
