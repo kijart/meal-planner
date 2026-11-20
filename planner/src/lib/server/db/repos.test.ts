@@ -194,7 +194,10 @@ describe('config-repo', () => {
 
 	it('reads a config saved before planned meals existed', () => {
 		const db = openDb(':memory:');
-		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(OLD_CONFIG));
+		// As migration 4 leaves it: an old config gains the Spanish language.
+		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
+			JSON.stringify({ ...OLD_CONFIG, language: 'es' })
+		);
 		const c = getConfig(db);
 		expect(c.plannedMeals).toHaveLength(8);
 		expect(c.plannedMeals).not.toContainEqual({ weekday: 6, meal: 'dinner' });
