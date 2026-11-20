@@ -27,15 +27,8 @@ export const migrations: string[] = [
 	CREATE INDEX freezer_items_reserved_week ON freezer_items (reserved_week);
 	CREATE INDEX freezer_items_created_by_week ON freezer_items (created_by_week);
 	`,
-	// Weeks stored before planned meals existed keep the second session day configured back then.
-	`
-	UPDATE weeks SET plan_json = json_set(
-		plan_json,
-		'$.secondSessionDay',
-		COALESCE((SELECT json_extract(json, '$.midweekSessionDay') FROM config WHERE id = 1), 3)
-	)
-	WHERE json_extract(plan_json, '$.meals') IS NULL;
-	`,
+	// Gave weeks stored before planned meals their second session day; applied, kept for positions.
+	`SELECT 1;`,
 	// Weeks keep freezer item ids after the freezer is emptied: a new item must never reuse one.
 	`
 	CREATE TABLE freezer_items_new (

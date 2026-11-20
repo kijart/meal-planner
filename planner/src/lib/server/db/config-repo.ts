@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { DEFAULT_CONFIG, LANGUAGES, LEGACY_SLOTS, REQUIREMENT_TAGS } from '../../core/types';
-import type { HouseholdConfig, MealTime, Slot, Weekday } from '../../core/types';
+import { DEFAULT_CONFIG, LANGUAGES, REQUIREMENT_TAGS } from '../../core/types';
+import type { HouseholdConfig } from '../../core/types';
 
 const allDistinct = (keys: string[]) => new Set(keys).size === keys.length;
 // Validation messages are keys of the `errors` dictionary, translated where they are shown.
@@ -40,10 +40,7 @@ export const householdConfigSchema = z
 		varietyWeeks: z.number().int().min(0),
 		favoriteWeight: z.number().positive(),
 		repeatWeight: z.number().positive(),
-		requirements: z
-			.array(z.enum(REQUIREMENT_TAGS))
-			.refine(allDistinct)
-			.default([...DEFAULT_CONFIG.requirements])
+		requirements: z.array(z.enum(REQUIREMENT_TAGS)).refine(allDistinct)
 	})
 	.refine((c) => c.secondSessionDay !== c.mainSessionDay, {
 		message: 'sameSessionDay',
@@ -59,29 +56,10 @@ export const householdConfigSchema = z
 		}
 	});
 
-interface LegacyConfig {
-	freeSlots?: Slot[];
-	midweekSessionDay?: Weekday;
-}
-
-// Configs saved before planned meals existed: the old 9 meals minus free slots, Sunday main day.
-export function upgradeConfig(raw: unknown): unknown {
-	if (typeof raw !== 'object' || raw === null) return raw;
-	if (!('freeSlots' in raw) && !('midweekSessionDay' in raw)) return raw;
-	const { freeSlots = [], midweekSessionDay = 3, ...rest } = raw as LegacyConfig;
-	const plannedMeals: MealTime[] = LEGACY_SLOTS.filter(
-		(s) => !freeSlots.some((f) => f.day === s.day && f.meal === s.meal)
-	).map((s) => ({ weekday: s.day, meal: s.meal }));
-	return { ...rest, plannedMeals, mainSessionDay: 0, secondSessionDay: midweekSessionDay };
-}
-
 export function getConfig(db: DatabaseSync): HouseholdConfig {
 	const row = db.prepare('SELECT json FROM config WHERE id = 1').get() as
 		{ json: string } | undefined;
-	if (!row) return DEFAULT_CONFIG;
-	// Configs saved before requirements existed keep the original apto-bebe rule.
-	const stored = upgradeConfig(JSON.parse(row.json)) as HouseholdConfig;
-	return { ...stored, requirements: stored.requirements ?? DEFAULT_CONFIG.requirements };
+	return row ? (JSON.parse(row.json) as HouseholdConfig) : DEFAULT_CONFIG;
 }
 
 export function saveConfig(db: DatabaseSync, c: HouseholdConfig): void {

@@ -36,7 +36,13 @@ async function seedWeek(request: APIRequestContext, weeks = true) {
 	const plan = {
 		weekStart,
 		slots: [recipe(0, 'lunch', LENTEJAS), recipe(0, 'dinner', HUMMUS)],
-		unmet: []
+		unmet: [],
+		meals: [
+			{ day: 0, meal: 'lunch' },
+			...[0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, meal: 'dinner' })),
+			{ day: 6, meal: 'lunch' }
+		],
+		secondSessionDay: 3
 	};
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	db.prepare('DELETE FROM weeks').run();

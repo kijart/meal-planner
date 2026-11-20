@@ -63,11 +63,17 @@ async function seedPlan(
 			}
 		];
 	});
-	slots.push(
-		{ slot: { day: 6, meal: 'lunch' }, kind: 'free', pinned: false },
-		{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
-	);
-	const plan = { weekStart, slots, unmet: [{ tag: 'huevo', missing: 1 }] };
+	const meals = keys.map((k) => {
+		const [day, meal] = k.split('-');
+		return { day: Number(day), meal };
+	});
+	const plan = {
+		weekStart,
+		slots,
+		unmet: [{ tag: 'huevo', missing: 1 }],
+		meals,
+		secondSessionDay: 3
+	};
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	db.prepare('DELETE FROM weeks WHERE week_start = ?').run(weekStart);
 	db.prepare(

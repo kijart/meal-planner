@@ -102,19 +102,6 @@ export const WEEK_SLOTS: Slot[] = ([0, 1, 2, 3, 4, 5, 6] as Day[]).flatMap((day)
 	{ day, meal: 'dinner' as const }
 ]);
 
-// Before planned meals existed every week had these 9 slots, starting on Sunday.
-export const LEGACY_SLOTS: Slot[] = [
-	{ day: 0, meal: 'lunch' },
-	{ day: 0, meal: 'dinner' },
-	{ day: 1, meal: 'dinner' },
-	{ day: 2, meal: 'dinner' },
-	{ day: 3, meal: 'dinner' },
-	{ day: 4, meal: 'dinner' },
-	{ day: 5, meal: 'dinner' },
-	{ day: 6, meal: 'lunch' },
-	{ day: 6, meal: 'dinner' }
-];
-
 const MEMBER_NAMES: Record<Language, string[]> = {
 	en: ['Adult 1', 'Adult 2', 'Child (4)', 'Baby (1)'],
 	es: ['Adulto 1', 'Adulto 2', 'Niño (4)', 'Bebé (1)']

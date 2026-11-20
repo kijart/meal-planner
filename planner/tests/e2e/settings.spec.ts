@@ -99,7 +99,6 @@ test('unticked meals leave the total and zero quotas are dropped', async ({ page
 	const config = JSON.parse(await exported(request));
 	expect(config.quotas.map((q: { tag: string }) => q.tag)).not.toContain('huevo');
 	expect(config.plannedMeals).toHaveLength(6);
-	expect(config.freeSlots).toBeUndefined();
 });
 
 test('an invalid field shows an inline error linked to the input', async ({ page }) => {
@@ -324,33 +323,9 @@ test('the main day is not offered as the second session', async ({ page }) => {
 	await expect(second.locator('option', { hasText: 'Domingo' })).toHaveCount(1);
 });
 
-test('an old exported config imports', async ({ page }) => {
-	const old = {
-		members: [{ name: 'Adulto', factor: 1 }],
-		quotas: [{ tag: 'legumbre', count: 8 }],
-		freeSlots: [{ day: 6, meal: 'dinner' }],
-		varietyWeeks: 3,
-		favoriteWeight: 2,
-		repeatWeight: 2,
-		midweekSessionDay: 4,
-		requirements: ['apto-bebe']
-	};
-	await open(page);
-	await openSection(page, 'Importar configuración');
-	await page.getByLabel('Archivo de configuración').setInputFiles({
-		name: 'config.json',
-		mimeType: 'application/json',
-		buffer: Buffer.from(JSON.stringify(old))
-	});
-	await page.getByRole('button', { name: 'Importar' }).click();
-	await expect(page.getByRole('status')).toHaveText('Configuración importada');
-	await expect(sectionSummary(page, 'Días de cocina')).toContainText('Domingo · segunda el jueves');
-});
-
 test('export then import round-trips identically', async ({ page, request }) => {
 	const original = await exported(request);
 	expect(JSON.parse(original).plannedMeals).toHaveLength(8);
-	expect(JSON.parse(original)).not.toHaveProperty('freeSlots');
 	const res = await request.get('/settings/export');
 	expect(res.headers()['content-type']).toContain('application/json');
 	expect(res.headers()['content-disposition']).toBe('attachment; filename="config.json"');

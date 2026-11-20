@@ -5,7 +5,6 @@ import type { Day, Meal, PlannedSlot, Recipe, RecipeIssue, Slot, WeekPlan } from
 import { openDb } from './db/db';
 import { getConfig, saveConfig } from './db/config-repo';
 import { defaultConfig } from '../core/types';
-import { slotDate } from '../core/dates';
 import type { HouseholdConfig } from '../core/types';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
 import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './db/weeks-repo';
@@ -1021,23 +1020,16 @@ describe('settings', () => {
 		expect(getConfig(db).language).toBe('es');
 	});
 
-	it('importSettings reads a file without a language as Spanish and keeps a given one', () => {
+	it('importSettings keeps the language of the file and needs every field', () => {
 		const db = openDb(':memory:');
-		const { language: _l, ...old } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
 		const d = { db, client: fakeClient().client, today: TODAY };
-		expect(importSettings(d, JSON.stringify(old)).ok).toBe(true);
-		expect(getConfig(db).language).toBe('es');
-		expect(importSettings(d, JSON.stringify({ ...old, language: 'en' })).ok).toBe(true);
+		expect(importSettings(d, JSON.stringify({ ...SPANISH, language: 'en' })).ok).toBe(true);
 		expect(getConfig(db).language).toBe('en');
-	});
-
-	it('importSettings fills requirements for an old file and rejects an unknown tag', async () => {
-		const d = deps();
-		const old: Partial<HouseholdConfig> = config({ requirements: [] });
-		delete old.requirements;
-		expect(importSettings(d, JSON.stringify(old)).ok).toBe(true);
-		expect((await loadSettings(d)).config.requirements).toEqual(['apto-bebe']);
-		expect(importSettings(d, JSON.stringify({ ...old, requirements: ['sin-gluten'] })).ok).toBe(
+		const { language: _l, ...noLanguage } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
+		expect(importSettings(d, JSON.stringify(noLanguage)).ok).toBe(false);
+		const { requirements: _r, ...noRequirements } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
+		expect(importSettings(d, JSON.stringify(noRequirements)).ok).toBe(false);
+		expect(importSettings(d, JSON.stringify({ ...SPANISH, requirements: ['sin-gluten'] })).ok).toBe(
 			false
 		);
 	});
@@ -1242,28 +1234,6 @@ describe('flexible week', () => {
 		expect(again.plan.meals).toContainEqual({ day: 1, meal: 'lunch' });
 	});
 
-	it('confirms a legacy week without "Libre" entries', async () => {
-		const { db, frozenId } = setup();
-		const legacy = {
-			weekStart: WEEK,
-			slots: [
-				...weekPlan(frozenId).slots,
-				{ slot: { day: 6, meal: 'dinner' }, kind: 'free', pinned: false }
-			],
-			unmet: []
-		};
-		db.prepare('UPDATE weeks SET plan_json = ? WHERE week_start = ?').run(
-			JSON.stringify(legacy),
-			WEEK
-		);
-		const fake = fakeClient();
-		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
-		expect(fake.entries.some((e) => e.title === 'Libre')).toBe(false);
-		expect(fake.entries.filter((e) => e.recipeId).map((e) => [e.date, e.recipeId])).toEqual(
-			weekPlan(frozenId).slots.map((s) => [slotDate(WEEK, s.slot), s.recipeId])
-		);
-	});
-
 	it('names shopping lists from real dates', async () => {
 		const db = spanishDb();
 		saveConfig(db, saturdayConfig());
@@ -1284,15 +1254,6 @@ describe('flexible week', () => {
 		const fake = fakeClient();
 		await confirmWeek({ db, client: fake.client, today: SATURDAY }, SATURDAY);
 		expect(fake.lists.map((l) => l.name)).toEqual(['Compra sábado 14/11', 'Compra martes 17/11']);
-	});
-
-	it('imports an old exported config', () => {
-		const d = deps();
-		const { plannedMeals: _p, mainSessionDay: _m, secondSessionDay: _s, ...rest } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
-		const old = { ...rest, freeSlots: [{ day: 6, meal: 'dinner' }], midweekSessionDay: 4 };
-		expect(importSettings(d, JSON.stringify(old))).toEqual({ ok: true });
-		expect(getConfig(d.db).secondSessionDay).toBe(4);
-		expect(getConfig(d.db).plannedMeals).toEqual(SPANISH.plannedMeals);
 	});
 });
 

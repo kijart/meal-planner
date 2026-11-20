@@ -139,9 +139,9 @@ To move to another host (e.g. a home server):
 3. On the new host, update `MEALIE_PUBLIC_URL` and `PLANNER_PUBLIC_URL` in `.env` to the new addresses.
 4. Run `docker compose up -d --build`.
 
-Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data. The planner's settings alone can be exported and imported as JSON from **Ajustes**; files exported by older versions still import.
+Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data. The planner's settings alone can be exported and imported as JSON from **Settings**.
 
-Updates of the planner convert stored settings and weeks automatically when the database is first opened.
+Database schema changes apply automatically when an updated planner first opens the database.
 
 ## Project layout
 

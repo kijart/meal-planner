@@ -27,8 +27,7 @@ import {
 	NO_MEALS,
 	getConfig,
 	householdConfigSchema,
-	saveConfig,
-	upgradeConfig
+	saveConfig
 } from './db/config-repo';
 import {
 	addFreezerItem,
@@ -588,9 +587,7 @@ export function importSettings(deps: PlannerDeps, jsonText: string): SettingsRes
 	} catch {
 		return invalid;
 	}
-	// Files exported before languages existed come from the Spanish-only planner.
-	if (raw && typeof raw === 'object' && !('language' in raw)) raw = { ...raw, language: 'es' };
-	const parsed = householdConfigSchema.safeParse(upgradeConfig(raw));
+	const parsed = householdConfigSchema.safeParse(raw);
 	if (!parsed.success) return invalid;
 	saveConfig(deps.db, parsed.data as HouseholdConfig);
 	return { ok: true };
