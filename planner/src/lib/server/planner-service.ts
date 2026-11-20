@@ -9,6 +9,8 @@ import { dishIngredients, type DishIngredients } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { meetsRequirements } from '../core/requirements';
 import { plannedSlots, secondDay } from '../core/week-days';
+import { LANGUAGES, defaultConfig } from '../core/types';
+import { messagesFor, type Messages } from '../i18n';
 import type {
 	FreezerItem,
 	HouseholdConfig,
@@ -23,7 +25,6 @@ import {
 	DUPLICATE_SLOT,
 	DUPLICATE_TAG,
 	NO_MEALS,
-	deleteConfig,
 	getConfig,
 	householdConfigSchema,
 	saveConfig,
@@ -404,8 +405,12 @@ export async function loadFreezer(deps: PlannerDeps): Promise<FreezerView> {
 export type FreezerErrors = Partial<Record<'dish' | 'portions' | 'frozenOn', string>>;
 export type FreezerResult = { ok: true } | { ok: false; errors: FreezerErrors };
 
-const MISSING_PORTIONS = 'Indica las raciones';
-const NEGATIVE_PORTIONS = 'Las raciones no pueden ser negativas';
+// Schema messages are keys of the `errors` dictionary.
+const MISSING_PORTIONS = 'missingPortions';
+const NEGATIVE_PORTIONS = 'negativePortions';
+type ErrorKey = keyof Messages['errors'];
+const errorText = (deps: PlannerDeps, key: string) =>
+	messagesFor(getConfig(deps.db).language).errors[key as ErrorKey] as string;
 
 const portionsSchema = (allowZero: boolean) =>
 	z
@@ -432,15 +437,15 @@ const addSchema = z
 	})
 	.superRefine((v, ctx) => {
 		if (!v.recipeId && !v.name)
-			ctx.addIssue({ code: 'custom', path: ['dish'], message: 'Indica el plato' });
+			ctx.addIssue({ code: 'custom', path: ['dish'], message: 'missingDish' });
 	});
 
-function firstErrors(error: z.ZodError): FreezerErrors {
+function firstErrors(deps: PlannerDeps, error: z.ZodError): FreezerErrors {
 	const errors: FreezerErrors = {};
 	for (const issue of error.issues) {
 		const key = issue.path[0] === 'name' || issue.path[0] === 'recipeId' ? 'dish' : issue.path[0];
 		if (key !== 'dish' && key !== 'portions' && key !== 'frozenOn') continue;
-		errors[key] ??= key === 'frozenOn' ? 'Fecha no válida' : issue.message;
+		errors[key] ??= errorText(deps, key === 'frozenOn' ? 'invalidDate' : issue.message);
 	}
 	return errors;
 }
@@ -454,7 +459,7 @@ export interface FreezerInput {
 
 export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Promise<FreezerResult> {
 	const parsed = addSchema.safeParse(input);
-	if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error) };
+	if (!parsed.success) return { ok: false, errors: firstErrors(deps, parsed.error) };
 	const { recipeId, name, portions } = parsed.data;
 	const frozenOn = parsed.data.frozenOn || deps.today;
 	let recipeName = name ?? '';
@@ -462,7 +467,7 @@ export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Prom
 	let id = ''; // R17: free text has no recipe id
 	if (recipeId) {
 		const recipe = (await deps.client.listRecipes()).recipes.find((r) => r.id === recipeId);
-		if (!recipe) return { ok: false, errors: { dish: 'Indica el plato' } };
+		if (!recipe) return { ok: false, errors: { dish: errorText(deps, 'missingDish') } };
 		id = recipe.id;
 		recipeName = recipe.name;
 		months = recipe.freezerMonths ?? 3;
@@ -480,7 +485,8 @@ export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Prom
 
 export function setFreezerPortions(deps: PlannerDeps, id: number, portions: number): FreezerResult {
 	const parsed = portionsSchema(true).safeParse(portions);
-	if (!parsed.success) return { ok: false, errors: { portions: parsed.error.issues[0].message } };
+	if (!parsed.success)
+		return { ok: false, errors: { portions: errorText(deps, parsed.error.issues[0].message) } };
 	updatePortions(deps.db, id, portions);
 	return { ok: true };
 }
@@ -488,7 +494,7 @@ export function setFreezerPortions(deps: PlannerDeps, id: number, portions: numb
 export function stepFreezerPortions(deps: PlannerDeps, id: number, delta: 1 | -1): FreezerResult {
 	const current = getPortions(deps.db, id);
 	if (current === null)
-		return { ok: false, errors: { portions: 'Ese plato ya no está en el congelador' } };
+		return { ok: false, errors: { portions: errorText(deps, 'goneFromFreezer') } };
 	updatePortions(deps.db, id, round2(current + delta));
 	return { ok: true };
 }
@@ -516,37 +522,35 @@ export async function loadSettings(deps: PlannerDeps): Promise<SettingsView> {
 export type SettingsResult =
 	{ ok: true } | { ok: false; errors: Record<string, string>; formError?: string };
 
-const INTEGER_ERROR = 'Indica un número entero (0 o más)';
-const POSITIVE_ERROR = 'Indica un número mayor que 0';
-
 function settingsIssue(
 	{ path, message }: { path: PropertyKey[]; message: string },
 	quotaTags: string[]
-): [string, string] | null {
+): [string, ErrorKey] | null {
 	const [head, index, leaf] = path;
-	if (message === DUPLICATE_TAG) return ['total', DUPLICATE_TAG];
-	if (message === DUPLICATE_SLOT || message === NO_MEALS) return ['plannedMeals', message];
+	if (message === DUPLICATE_TAG) return ['total', 'duplicateTag'];
+	if (message === DUPLICATE_SLOT || message === NO_MEALS)
+		return ['plannedMeals', message as ErrorKey];
 	switch (head) {
 		case 'members':
-			if (leaf === 'name') return [`members.${String(index)}.name`, 'Indica el nombre'];
-			if (leaf === 'factor') return [`members.${String(index)}.factor`, POSITIVE_ERROR];
-			return ['members', 'Añade al menos un miembro'];
+			if (leaf === 'name') return [`members.${String(index)}.name`, 'memberName'];
+			if (leaf === 'factor') return [`members.${String(index)}.factor`, 'positive'];
+			return ['members', 'noMembers'];
 		case 'quotas':
-			if (typeof index === 'number') return [`quota.${quotaTags[index]}`, INTEGER_ERROR];
+			if (typeof index === 'number') return [`quota.${quotaTags[index]}`, 'integer'];
 			return null; // the total is computed separately
 		case 'plannedMeals':
-			return ['plannedMeals', 'Comida no válida'];
+			return ['plannedMeals', 'invalidMeal'];
 		case 'mainSessionDay':
-			return ['mainSessionDay', 'Elige un día'];
+			return ['mainSessionDay', 'pickDay'];
 		case 'secondSessionDay':
-			return ['secondSessionDay', 'Elige otro día o «Ninguna»'];
+			return ['secondSessionDay', 'pickOtherDay'];
 		case 'varietyWeeks':
-			return ['varietyWeeks', INTEGER_ERROR];
+			return ['varietyWeeks', 'integer'];
 		case 'favoriteWeight':
 		case 'repeatWeight':
-			return [head, POSITIVE_ERROR];
+			return [head, 'positive'];
 		case 'requirements':
-			return ['requirements', 'Requisito no válido'];
+			return ['requirements', 'invalidRequirement'];
 		default:
 			return null;
 	}
@@ -555,15 +559,19 @@ function settingsIssue(
 export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): SettingsResult {
 	const errors: Record<string, string> = {};
 	const tags = input.quotas.map((q) => q.tag);
+	// Errors speak the language being saved, so a switch shows its errors in the new language.
+	const m = messagesFor(
+		LANGUAGES.includes(input.language) ? input.language : getConfig(deps.db).language
+	);
 	const parsed = householdConfigSchema.safeParse(input);
 	if (!parsed.success)
 		for (const issue of parsed.error.issues) {
 			const mapped = settingsIssue(issue, tags);
-			if (mapped) errors[mapped[0]] ??= mapped[1];
+			if (mapped) errors[mapped[0]] ??= m.errors[mapped[1]] as string;
 		}
 	const total = input.quotas.reduce((sum, q) => sum + (Number.isFinite(q.count) ? q.count : 0), 0);
 	if (total !== input.plannedMeals.length)
-		errors.total = `El reparto debe sumar ${input.plannedMeals.length} comidas (ahora ${total})`;
+		errors.total = m.errors.total(input.plannedMeals.length, total);
 	if (!parsed.success || errors.total) return { ok: false, errors };
 	const valid = parsed.data as HouseholdConfig;
 	saveConfig(deps.db, { ...valid, quotas: valid.quotas.filter((q) => q.count > 0) });
@@ -574,7 +582,7 @@ export function importSettings(deps: PlannerDeps, jsonText: string): SettingsRes
 	const invalid = {
 		ok: false as const,
 		errors: {},
-		formError: 'Archivo de configuración no válido'
+		formError: messagesFor(getConfig(deps.db).language).errors.invalidFile
 	};
 	let raw: unknown;
 	try {
@@ -632,6 +640,7 @@ export async function clearData(deps: PlannerDeps, targets: ClearTarget[]): Prom
 			releaseAllReservations(db, deps.today);
 		}
 		if (targets.includes('freezer')) deleteAllFreezerItems(db);
-		if (targets.includes('config')) deleteConfig(db);
+		// The defaults keep the household language: clearing settings must not switch it.
+		if (targets.includes('config')) saveConfig(db, defaultConfig(getConfig(db).language));
 	});
 }

@@ -4,7 +4,7 @@ import { LIBRARY } from '../core/generate.fixtures';
 import type { Day, Meal, PlannedSlot, Recipe, RecipeIssue, Slot, WeekPlan } from '../core/types';
 import { openDb } from './db/db';
 import { getConfig, saveConfig } from './db/config-repo';
-import { DEFAULT_CONFIG } from '../core/types';
+import { defaultConfig } from '../core/types';
 import { slotDate } from '../core/dates';
 import type { HouseholdConfig } from '../core/types';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
@@ -33,6 +33,7 @@ import {
 } from './planner-service';
 import { resolveWeek } from './week-context';
 
+const SPANISH = defaultConfig('es');
 const WEEK = '2026-11-15';
 const TODAY = '2026-11-14';
 const FACTOR = 3.1;
@@ -133,7 +134,7 @@ function fakeClient(opts: FakeOptions = {}) {
 						slug: 'rota',
 						name: 'Receta rota',
 						requirements: ['apto-bebe'],
-						problems: ['Días en nevera']
+						problems: ['fridgeDays']
 					}
 				]
 			};
@@ -174,8 +175,15 @@ function fakeClient(opts: FakeOptions = {}) {
 	return { client, log, entries, lists };
 }
 
-function setup() {
+// The household is Spanish, so texts match the original Spanish-only planner.
+function spanishDb() {
 	const db = openDb(':memory:');
+	saveConfig(db, defaultConfig('es'));
+	return db;
+}
+
+function setup() {
+	const db = spanishDb();
 	const frozenId = addFreezerItem(db, {
 		recipeId: 'r7',
 		recipeName: 'Receta r7',
@@ -194,9 +202,7 @@ const freezerSnapshot = (db: DatabaseSync) =>
 describe('confirmWeek', () => {
 	it('throws when no week is stored', async () => {
 		const { client } = fakeClient();
-		await expect(
-			confirmWeek({ db: openDb(':memory:'), client, today: TODAY }, WEEK)
-		).rejects.toThrow();
+		await expect(confirmWeek({ db: spanishDb(), client, today: TODAY }, WEEK)).rejects.toThrow();
 	});
 
 	it('pushes 8 entries plus thaw reminders and one list per session', async () => {
@@ -245,6 +251,25 @@ describe('confirmWeek', () => {
 				expect.objectContaining({ recipeId: 'r2', portions: 3.1, reservedFor: null })
 			])
 		);
+	});
+
+	it('writes the Mealie notes and list names in the household language', async () => {
+		const { db, frozenId } = setup();
+		saveConfig(db, { ...getConfig(db), language: 'en' });
+		const plan = weekPlan(frozenId);
+		plan.slots = plan.slots.filter((s) => !(s.slot.day === 1 && s.slot.meal === 'dinner'));
+		saveDraft(db, { weekStart: WEEK, plan, cookDouble: [] });
+		const fake = fakeClient();
+		await confirmWeek({ db, client: fake.client, today: TODAY }, WEEK);
+		expect(fake.entries[2].title).toBe('No dish');
+		expect(fake.entries.filter((e) => e.entryType === 'side').map((e) => e.title)).toEqual([
+			'Thaw: Receta r5',
+			'Thaw: Receta r7'
+		]);
+		expect(fake.lists.map((l) => l.name)).toEqual([
+			'Shopping Sunday 15/11',
+			'Shopping Wednesday 18/11'
+		]);
 	});
 
 	it('pushes a "Sin plato" note for a slot missing from the plan', async () => {
@@ -424,7 +449,7 @@ describe('confirmWeek', () => {
 
 describe('week page service', () => {
 	const libraryDeps = (opts: FakeOptions = {}) => ({
-		db: openDb(':memory:'),
+		db: spanishDb(),
 		client: fakeClient({ recipes: LIBRARY, ...opts }).client,
 		today: TODAY
 	});
@@ -470,7 +495,7 @@ describe('week page service', () => {
 	const setRequirements = (
 		deps: { db: DatabaseSync },
 		requirements: HouseholdConfig['requirements']
-	) => saveConfig(deps.db, { ...DEFAULT_CONFIG, requirements });
+	) => saveConfig(deps.db, { ...SPANISH, requirements });
 
 	it('generateDraft uses only recipes that meet the household requirements', async () => {
 		const deps = libraryDeps({ recipes: [...LIBRARY, ...ADULT] });
@@ -501,8 +526,8 @@ describe('week page service', () => {
 
 	it('loadWeek filters issues by the requirements', async () => {
 		const issues: RecipeIssue[] = [
-			{ slug: 'a', name: 'A', requirements: [], problems: ['Si se congela'] },
-			{ slug: 'b', name: 'B', requirements: ['apto-bebe'], problems: ['Si se congela'] }
+			{ slug: 'a', name: 'A', requirements: [], problems: ['freezable'] },
+			{ slug: 'b', name: 'B', requirements: ['apto-bebe'], problems: ['freezable'] }
 		];
 		const deps = libraryDeps({ issues });
 		expect((await loadWeek(deps, WEEK)).issues.map((i) => i.slug)).toEqual(['b']);
@@ -692,7 +717,7 @@ describe('week page service', () => {
 	});
 
 	it('swapDraftSlot reports when no other recipe fits and keeps the week', async () => {
-		const deps = { db: openDb(':memory:'), client: fakeClient().client, today: TODAY };
+		const deps = { db: spanishDb(), client: fakeClient().client, today: TODAY };
 		const plan: WeekPlan = {
 			weekStart: WEEK,
 			slots: [rs(1, 'dinner', 'r1')],
@@ -736,7 +761,7 @@ type FreezerItemInput = Parameters<typeof addFreezerItem>[1];
 
 describe('sessions page service', () => {
 	const deps = (opts: FakeOptions = {}) => ({
-		db: openDb(':memory:'),
+		db: spanishDb(),
 		client: fakeClient({ recipes: RECIPES, ...opts }).client,
 		today: TODAY
 	});
@@ -822,7 +847,7 @@ describe('freezer', () => {
 	});
 
 	it('addToFreezer adds a recipe using its freezer months and today', async () => {
-		const db = openDb(':memory:');
+		const db = spanishDb();
 		const r = await addToFreezer(deps(db), { recipeId: 'r4', portions: 2.5 });
 		expect(r).toEqual({ ok: true });
 		expect(listFreezer(db, TODAY, FACTOR)[0]).toMatchObject({
@@ -836,7 +861,7 @@ describe('freezer', () => {
 	});
 
 	it('addToFreezer uses a non-default freezerMonths of the recipe', async () => {
-		const db = openDb(':memory:');
+		const db = spanishDb();
 		const recipes = [recipe('r2m', { freezerMonths: 2 }), recipe('r4m', { freezerMonths: 4 })];
 		await addToFreezer(deps(db, { recipes }), {
 			recipeId: 'r2m',
@@ -855,13 +880,13 @@ describe('freezer', () => {
 	});
 
 	it('addToFreezer defaults to 3 months when the recipe has none', async () => {
-		const db = openDb(':memory:');
+		const db = spanishDb();
 		await addToFreezer(deps(db), { recipeId: 'r5', portions: 1, frozenOn: '2026-01-31' });
 		expect(listFreezer(db, TODAY, FACTOR)[0].bestBefore).toBe('2026-04-30');
 	});
 
 	it('addToFreezer stores free text without a recipe id and works without Mealie', async () => {
-		const db = openDb(':memory:');
+		const db = spanishDb();
 		const down = deps(db, { listError: new MealieError('boom', 500) });
 		const r = await addToFreezer(down, { name: ' Boloñesa ', portions: 3.1 });
 		expect(r).toEqual({ ok: true });
@@ -873,7 +898,7 @@ describe('freezer', () => {
 	});
 
 	it('addToFreezer returns field errors without throwing', async () => {
-		const db = openDb(':memory:');
+		const db = spanishDb();
 		const d = deps(db);
 		const errors = async (input: Parameters<typeof addToFreezer>[1]) =>
 			(await addToFreezer(d, input)) as { ok: false; errors: Record<string, string> };
@@ -947,12 +972,12 @@ describe('freezer', () => {
 
 describe('settings', () => {
 	const deps = (opts: FakeOptions = {}) => ({
-		db: openDb(':memory:'),
+		db: spanishDb(),
 		client: fakeClient(opts).client,
 		today: TODAY
 	});
 	const config = (over: Partial<HouseholdConfig> = {}): HouseholdConfig => ({
-		...structuredClone(DEFAULT_CONFIG),
+		...structuredClone(SPANISH),
 		...over
 	});
 
@@ -960,14 +985,14 @@ describe('settings', () => {
 		const d = deps();
 		const dupTags = config({
 			quotas: [
-				...DEFAULT_CONFIG.quotas.filter((q) => q.tag !== 'huevo'),
+				...SPANISH.quotas.filter((q) => q.tag !== 'huevo'),
 				{ tag: 'huevo', count: 1 },
 				{ tag: 'huevo', count: 1 }
 			]
 		});
 		const dupSlots = config({
-			quotas: DEFAULT_CONFIG.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: 4 } : q)),
-			plannedMeals: [...DEFAULT_CONFIG.plannedMeals, { weekday: 1, meal: 'dinner' }]
+			quotas: SPANISH.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: 4 } : q)),
+			plannedMeals: [...SPANISH.plannedMeals, { weekday: 1, meal: 'dinner' }]
 		});
 		expect(importSettings(d, JSON.stringify(dupTags)).ok).toBe(false);
 		expect(importSettings(d, JSON.stringify(dupSlots)).ok).toBe(false);
@@ -979,7 +1004,7 @@ describe('settings', () => {
 			ok: false,
 			errors: { plannedMeals: 'Comida repetida' }
 		});
-		expect((await loadSettings(d)).config).toEqual(DEFAULT_CONFIG);
+		expect((await loadSettings(d)).config).toEqual(SPANISH);
 	});
 
 	it('saveSettings stores an empty requirements list', async () => {
@@ -990,7 +1015,7 @@ describe('settings', () => {
 
 	it('importSettings reads a file without a language as Spanish and keeps a given one', () => {
 		const db = openDb(':memory:');
-		const { language: _l, ...old } = DEFAULT_CONFIG; // eslint-disable-line @typescript-eslint/no-unused-vars
+		const { language: _l, ...old } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
 		const d = { db, client: fakeClient().client, today: TODAY };
 		expect(importSettings(d, JSON.stringify(old)).ok).toBe(true);
 		expect(getConfig(db).language).toBe('es');
@@ -1011,7 +1036,7 @@ describe('settings', () => {
 
 	it('loadSettings returns the config and the group slug', async () => {
 		expect(await loadSettings(deps())).toEqual({
-			config: DEFAULT_CONFIG,
+			config: SPANISH,
 			mealie: { ok: true, groupSlug: 'home' }
 		});
 	});
@@ -1046,7 +1071,7 @@ describe('settings', () => {
 			ok: false,
 			errors: { total: 'El reparto debe sumar 8 comidas (ahora 7)' }
 		});
-		expect(getConfig(d.db)).toEqual(DEFAULT_CONFIG);
+		expect(getConfig(d.db)).toEqual(SPANISH);
 	});
 
 	it('saveSettings maps field errors, including NaN, to field keys', () => {
@@ -1077,7 +1102,7 @@ describe('settings', () => {
 			errors: { members: 'Añade al menos un miembro' }
 		});
 		const c = config({
-			plannedMeals: [...DEFAULT_CONFIG.plannedMeals.slice(1), { weekday: 9, meal: 'lunch' }]
+			plannedMeals: [...SPANISH.plannedMeals.slice(1), { weekday: 9, meal: 'lunch' }]
 		} as unknown as Partial<HouseholdConfig>);
 		expect(saveSettings(deps(), c)).toMatchObject({
 			ok: false,
@@ -1088,7 +1113,7 @@ describe('settings', () => {
 		).toMatchObject({ ok: false, errors: { mainSessionDay: 'Elige un día' } });
 		const none = config({
 			plannedMeals: [],
-			quotas: DEFAULT_CONFIG.quotas.map((q) => ({ ...q, count: 0 }))
+			quotas: SPANISH.quotas.map((q) => ({ ...q, count: 0 }))
 		});
 		expect(saveSettings(deps(), none)).toMatchObject({
 			ok: false,
@@ -1114,13 +1139,13 @@ describe('settings', () => {
 
 describe('flexible week', () => {
 	const SATURDAY = '2026-11-14';
-	const deps = (db = openDb(':memory:'), recipes: Recipe[] = LIBRARY) => ({
+	const deps = (db = spanishDb(), recipes: Recipe[] = LIBRARY) => ({
 		db,
 		client: fakeClient({ recipes }).client,
 		today: '2026-11-17'
 	});
 	const saturdayConfig = (over: Partial<HouseholdConfig> = {}): HouseholdConfig => ({
-		...structuredClone(DEFAULT_CONFIG),
+		...structuredClone(SPANISH),
 		mainSessionDay: 6,
 		secondSessionDay: 2,
 		...over
@@ -1189,7 +1214,7 @@ describe('flexible week', () => {
 			},
 			cookDouble: []
 		});
-		const c = structuredClone(DEFAULT_CONFIG);
+		const c = structuredClone(SPANISH);
 		c.plannedMeals = c.plannedMeals.filter((m) => !(m.weekday === 6 && m.meal === 'lunch'));
 		c.quotas[0].count -= 1;
 		expect(saveSettings(d, c)).toEqual({ ok: true });
@@ -1200,7 +1225,7 @@ describe('flexible week', () => {
 	it('an existing draft keeps its meals after the settings change', async () => {
 		const d = deps();
 		const before = await generateDraft(d, WEEK, 1);
-		const c = structuredClone(DEFAULT_CONFIG);
+		const c = structuredClone(SPANISH);
 		c.plannedMeals.push({ weekday: 1, meal: 'lunch' });
 		c.quotas[0].count += 1;
 		expect(saveSettings(d, c)).toEqual({ ok: true });
@@ -1232,7 +1257,7 @@ describe('flexible week', () => {
 	});
 
 	it('names shopping lists from real dates', async () => {
-		const db = openDb(':memory:');
+		const db = spanishDb();
 		saveConfig(db, saturdayConfig());
 		saveDraft(db, {
 			weekStart: SATURDAY,
@@ -1255,11 +1280,11 @@ describe('flexible week', () => {
 
 	it('imports an old exported config', () => {
 		const d = deps();
-		const { plannedMeals: _p, mainSessionDay: _m, secondSessionDay: _s, ...rest } = DEFAULT_CONFIG; // eslint-disable-line @typescript-eslint/no-unused-vars
+		const { plannedMeals: _p, mainSessionDay: _m, secondSessionDay: _s, ...rest } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
 		const old = { ...rest, freeSlots: [{ day: 6, meal: 'dinner' }], midweekSessionDay: 4 };
 		expect(importSettings(d, JSON.stringify(old))).toEqual({ ok: true });
 		expect(getConfig(d.db).secondSessionDay).toBe(4);
-		expect(getConfig(d.db).plannedMeals).toEqual(DEFAULT_CONFIG.plannedMeals);
+		expect(getConfig(d.db).plannedMeals).toEqual(SPANISH.plannedMeals);
 	});
 });
 
@@ -1292,7 +1317,7 @@ describe('clearData', () => {
 
 	it('clearing weeks deletes them and their Mealie entries, keeping settings', async () => {
 		const { db, client, log } = await confirmed();
-		saveConfig(db, { ...DEFAULT_CONFIG, varietyWeeks: 5 });
+		saveConfig(db, { ...SPANISH, varietyWeeks: 5 });
 		const refs = getWeek(db, WEEK)!.mealie!;
 		log.length = 0;
 		await clearData({ db, client, today: TODAY }, ['weeks']);
@@ -1408,9 +1433,9 @@ describe('clearData', () => {
 
 	it('clearing the settings brings back the defaults', async () => {
 		const { db, client } = await confirmed();
-		saveConfig(db, { ...DEFAULT_CONFIG, varietyWeeks: 5 });
+		saveConfig(db, { ...SPANISH, varietyWeeks: 5 });
 		await clearData({ db, client, today: TODAY }, ['config']);
-		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
+		expect(getConfig(db)).toEqual(SPANISH);
 		expect(getWeek(db, WEEK)).not.toBeNull();
 	});
 });

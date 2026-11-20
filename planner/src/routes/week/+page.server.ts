@@ -14,7 +14,7 @@ import {
 	swapDraftSlot,
 	togglePin
 } from '#lib/server/planner-service.ts';
-import { mealieErrorText, noWeekText, STALE_WEEK } from '#lib/ui/labels.ts';
+import { householdLabels } from '#lib/server/i18n.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 interface RecipeCard {
@@ -37,17 +37,17 @@ function context(url: URL) {
 
 async function run(ctx: ReturnType<typeof context>, fn: () => Promise<unknown>) {
 	// Acting on another week than the one shown would be a surprise: refuse instead.
-	if (ctx.stale) return fail(409, { error: STALE_WEEK });
+	if (ctx.stale) return fail(409, { error: householdLabels().staleWeek });
 	try {
 		await fn();
 	} catch (e) {
-		if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
+		if (e instanceof MealieError)
+			return fail(502, { error: householdLabels().mealieErrorText(e.status) });
 		if (e instanceof NoWeekError)
-			return fail(409, { error: noWeekText(ctx.weekStart, ctx.deps.today) });
+			return fail(409, { error: householdLabels().noWeekText(ctx.weekStart, ctx.deps.today) });
 		if (e instanceof HistoryWeekError)
 			return fail(409, {
-				error:
-					'Esta semana es de antes de cambiar el día de la sesión principal: no se puede cambiar.'
+				error: householdLabels().messages.errors.historyWeek
 			});
 		throw e;
 	}
@@ -68,7 +68,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		prevWeek,
 		nextWeek,
 		history,
-		noWeek: noWeekText(weekStart, deps.today),
+		noWeek: householdLabels().noWeekText(weekStart, deps.today),
 		plan,
 		quotaSummary: plan && quotaSummary(plan, view.quotas),
 		sessionCounts: plan && view.sessions && sessionCounts(plan, view.sessions),
@@ -89,7 +89,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			])
 		) as Record<string, RecipeCard>,
 		issues: view.issues,
-		mealieError: view.mealieError && mealieErrorText(view.mealieError.status),
+		mealieError: view.mealieError && householdLabels().mealieErrorText(view.mealieError.status),
 		confirmed: view.week?.confirmedAt != null,
 		recipeBaseUrl:
 			view.groupSlug === null ? null : `${publicUrl}/g/${encodeURIComponent(view.groupSlug)}/r/`
@@ -103,7 +103,7 @@ export const actions: Actions = {
 	},
 	swap: async ({ request, url }) => {
 		const slot = await slotFrom(request);
-		if (!slot) return fail(400, { error: 'Comida no válida' });
+		if (!slot) return fail(400, { error: householdLabels().messages.errors.invalidMeal });
 		const ctx = context(url);
 		let swapped = true;
 		const failed = await run(ctx, async () => {
@@ -113,7 +113,7 @@ export const actions: Actions = {
 	},
 	pin: async ({ request, url }) => {
 		const slot = await slotFrom(request);
-		if (!slot) return fail(400, { error: 'Comida no válida' });
+		if (!slot) return fail(400, { error: householdLabels().messages.errors.invalidMeal });
 		const ctx = context(url);
 		return run(ctx, () => togglePin(ctx.deps, ctx.weekStart, slot));
 	},

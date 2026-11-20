@@ -217,7 +217,7 @@ describe('config-repo', () => {
 			...DEFAULT_CONFIG.plannedMeals,
 			{ weekday: 1 as const, meal: 'lunch' as const }
 		];
-		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, plannedMeals })).toThrow('deben sumar 9');
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, plannedMeals })).toThrow('quotasSum');
 	});
 
 	it('rejects no planned meals', () => {

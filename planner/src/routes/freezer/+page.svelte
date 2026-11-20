@@ -5,11 +5,12 @@
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import FreezerRow from '#lib/ui/FreezerRow.svelte';
 	import { round2 } from '#lib/core/portions.ts';
-	import { portionsText } from '#lib/ui/labels.ts';
+	import { i18n } from '#lib/i18n/context.ts';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const t = i18n();
 
 	const addForm = $derived(form && 'action' in form && form.action === 'add' ? form : null);
 	const addErrors = $derived(addForm?.errors ?? {});
@@ -27,7 +28,7 @@
 
 	const total = $derived(round2(data.items.reduce((sum, i) => sum + i.portions, 0)));
 	const totalText = $derived(
-		`${data.items.length} ${data.items.length === 1 ? 'plato' : 'platos'} · ${portionsText(total)}`
+		`${data.items.length} ${data.items.length === 1 ? 'plato' : 'platos'} · ${t.l.portionsText(total)}`
 	);
 </script>
 

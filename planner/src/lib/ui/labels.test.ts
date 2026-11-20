@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-	dateText,
+import { dateText, expiresSoon, labelsFor } from './labels';
+
+const {
 	eatDaysText,
-	expiresSoon,
 	familySummary,
 	freezeChips,
 	cookingText,
@@ -19,14 +19,14 @@ import {
 	slotWhere,
 	mayNotKeepText,
 	shortDateText,
-	TAG_LABELS,
+	tags: TAG_LABELS,
 	unmetMessage,
 	varietySummary,
 	clearLines,
 	clearedText,
 	cookingDaysSummary,
 	weekHeading
-} from './labels';
+} = labelsFor('es');
 
 const SUN = '2026-11-15';
 const SAT = '2026-11-14';
@@ -251,5 +251,41 @@ describe('clearing data', () => {
 		expect(formStatusText({ action: 'clear', cleared: ['weeks'] })).toBe(
 			'Datos borrados: semanas.'
 		);
+	});
+});
+
+describe('labels in English', () => {
+	const en = labelsFor('en');
+
+	it('builds the same texts in English', () => {
+		expect(en.weekHeading('2026-11-15')).toBe('Week of 15–21 November');
+		expect(en.weekHeading('2026-11-29')).toBe('Week of 29 November – 5 December');
+		expect(en.portionsText(1.5)).toBe('1.5 portions');
+		expect(en.portionsText(1)).toBe('1 portion');
+		expect(en.unmetMessage({ tag: 'pescado', missing: 1 })).toBe(
+			'1 recipe short of fish: add more recipes in Mealie or check Recipes in Settings'
+		);
+		expect(en.familySummary([{ factor: 1 }, { factor: 1.3 }])).toBe(
+			'2 people · eat 2.3 adult portions'
+		);
+		expect(en.cookingDaysSummary(0, 3)).toBe('Sunday · second on Wednesday');
+		expect(
+			en.eatDaysText('2026-11-15', [
+				{ day: 1, meal: 'dinner' },
+				{ day: 3, meal: 'dinner' }
+			])
+		).toBe('Monday and Wednesday');
+		expect(en.varietySummary(3, 2, 1.5)).toBe(
+			'No repeats for 3 weeks · favourites ×2 · repeat in the week ×1.5'
+		);
+		expect(en.clearLines({ weeks: 2, confirmedWeeks: 1, freezerItems: 1, config: true })).toEqual([
+			'2 weeks, 1 of them confirmed in Mealie',
+			'1 dish in the freezer',
+			'The settings'
+		]);
+		expect(en.formStatusText({ cleared: ['weeks', 'config'] })).toBe(
+			'Data deleted: weeks and settings.'
+		);
+		expect(en.shortDateText('2026-11-20', '2026-11-20')).toBe('20 Nov');
 	});
 });

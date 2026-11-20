@@ -38,11 +38,12 @@ export interface Recipe {
 	baseRecipeIds: string[];
 	hasImage: boolean;
 }
+export type RecipeProblem = 'fridgeDays' | 'freezable' | 'servings' | 'proteinTag';
 export interface RecipeIssue {
 	slug: string;
 	name: string;
 	requirements: RequirementTag[];
-	problems: string[]; // Spanish messages
+	problems: RecipeProblem[];
 }
 export interface Member {
 	name: string;

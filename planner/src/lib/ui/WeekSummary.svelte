@@ -2,11 +2,10 @@
 	import type { SubmitFunction } from '$app/forms';
 	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { dayName } from '#lib/core/dates.ts';
 	import { weekdayOfDay } from '#lib/core/week-days.ts';
 	import type { Day, ProteinTag } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
-	import { TAG_LABELS } from './labels';
+	import { i18n } from '#lib/i18n/context.ts';
 
 	interface Action {
 		action: string;
@@ -28,7 +27,8 @@
 		detail?: Snippet;
 	}
 	let { quotaSummary, sessionCounts, weekStart, generate, confirm, detail }: Props = $props();
-	const sessionDay = (day: Day) => dayName(weekdayOfDay(weekStart, day));
+	const t = i18n();
+	const sessionDay = (day: Day) => t.l.dayName(weekdayOfDay(weekStart, day));
 
 	const platos = (n: number) => `${n} ${n === 1 ? 'plato' : 'platos'}`;
 </script>
@@ -42,7 +42,7 @@
 			<ul>
 				{#each quotaSummary as q (q.tag)}
 					<li class:short={q.planned < q.target}>
-						<span>{TAG_LABELS[q.tag]}</span>
+						<span>{t.l.tags[q.tag]}</span>
 						<span>{q.planned} / {q.target}</span>
 					</li>
 				{/each}

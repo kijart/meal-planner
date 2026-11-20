@@ -1,94 +1,14 @@
-import type { Meal, ProteinTag, RequirementTag, UnmetQuota } from '../core/types';
-import { addDays, currentWeekStart, dayName, weekdayOf } from '../core/dates';
-import type { Day, Slot, Weekday } from '../core/types';
+import { addDays, currentWeekStart, weekdayOf } from '../core/dates';
+import type { Day, Language, Meal, RequirementTag, Slot, UnmetQuota, Weekday } from '../core/types';
 import { weekdayOfDay } from '../core/week-days';
+import { localeOf, messagesFor } from '../i18n';
 
-export const TAG_LABELS: Record<ProteinTag, string> = {
-	legumbre: 'Legumbre',
-	pescado: 'Pescado',
-	'pescado-azul': 'Pescado azul',
-	huevo: 'Huevo',
-	carne: 'Carne',
-	'carne-blanca': 'Carne blanca'
+export type ClearTarget = 'weeks' | 'freezer' | 'config';
+
+const dayMonth = (date: string) => {
+	const [, m, d] = date.split('-');
+	return `${d}/${m}`;
 };
-
-export const REQUIREMENT_LABELS: Record<RequirementTag, string> = {
-	'apto-bebe': 'Aptas para bebé',
-	'bajo-en-sal': 'Bajas en sal'
-};
-
-export const MEAL_LABELS: Record<Meal, string> = { lunch: 'Comida', dinner: 'Cena' };
-
-const MONTHS = [
-	'enero',
-	'febrero',
-	'marzo',
-	'abril',
-	'mayo',
-	'junio',
-	'julio',
-	'agosto',
-	'septiembre',
-	'octubre',
-	'noviembre',
-	'diciembre'
-];
-
-const dayAndMonth = (date: string) => {
-	const [, m, d] = date.split('-').map(Number);
-	return { day: d, month: MONTHS[m - 1] };
-};
-
-export function weekHeading(weekStart: string): string {
-	const from = dayAndMonth(weekStart);
-	const to = dayAndMonth(addDays(weekStart, 6));
-	return from.month === to.month
-		? `Semana del ${from.day} al ${to.day} de ${to.month}`
-		: `Semana del ${from.day} de ${from.month} al ${to.day} de ${to.month}`;
-}
-
-export function unmetMessage(u: UnmetQuota): string {
-	const missing = u.missing === 1 ? 'Falta 1 receta' : `Faltan ${u.missing} recetas`;
-	return `${missing} de ${TAG_LABELS[u.tag].toLowerCase()}: añade más recetas en Mealie o revisa Recetas en Ajustes`;
-}
-
-export const MEALIE_UNREACHABLE =
-	'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.';
-export const MEALIE_REJECTED =
-	'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.';
-
-/** The banner for a failed Mealie call: only a network or auth failure (null, 401, 403) blames the .env. */
-export function mealieErrorText(status: number | null): string {
-	return status === null || status === 401 || status === 403 ? MEALIE_UNREACHABLE : MEALIE_REJECTED;
-}
-
-// A week starts on its own main session day, so its start's weekday finds the current week.
-export function noWeekText(weekStart: string, today: string): string {
-	return weekStart === currentWeekStart(today, weekdayOf(weekStart))
-		? 'Aún no hay plan para esta semana'
-		: `Aún no hay plan para la ${weekHeading(weekStart).replace(/^S/, 's')}`;
-}
-
-export const historyText = (weekStart: string) =>
-	`Esta semana empieza el ${dayName(weekdayOf(weekStart)).toLowerCase()}, de antes de cambiar el día de la sesión principal.`;
-
-export function sessionHeading(weekStart: string, day: Day): string {
-	const [, m, d] = addDays(weekStart, day).split('-');
-	return `${dayName(weekdayOfDay(weekStart, day))} ${d}/${m}`;
-}
-
-const portionFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
-
-export function portionsText(n: number): string {
-	const text = portionFormat.format(n);
-	return `${text} ${text === '1' ? 'ración' : 'raciones'}`;
-}
-
-export function shortDateText(date: string, today: string): string {
-	const [y, m, d] = date.split('-');
-	const text = `${Number(d)} ${MONTHS[Number(m) - 1].slice(0, 3)}`;
-	return y === today.slice(0, 4) ? text : `${text} ${y}`;
-}
 
 export function dateText(date: string): string {
 	const [y, m, d] = date.split('-');
@@ -103,128 +23,129 @@ const dayNumber = (date: string) => {
 export const expiresSoon = (bestBefore: string, today: string) =>
 	dayNumber(bestBefore) - dayNumber(today) <= 14;
 
-export function reservedText(
-	reservedFor: { weekStart: string; slot: { day: Day; meal: Meal } } | null
-): string {
-	if (!reservedFor) return '—';
-	const [, m, d] = reservedFor.weekStart.split('-');
-	const { day, meal } = reservedFor.slot;
-	const weekday = dayName(weekdayOfDay(reservedFor.weekStart, day)).toLowerCase();
-	return `Semana del ${d}/${m} · ${MEAL_LABELS[meal]} del ${weekday}`;
-}
-
-export function formStatusText(form: unknown): string {
-	if (typeof form !== 'object' || form === null) return '';
-	const f = form as {
-		confirmed?: unknown;
-		noAlternative?: unknown;
-		saved?: unknown;
-		action?: unknown;
-		themeSaved?: unknown;
-		cleared?: ('weeks' | 'freezer' | 'config')[];
+function createLabels(language: Language) {
+	const m = messagesFor(language);
+	const l = m.labels;
+	const number = new Intl.NumberFormat(localeOf(language), { maximumFractionDigits: 2 });
+	const weekdayAt = (weekStart: string, day: Day) => weekdayOfDay(weekStart, day);
+	const parts = (date: string) => {
+		const [, mm, dd] = date.split('-').map(Number);
+		return { day: dd, month: m.months[mm - 1] };
 	};
-	if (f.confirmed) return 'Semana guardada en Mealie';
-	if (f.noAlternative) return 'No hay otra receta que encaje para esta comida.';
-	if (f.saved) return f.action === 'import' ? 'Configuración importada' : 'Configuración guardada';
-	if (f.themeSaved) return 'Tema guardado';
-	if (f.cleared) return clearedText(f.cleared);
-	return '';
+
+	const weekHeading = (weekStart: string) => {
+		const from = parts(weekStart);
+		const to = parts(addDays(weekStart, 6));
+		return l.weekHeading(from.day, from.month, to.day, to.month);
+	};
+
+	const formStatusText = (form: unknown): string => {
+		if (typeof form !== 'object' || form === null) return '';
+		const f = form as {
+			confirmed?: unknown;
+			noAlternative?: unknown;
+			saved?: unknown;
+			action?: unknown;
+			themeSaved?: unknown;
+			cleared?: ClearTarget[];
+		};
+		if (f.confirmed) return l.weekConfirmed;
+		if (f.noAlternative) return l.noAlternative;
+		if (f.saved) return f.action === 'import' ? l.settingsImported : l.settingsSaved;
+		if (f.themeSaved) return l.themeSaved;
+		if (f.cleared) return clearedText(f.cleared);
+		return '';
+	};
+
+	const clearedText = (targets: ClearTarget[]) => l.cleared(targets.map((t) => l.clearTargets[t]));
+
+	return {
+		messages: m,
+		tags: m.tags,
+		requirements: m.requirements,
+		meals: m.meals,
+		dayName: (weekday: Weekday) => m.days[weekday],
+		weekHeading,
+		unmetMessage: (u: UnmetQuota) => l.unmet(u.missing, m.tags[u.tag]),
+		/** Only a network or auth failure (null, 401, 403) blames the .env. */
+		mealieErrorText: (status: number | null) =>
+			status === null || status === 401 || status === 403 ? l.mealieUnreachable : l.mealieRejected,
+		// A week starts on its own main session day, so its start's weekday finds the current week.
+		noWeekText: (weekStart: string, today: string) =>
+			weekStart === currentWeekStart(today, weekdayOf(weekStart))
+				? l.noWeekCurrent
+				: l.noWeekOther(weekHeading(weekStart)),
+		historyText: (weekStart: string) => l.history(weekdayOf(weekStart)),
+		sessionHeading: (weekStart: string, day: Day) =>
+			`${m.days[weekdayAt(weekStart, day)]} ${dayMonth(addDays(weekStart, day))}`,
+		formatNumber: (n: number) => number.format(n),
+		portionsText: (n: number) => {
+			const text = number.format(n);
+			return l.portions(text === '1' ? 1 : 2, text);
+		},
+		shortDateText: (date: string, today: string) => {
+			const [y, mm, dd] = date.split('-');
+			const text = `${Number(dd)} ${m.months[Number(mm) - 1].slice(0, 3)}`;
+			return y === today.slice(0, 4) ? text : `${text} ${y}`;
+		},
+		reservedText: (reservedFor: { weekStart: string; slot: { day: Day; meal: Meal } } | null) => {
+			if (!reservedFor) return '—';
+			const { day, meal } = reservedFor.slot;
+			return l.reserved(
+				dayMonth(reservedFor.weekStart),
+				m.meals[meal],
+				weekdayAt(reservedFor.weekStart, day)
+			);
+		},
+		formStatusText,
+		cookingText: (weekStart: string, day: Day) => l.cooking(weekdayAt(weekStart, day)),
+		staleWeek: l.staleWeek,
+		mayNotKeepText: (weekStart: string, eatSlots: Slot[]) =>
+			l.mayNotKeep(weekdayAt(weekStart, eatSlots[eatSlots.length - 1].day)),
+		slotWhere: (weekStart: string, slot: Slot) =>
+			l.slotWhere(m.meals[slot.meal], weekdayAt(weekStart, slot.day)),
+		thawText: (date: string) => l.thaw(weekdayOf(date), Number(date.slice(-2))),
+		keepingText: (freezable: boolean, fridgeDays: number) => l.keeping(freezable, fridgeDays),
+		eatDaysText: (weekStart: string, slots: Slot[]) =>
+			l.eatDays([...new Set(slots.map((s) => s.day))].map((d) => weekdayAt(weekStart, d))),
+		freezeChips: (weekStart: string, slots: Slot[]) => {
+			const counts = new Map<Day, number>();
+			for (const s of slots) counts.set(s.day, (counts.get(s.day) ?? 0) + 1);
+			return [...counts].map(([day, n]) => l.freezeChip(n, weekdayAt(weekStart, day)));
+		},
+		familySummary: (members: { factor: number }[]) => {
+			const total = members.reduce((sum, x) => sum + (Number.isFinite(x.factor) ? x.factor : 0), 0);
+			return l.family(members.length, total, number.format(Math.round(total * 100) / 100));
+		},
+		varietySummary: (weeks: number, favoriteWeight: number, repeatWeight: number) => {
+			const factor = (n: number) => (n > 0 ? `×${number.format(n)}` : null);
+			return l.variety(weeks, factor(favoriteWeight), factor(repeatWeight));
+		},
+		cookingDaysSummary: (main: Weekday, second: Weekday | null) => l.cookingDays(main, second),
+		requirementsSummary: (tags: RequirementTag[]) =>
+			tags.length === 0 ? l.allRecipes : tags.map((t) => m.requirements[t]).join(' · '),
+		clearLines: (s: {
+			weeks: number | null;
+			confirmedWeeks: number;
+			freezerItems: number | null;
+			config: boolean;
+		}) => {
+			const lines: string[] = [];
+			if (s.weeks !== null) lines.push(l.clearWeeks(s.weeks, s.confirmedWeeks));
+			if (s.freezerItems !== null) lines.push(l.clearFreezer(s.freezerItems));
+			if (s.config) lines.push(l.clearConfig);
+			return lines;
+		},
+		clearedText
+	};
 }
 
-const weekdayName = (weekStart: string, day: Day) =>
-	dayName(weekdayOfDay(weekStart, day)).toLowerCase();
+export type Labels = ReturnType<typeof createLabels>;
 
-export const cookingText = (weekStart: string, day: Day) =>
-	`Se cocina el ${weekdayName(weekStart, day)}`;
+const cache = new Map<Language, Labels>();
 
-export const STALE_WEEK = 'Esta semana ya no está en el planificador. Abre Semana de nuevo.';
-
-export const mayNotKeepText = (weekStart: string, eatSlots: Slot[]) =>
-	`⚠ Puede no aguantar hasta el ${weekdayName(weekStart, eatSlots[eatSlots.length - 1].day)}`;
-
-export const slotWhere = (weekStart: string, slot: Slot) =>
-	`${MEAL_LABELS[slot.meal].toLowerCase()} del ${weekdayName(weekStart, slot.day)}`;
-
-export const thawText = (date: string) =>
-	`Descongelar el ${dayName(weekdayOf(date)).toLowerCase()} ${Number(date.slice(-2))}`;
-
-export const keepingText = (freezable: boolean, fridgeDays: number) =>
-	`${freezable ? 'Se congela' : 'No se congela'} · aguanta ${fridgeDays} ${fridgeDays === 1 ? 'día' : 'días'} en nevera`;
-
-function listText(items: string[]): string {
-	return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
-}
-
-export function eatDaysText(weekStart: string, slots: Slot[]): string {
-	const days = [...new Set(slots.map((s) => s.day))].map((d) => weekdayName(weekStart, d));
-	const text = listText(days);
-	return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-export function freezeChips(weekStart: string, slots: Slot[]): string[] {
-	const counts = new Map<Day, number>();
-	for (const s of slots) counts.set(s.day, (counts.get(s.day) ?? 0) + 1);
-	return [...counts].map(([day, n]) => `❄ Congela ${n} para el ${weekdayName(weekStart, day)}`);
-}
-
-export function familySummary(members: { factor: number }[]): string {
-	const total = members.reduce((sum, m) => sum + (Number.isFinite(m.factor) ? m.factor : 0), 0);
-	const people = members.length === 1 ? '1 persona' : `${members.length} personas`;
-	const eat = members.length === 1 ? 'come' : 'comen';
-	const portions = portionFormat.format(Math.round(total * 100) / 100);
-	return `${people} · ${eat} ${portions} ${total === 1 ? 'ración' : 'raciones'} de adulto`;
-}
-
-export function varietySummary(weeks: number, favoriteWeight: number, repeatWeight: number) {
-	const parts = [
-		weeks > 0 ? `No repetir en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}` : 'Se puede repetir'
-	];
-	const factor = (n: number) => `×${portionFormat.format(n)}`;
-	if (favoriteWeight > 0) parts.push(`favoritas ${factor(favoriteWeight)}`);
-	if (repeatWeight > 0) parts.push(`repetir en la semana ${factor(repeatWeight)}`);
-	return parts.join(' · ');
-}
-
-export function cookingDaysSummary(main: Weekday, second: Weekday | null): string {
-	const rest =
-		second === null ? 'sin segunda sesión' : `segunda el ${dayName(second).toLowerCase()}`;
-	return `${dayName(main)} · ${rest}`;
-}
-
-export function requirementsSummary(tags: RequirementTag[]): string {
-	return tags.length === 0
-		? 'Todas las recetas'
-		: tags.map((t) => REQUIREMENT_LABELS[t]).join(' · ');
-}
-
-export function clearLines(s: {
-	weeks: number | null;
-	confirmedWeeks: number;
-	freezerItems: number | null;
-	config: boolean;
-}): string[] {
-	const lines: string[] = [];
-	if (s.weeks !== null) {
-		let text = `${s.weeks} ${s.weeks === 1 ? 'semana' : 'semanas'}`;
-		if (s.weeks === 1 && s.confirmedWeeks === 1) text += ', confirmada en Mealie';
-		else if (s.confirmedWeeks > 0)
-			text += `, ${s.confirmedWeeks} de ellas ${s.confirmedWeeks === 1 ? 'confirmada' : 'confirmadas'} en Mealie`;
-		lines.push(text);
-	}
-	if (s.freezerItems !== null)
-		lines.push(`${s.freezerItems} ${s.freezerItems === 1 ? 'plato' : 'platos'} del congelador`);
-	if (s.config) lines.push('La configuración');
-	return lines;
-}
-
-const CLEARED: Record<'weeks' | 'freezer' | 'config', string> = {
-	weeks: 'semanas',
-	freezer: 'congelador',
-	config: 'configuración'
-};
-
-export function clearedText(targets: ('weeks' | 'freezer' | 'config')[]): string {
-	const names = targets.map((t) => CLEARED[t]);
-	const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names[0];
-	return `Datos borrados: ${list}.`;
+export function labelsFor(language: Language): Labels {
+	let labels = cache.get(language);
+	if (!labels) cache.set(language, (labels = createLabels(language)));
+	return labels;
 }

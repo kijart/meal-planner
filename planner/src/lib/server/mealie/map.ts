@@ -1,5 +1,5 @@
 import { REQUIREMENT_TAGS } from '../../core/types';
-import type { Ingredient, ProteinTag, Recipe, RecipeIssue } from '../../core/types';
+import type { Ingredient, ProteinTag, Recipe, RecipeIssue, RecipeProblem } from '../../core/types';
 
 interface Slugged {
 	slug: string;
@@ -98,11 +98,11 @@ export function mapRecipe(
 	const tags = PROTEIN_TAGS.filter((t) => slugs.has(t));
 	const requirements = REQUIREMENT_TAGS.filter((t) => slugs.has(t));
 
-	const problems: string[] = [];
-	if (fridgeDays === null) problems.push('Días en nevera');
-	if (freezable === null) problems.push('Si se congela');
-	if (servings === null) problems.push('Raciones');
-	if (tags.length === 0) problems.push('Tipo de proteína');
+	const problems: RecipeProblem[] = [];
+	if (fridgeDays === null) problems.push('fridgeDays');
+	if (freezable === null) problems.push('freezable');
+	if (servings === null) problems.push('servings');
+	if (tags.length === 0) problems.push('proteinTag');
 	if (problems.length > 0 || fridgeDays === null || freezable === null || servings === null) {
 		return { issue: { slug: raw.slug, name: raw.name, requirements, problems } };
 	}

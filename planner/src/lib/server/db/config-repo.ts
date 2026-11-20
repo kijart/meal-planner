@@ -4,9 +4,10 @@ import { DEFAULT_CONFIG, LANGUAGES, LEGACY_SLOTS, REQUIREMENT_TAGS } from '../..
 import type { HouseholdConfig, MealTime, Slot, Weekday } from '../../core/types';
 
 const allDistinct = (keys: string[]) => new Set(keys).size === keys.length;
-export const DUPLICATE_TAG = 'Hay etiquetas repetidas en el reparto';
-export const DUPLICATE_SLOT = 'Comida repetida';
-export const NO_MEALS = 'Marca al menos una comida';
+// Validation messages are keys of the `errors` dictionary, translated where they are shown.
+export const DUPLICATE_TAG = 'duplicateTag';
+export const DUPLICATE_SLOT = 'duplicateSlot';
+export const NO_MEALS = 'noMeals';
 
 export const householdConfigSchema = z
 	.object({
@@ -45,14 +46,14 @@ export const householdConfigSchema = z
 			.default([...DEFAULT_CONFIG.requirements])
 	})
 	.refine((c) => c.secondSessionDay !== c.mainSessionDay, {
-		message: 'La segunda sesión no puede ser el día de la principal',
+		message: 'sameSessionDay',
 		path: ['secondSessionDay']
 	})
 	.superRefine((c, ctx) => {
 		if (c.quotas.reduce((sum, q) => sum + q.count, 0) !== c.plannedMeals.length) {
 			ctx.addIssue({
 				code: 'custom',
-				message: `Las cuotas deben sumar ${c.plannedMeals.length}`,
+				message: 'quotasSum',
 				path: ['quotas']
 			});
 		}
@@ -85,10 +86,6 @@ export function getConfig(db: DatabaseSync): HouseholdConfig {
 		language: stored.language ?? 'es',
 		requirements: stored.requirements ?? DEFAULT_CONFIG.requirements
 	};
-}
-
-export function deleteConfig(db: DatabaseSync): void {
-	db.prepare('DELETE FROM config').run();
 }
 
 export function saveConfig(db: DatabaseSync, c: HouseholdConfig): void {

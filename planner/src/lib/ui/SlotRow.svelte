@@ -3,7 +3,7 @@
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import type { PlannedSlot, Slot } from '#lib/core/types.ts';
 	import Icon from './Icon.svelte';
-	import { MEAL_LABELS, TAG_LABELS, slotWhere } from './labels';
+	import { i18n } from '#lib/i18n/context.ts';
 	import type { SlotActions } from './slot-actions.svelte.ts';
 
 	interface Props {
@@ -28,11 +28,12 @@
 		readonly = false,
 		onOpen
 	}: Props = $props();
+	const t = i18n();
 
 	const key = $derived(slotKey(slot));
-	const meal = $derived(MEAL_LABELS[slot.meal]);
+	const meal = $derived(t.l.meals[slot.meal]);
 	// Extra screen-reader context so the repeated "Cambiar"/"Fijar" buttons are distinguishable.
-	const where = $derived(slotWhere(weekStart, slot));
+	const where = $derived(t.l.slotWhere(weekStart, slot));
 	const swapping = $derived(actions.swapping);
 	const pinning = $derived(actions.pinning);
 </script>
@@ -52,7 +53,7 @@
 				<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
 			{/if}
 			<p class="chips">
-				<span class="chip">{TAG_LABELS[planned.quotaTag]}</span>
+				<span class="chip">{t.l.tags[planned.quotaTag]}</span>
 				{#if planned.freezerItemId !== null}
 					<span class="chip">Del congelador</span>
 				{/if}

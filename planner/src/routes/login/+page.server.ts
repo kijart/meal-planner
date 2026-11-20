@@ -12,6 +12,7 @@ import {
 	verifySession
 } from '#lib/server/auth.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
+import { householdLabels } from '#lib/server/i18n.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const limiter = createLoginLimiter();
@@ -35,11 +36,11 @@ export const actions: Actions = {
 		const client = getClientAddress();
 		const now = Date.now();
 		if (limiter.blocked(client, now)) {
-			return fail(429, { error: 'Demasiados intentos. Espera unos minutos.' });
+			return fail(429, { error: householdLabels().messages.errors.tooManyAttempts });
 		}
 		if (!passwordMatches(String(data.get('password') ?? ''), password)) {
 			limiter.fail(client, now);
-			return fail(400, { error: 'Contraseña incorrecta' });
+			return fail(400, { error: householdLabels().messages.errors.wrongPassword });
 		}
 		limiter.succeed(client);
 

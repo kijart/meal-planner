@@ -8,7 +8,7 @@ import {
 	setFreezerPortions,
 	stepFreezerPortions
 } from '#lib/server/planner-service.ts';
-import { mealieErrorText } from '#lib/ui/labels.ts';
+import { householdLabels } from '#lib/server/i18n.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 function parsePortions(raw: FormDataEntryValue | null): number {
@@ -27,7 +27,7 @@ export const load: PageServerLoad = async () => {
 		today: deps.today,
 		items: view.items,
 		recipes: view.recipes?.map((r) => ({ id: r.id, name: r.name })) ?? null,
-		mealieError: view.mealieError && mealieErrorText(view.mealieError.status)
+		mealieError: view.mealieError && householdLabels().mealieErrorText(view.mealieError.status)
 	};
 };
 
@@ -48,7 +48,8 @@ export const actions: Actions = {
 			if (!result.ok) return fail(400, { action: 'add' as const, errors: result.errors, values });
 		} catch (e) {
 			// Only a selected recipe needs Mealie; anything else is a bug and stays a 500.
-			if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
+			if (e instanceof MealieError)
+				return fail(502, { error: householdLabels().mealieErrorText(e.status) });
 			throw e;
 		}
 		return null;
@@ -57,7 +58,8 @@ export const actions: Actions = {
 		const data = await request.formData();
 		const id = Number(text(data, 'id'));
 		const raw = String(data.get('portions') ?? '');
-		if (!Number.isInteger(id)) return fail(400, { error: 'Elemento no válido' });
+		if (!Number.isInteger(id))
+			return fail(400, { error: householdLabels().messages.errors.invalidItem });
 		const result = setFreezerPortions(plannerDeps(), id, parsePortions(raw));
 		if (!result.ok)
 			return fail(400, { action: 'portions' as const, id, errors: result.errors, raw });
@@ -68,14 +70,15 @@ export const actions: Actions = {
 		const id = Number(text(data, 'id'));
 		const delta = Number(text(data, 'delta'));
 		if (!Number.isInteger(id) || (delta !== 1 && delta !== -1))
-			return fail(400, { error: 'Elemento no válido' });
+			return fail(400, { error: householdLabels().messages.errors.invalidItem });
 		const result = stepFreezerPortions(plannerDeps(), id, delta);
 		if (!result.ok) return fail(400, { error: result.errors.portions });
 		return null;
 	},
 	remove: async ({ request }) => {
 		const id = Number(text(await request.formData(), 'id'));
-		if (!Number.isInteger(id)) return fail(400, { error: 'Elemento no válido' });
+		if (!Number.isInteger(id))
+			return fail(400, { error: householdLabels().messages.errors.invalidItem });
 		removeFromFreezer(plannerDeps(), id);
 		return null;
 	}

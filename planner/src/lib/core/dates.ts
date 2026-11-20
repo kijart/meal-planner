@@ -1,7 +1,5 @@
 import type { Slot, Weekday } from './types';
 
-const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-
 function parse(date: string): Date {
 	const [y, m, d] = date.split('-').map(Number);
 	return new Date(Date.UTC(y, m - 1, d));
@@ -40,10 +38,6 @@ export function addMonths(date: string, n: number): string {
 
 export function weekdayOf(date: string): Weekday {
 	return parse(date).getUTCDay() as Weekday;
-}
-
-export function dayName(day: Weekday): string {
-	return DAY_NAMES[day];
 }
 
 export function todayIn(timeZone: string, now: Date = new Date()): string {

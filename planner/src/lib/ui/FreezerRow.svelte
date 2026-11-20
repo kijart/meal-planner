@@ -4,9 +4,12 @@
 	import { invalidateAll } from '$app/navigation';
 	import type { FreezerItem } from '#lib/core/types.ts';
 	import BusyLabel from './BusyLabel.svelte';
-	import { expiresSoon, portionsText, reservedText, shortDateText } from './labels.ts';
+	import { expiresSoon } from '#lib/ui/labels.ts';
+	import { i18n } from '#lib/i18n/context.ts';
 	import { notify } from './live-status.svelte.ts';
 	import { createPending } from './pending.svelte.ts';
+
+	const t = i18n();
 
 	let {
 		item,
@@ -31,7 +34,7 @@
 		after: (result) => {
 			if (result.type !== 'success') return;
 			if (row?.isConnected) {
-				notify(`${item.recipeName}: ${portionsText(item.portions)}`);
+				notify(`${item.recipeName}: ${t.l.portionsText(item.portions)}`);
 				return;
 			}
 			notify(`${item.recipeName}: ya no queda en el congelador`);
@@ -130,14 +133,14 @@
 	{#if error}<p class="error" id="portions-error-{item.id}">{error}</p>{/if}
 
 	<ul class="chips">
-		<li class="chip">Congelado {shortDateText(item.frozenOn, today)}</li>
+		<li class="chip">Congelado {t.l.shortDateText(item.frozenOn, today)}</li>
 		{#if expiresSoon(item.bestBefore, today)}
-			<li class="chip danger">Caduca pronto · {shortDateText(item.bestBefore, today)}</li>
+			<li class="chip danger">Caduca pronto · {t.l.shortDateText(item.bestBefore, today)}</li>
 		{:else}
-			<li class="chip">Hasta {shortDateText(item.bestBefore, today)}</li>
+			<li class="chip">Hasta {t.l.shortDateText(item.bestBefore, today)}</li>
 		{/if}
 		{#if item.reservedFor}
-			<li class="chip info">Reservado · {reservedText(item.reservedFor)}</li>
+			<li class="chip info">Reservado · {t.l.reservedText(item.reservedFor)}</li>
 		{/if}
 	</ul>
 

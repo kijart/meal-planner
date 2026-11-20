@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { addDays, addMonths, currentWeekStart, todayIn } from '../../src/lib/core/dates';
-import { shortDateText } from '../../src/lib/ui/labels';
+import { labelsFor } from '../../src/lib/ui/labels';
+
+const { shortDateText } = labelsFor('es');
 
 const MOCK = 'http://localhost:9926';
 const TODAY = todayIn('Europe/Madrid');

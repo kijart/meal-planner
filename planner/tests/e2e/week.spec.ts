@@ -3,8 +3,10 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
-import { weekHeading } from '../../src/lib/ui/labels';
+import { labelsFor } from '../../src/lib/ui/labels';
 import { SPANISH, storeConfig } from './config-db';
+
+const { weekHeading } = labelsFor('es');
 
 const MOCK = 'http://localhost:9926';
 const MONDAY_DINNER = '1-dinner';

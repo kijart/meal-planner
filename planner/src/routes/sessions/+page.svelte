@@ -6,19 +6,12 @@
 	import CookDoubleToggle from '#lib/ui/CookDoubleToggle.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
-	import {
-		eatDaysText,
-		freezeChips,
-		historyText,
-		mayNotKeepText,
-		portionsText,
-		sessionHeading,
-		weekHeading
-	} from '#lib/ui/labels.ts';
+	import { i18n } from '#lib/i18n/context.ts';
 	import { ingredientText } from '#lib/ui/quantity.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const t = i18n();
 
 	const weekHref = $derived(`${resolve('/week')}?week=${data.weekStart}`);
 
@@ -62,9 +55,9 @@
 	heading="Sesiones de cocina"
 />
 {#if data.history}
-	<p class="history">{historyText(data.weekStart)}</p>
+	<p class="history">{t.l.historyText(data.weekStart)}</p>
 {/if}
-<p class="week">{weekHeading(data.weekStart)}</p>
+<p class="week">{t.l.weekHeading(data.weekStart)}</p>
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -90,7 +83,7 @@
 	{#each blocks as { key, session, dishes } (`${data.weekStart}-${key}`)}
 		<section class="card session" aria-labelledby="session-{key}">
 			<div class="head">
-				<h2 id="session-{key}">{sessionHeading(data.weekStart, session.day)}</h2>
+				<h2 id="session-{key}">{t.l.sessionHeading(data.weekStart, session.day)}</h2>
 
 				<fieldset class="tabs">
 					<legend class="visually-hidden">Mostrar</legend>
@@ -109,15 +102,15 @@
 							<li data-recipe={item.recipeId}>
 								<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
 								<ul class="chips">
-									<li class="chip portions">{portionsText(item.portions)}</li>
+									<li class="chip portions">{t.l.portionsText(item.portions)}</li>
 									{#if item.eatSlots.length > 0}
-										<li class="chip">{eatDaysText(data.weekStart, item.eatSlots)}</li>
+										<li class="chip">{t.l.eatDaysText(data.weekStart, item.eatSlots)}</li>
 									{/if}
-									{#each freezeChips(data.weekStart, item.freezeSlots) as chip (chip)}
+									{#each t.l.freezeChips(data.weekStart, item.freezeSlots) as chip (chip)}
 										<li class="chip info">{chip}</li>
 									{/each}
 									{#if item.mayNotKeep}
-										<li class="chip danger">{mayNotKeepText(data.weekStart, item.eatSlots)}</li>
+										<li class="chip danger">{t.l.mayNotKeepText(data.weekStart, item.eatSlots)}</li>
 									{/if}
 								</ul>
 								{#if recipe?.toddlerNotes}

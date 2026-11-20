@@ -4,7 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { beforeNavigate, pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { dayName, slotDate, weekdayOf } from '#lib/core/dates.ts';
+	import { slotDate, weekdayOf } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import { WEEK_SLOTS, type Day } from '#lib/core/types.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
@@ -17,10 +17,11 @@
 	import SlotRow from '#lib/ui/SlotRow.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
 	import WeekSummary from '#lib/ui/WeekSummary.svelte';
-	import { historyText, unmetMessage, weekHeading } from '#lib/ui/labels.ts';
+	import { i18n } from '#lib/i18n/context.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const t = i18n();
 
 	// Every action carries the week shown, so it never acts on another week.
 	const action = (name: string) => `?/${name}&week=${data.weekStart}`;
@@ -57,7 +58,7 @@
 	});
 
 	const dayLabel = (day: Day) =>
-		`${dayName(weekdayOf(slotDate(data.weekStart, { day, meal: 'lunch' })))} ${Number(slotDate(data.weekStart, { day, meal: 'lunch' }).slice(-2))}`;
+		`${t.l.dayName(weekdayOf(slotDate(data.weekStart, { day, meal: 'lunch' })))} ${Number(slotDate(data.weekStart, { day, meal: 'lunch' }).slice(-2))}`;
 
 	// Generating swaps the page content; move focus to the heading so it isn't lost.
 	let heading: HTMLHeadingElement | undefined = $state();
@@ -169,12 +170,12 @@
 	path="/week"
 	prevWeek={data.prevWeek}
 	nextWeek={data.nextWeek}
-	heading={weekHeading(data.weekStart)}
+	heading={t.l.weekHeading(data.weekStart)}
 	bind:headingEl={heading}
 />
 
 {#if data.history}
-	<p class="history">{historyText(data.weekStart)}</p>
+	<p class="history">{t.l.historyText(data.weekStart)}</p>
 {/if}
 {#if data.plan}
 	<p class="pill-row">
@@ -190,7 +191,7 @@
 	<ErrorBanner message={form.error} />
 {/if}
 {#each data.plan?.unmet ?? [] as u (u.tag)}
-	<ErrorBanner message={unmetMessage(u)} />
+	<ErrorBanner message={t.l.unmetMessage(u)} />
 {/each}
 
 {#if data.plan}
@@ -302,7 +303,7 @@
 					</div>
 					<ul class="chips">
 						{#each issue.problems as problem (problem)}
-							<li class="chip danger"><span class="visually-hidden">Falta: </span>{problem}</li>
+							<li class="chip danger"><span class="visually-hidden">Falta: </span>{t.m.recipeProblems[problem]}</li>
 						{/each}
 					</ul>
 				</li>

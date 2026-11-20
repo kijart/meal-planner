@@ -3,7 +3,7 @@ import { plannerDeps } from '#lib/server/context.ts';
 import { resolveWeek } from '#lib/server/week-context.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
 import { loadSessions, NoWeekError, toggleCookDouble } from '#lib/server/planner-service.ts';
-import { mealieErrorText, noWeekText, STALE_WEEK } from '#lib/ui/labels.ts';
+import { householdLabels } from '#lib/server/i18n.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 function context(url: URL) {
@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		history,
 		hasWeek: view.week !== null,
 		confirmed: view.week?.confirmedAt != null,
-		noWeek: noWeekText(weekStart, deps.today),
+		noWeek: householdLabels().noWeekText(weekStart, deps.today),
 		sessions: failed ? null : view.sessions,
 		dishes: failed ? null : view.dishes,
 		cookDouble: view.week?.cookDouble ?? [],
@@ -39,21 +39,23 @@ export const load: PageServerLoad = async ({ url }) => {
 				}
 			])
 		) as Record<string, { name: string; freezable: boolean; toddlerNotes: string | null }>,
-		mealieError: view.mealieError && mealieErrorText(view.mealieError.status)
+		mealieError: view.mealieError && householdLabels().mealieErrorText(view.mealieError.status)
 	};
 };
 
 export const actions: Actions = {
 	cookDouble: async ({ request, url }) => {
 		const recipeId = String((await request.formData()).get('recipeId') ?? '');
-		if (!recipeId) return fail(400, { error: 'Receta no válida' });
+		if (!recipeId) return fail(400, { error: householdLabels().messages.errors.invalidRecipe });
 		const { deps, weekStart, stale } = context(url);
-		if (stale) return fail(409, { error: STALE_WEEK });
+		if (stale) return fail(409, { error: householdLabels().staleWeek });
 		try {
 			await toggleCookDouble(deps, weekStart, recipeId);
 		} catch (e) {
-			if (e instanceof MealieError) return fail(502, { error: mealieErrorText(e.status) });
-			if (e instanceof NoWeekError) return fail(409, { error: noWeekText(weekStart, deps.today) });
+			if (e instanceof MealieError)
+				return fail(502, { error: householdLabels().mealieErrorText(e.status) });
+			if (e instanceof NoWeekError)
+				return fail(409, { error: householdLabels().noWeekText(weekStart, deps.today) });
 			throw e;
 		}
 		return null;

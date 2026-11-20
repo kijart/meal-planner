@@ -3,11 +3,10 @@
 	import { asset, resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
 	import Nav from '#lib/ui/Nav.svelte';
-	import { formStatusText } from '#lib/ui/labels.ts';
 	import { liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import { pageBusy } from '#lib/ui/page-busy.svelte.ts';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
-	import { i18n, setI18n } from '#lib/i18n/index.ts';
+	import { i18n, setI18n } from '#lib/i18n/context.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -24,7 +23,7 @@
 			slowNavigation = false;
 		};
 	});
-	const statusText = $derived(liveStatus.text || formStatusText(page.form));
+	const statusText = $derived(liveStatus.text || t.l.formStatusText(page.form));
 	const busy = $derived(pageBusy.active || slowNavigation);
 </script>
 

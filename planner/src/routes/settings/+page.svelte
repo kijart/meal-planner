@@ -4,29 +4,18 @@
 	import { resolve } from '$app/paths';
 	import { REQUIREMENT_TAGS } from '#lib/core/types.ts';
 	import type { HouseholdConfig, ProteinTag, RequirementTag, Weekday } from '#lib/core/types.ts';
-	import { dayName } from '#lib/core/dates.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import SettingsSection from '#lib/ui/SettingsSection.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
-	import {
-		MEAL_LABELS,
-		REQUIREMENT_LABELS,
-		TAG_LABELS,
-		clearLines,
-		clearedText,
-		cookingDaysSummary,
-		familySummary,
-		portionsText,
-		requirementsSummary,
-		varietySummary
-	} from '#lib/ui/labels.ts';
+	import { i18n } from '#lib/i18n/context.ts';
 	import { THEMES, type Theme } from '#lib/ui/theme.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const t = i18n();
 
-	const TAGS = Object.keys(TAG_LABELS) as ProteinTag[];
+	const TAGS = Object.keys(t.l.tags) as ProteinTag[];
 	const mealKey = (m: { weekday: number; meal: string }) => `${m.weekday}-${m.meal}`;
 	const parse = (raw: string) => {
 		const t = raw.trim().replace(',', '.');
@@ -325,7 +314,7 @@
 
 		<SettingsSection
 			title="Familia"
-			summary={familySummary(members.map((m) => ({ factor: parse(m.factor) })))}
+			summary={t.l.familySummary(members.map((m) => ({ factor: parse(m.factor) })))}
 			bind:open={opened.familia}
 		>
 			<fieldset
@@ -389,7 +378,7 @@
 				<button type="button" class="add" bind:this={addButton} onclick={addMember}
 					><span aria-hidden="true">＋ </span>Añadir persona</button
 				>
-				<p class="total" id="members-total">Total: {portionsText(memberTotal)}</p>
+				<p class="total" id="members-total">Total: {t.l.portionsText(memberTotal)}</p>
 			</fieldset>
 		</SettingsSection>
 
@@ -410,12 +399,12 @@
 				<div class="quotas">
 					{#each TAGS as tag (tag)}
 						<div class="quota">
-							<label for={idOf(`quota.${tag}`)}>{TAG_LABELS[tag]}</label>
+							<label for={idOf(`quota.${tag}`)}>{t.l.tags[tag]}</label>
 							<div class="stepper">
 								{#if scripted}
 									<button
 										type="button"
-										aria-label="Quitar una comida de {TAG_LABELS[tag]}"
+										aria-label="Quitar una comida de {t.l.tags[tag]}"
 										onclick={() => stepQuota(tag, -1)}>−</button
 									>
 								{/if}
@@ -434,7 +423,7 @@
 								{#if scripted}
 									<button
 										type="button"
-										aria-label="Añadir una comida de {TAG_LABELS[tag]}"
+										aria-label="Añadir una comida de {t.l.tags[tag]}"
 										onclick={() => stepQuota(tag, 1)}>＋</button
 									>
 								{/if}
@@ -459,14 +448,14 @@
 							<tr>
 								<td></td>
 								{#each weekColumns as day (day)}
-									<th scope="col"><abbr title={dayName(day)}>{dayLetters[day]}</abbr></th>
+									<th scope="col"><abbr title={t.l.dayName(day)}>{dayLetters[day]}</abbr></th>
 								{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each ['lunch', 'dinner'] as const as meal (meal)}
 								<tr>
-									<th scope="row">{MEAL_LABELS[meal]}</th>
+									<th scope="row">{t.l.meals[meal]}</th>
 									{#each weekColumns as day (day)}
 										<td>
 											<input
@@ -474,7 +463,7 @@
 												name="plannedMeal"
 												value={mealKey({ weekday: day, meal })}
 												bind:group={plannedMeals}
-												aria-label="{MEAL_LABELS[meal]} del {dayName(day).toLowerCase()}"
+												aria-label="{t.l.meals[meal]} del {t.l.dayName(day).toLowerCase()}"
 											/>
 										</td>
 									{/each}
@@ -499,7 +488,7 @@
 
 		<SettingsSection
 			title="Días de cocina"
-			summary={cookingDaysSummary(
+			summary={t.l.cookingDaysSummary(
 				mainDay,
 				secondSessionDay === '' ? null : (Number(secondSessionDay) as Weekday)
 			)}
@@ -519,7 +508,7 @@
 						aria-describedby={describedBy('mainSessionDay', 'mainSessionDay-hint')}
 					>
 						{#each MONDAY_FIRST as d (d)}
-							<option value={String(d)}>{dayName(d)}</option>
+							<option value={String(d)}>{t.l.dayName(d)}</option>
 						{/each}
 					</select>
 					{#if errors.mainSessionDay}
@@ -537,7 +526,7 @@
 					>
 						<option value="">Ninguna</option>
 						{#each secondOptions as d (d)}
-							<option value={String(d)}>{dayName(d)}</option>
+							<option value={String(d)}>{t.l.dayName(d)}</option>
 						{/each}
 					</select>
 					{#if errors.secondSessionDay}
@@ -549,7 +538,7 @@
 
 		<SettingsSection
 			title="Variedad"
-			summary={varietySummary(
+			summary={t.l.varietySummary(
 				parse(String(varietyWeeks)) || 0,
 				parse(String(favoriteWeight)),
 				parse(String(repeatWeight))
@@ -620,7 +609,7 @@
 
 		<SettingsSection
 			title="Recetas"
-			summary={requirementsSummary(requirements as RequirementTag[])}
+			summary={t.l.requirementsSummary(requirements as RequirementTag[])}
 			bind:open={opened.recetas}
 		>
 			<fieldset
@@ -637,7 +626,7 @@
 				{#each REQUIREMENT_TAGS as tag (tag)}
 					<label class="check">
 						<input type="checkbox" name="requirement" value={tag} bind:group={requirements} />
-						{REQUIREMENT_LABELS[tag]}
+						{t.l.requirements[tag]}
 					</label>
 				{/each}
 			</fieldset>
@@ -713,7 +702,7 @@
 		open={Boolean(clearForm)}
 	>
 		{#if cleared}
-			<p class="done" tabindex="-1" bind:this={clearDone}>{clearedText(cleared)}</p>
+			<p class="done" tabindex="-1" bind:this={clearDone}>{t.l.clearedText(cleared)}</p>
 		{/if}
 		{#if clearError}
 			<ErrorBanner message={clearError} />
@@ -723,7 +712,7 @@
 				<h3 id="clear-heading" tabindex="-1" bind:this={confirmHeading}>¿Borrar estos datos?</h3>
 				{#if clearSummaryShown}
 					<ul>
-						{#each clearLines(clearSummaryShown) as line (line)}
+						{#each t.l.clearLines(clearSummaryShown) as line (line)}
 							<li>{line}</li>
 						{/each}
 					</ul>

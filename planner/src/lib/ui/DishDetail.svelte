@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { dayName, slotDate, weekdayOf } from '#lib/core/dates.ts';
+	import { slotDate, weekdayOf } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
 	import type { Day, PlannedSlot, Slot } from '#lib/core/types.ts';
 	import Icon from './Icon.svelte';
-	import { cookingText, keepingText, MEAL_LABELS, slotWhere, TAG_LABELS, thawText } from './labels';
+	import { i18n } from '#lib/i18n/context.ts';
 	import type { SlotActions } from './slot-actions.svelte.ts';
 
 	interface Props {
@@ -43,16 +43,17 @@
 		as = 'section',
 		headingEl = $bindable()
 	}: Props = $props();
+	const t = i18n();
 
 	const key = $derived(slotKey(slot));
-	const where = $derived(slotWhere(weekStart, slot));
+	const where = $derived(t.l.slotWhere(weekStart, slot));
 	const swapping = $derived(actions.swapping.active);
 	const pinning = $derived(actions.pinning.active);
 	const context = $derived(
 		[
-			`${dayName(weekdayOf(slotDate(weekStart, slot)))} ${Number(slotDate(weekStart, slot).slice(-2))}`,
-			MEAL_LABELS[slot.meal],
-			TAG_LABELS[planned.quotaTag]
+			`${t.l.dayName(weekdayOf(slotDate(weekStart, slot)))} ${Number(slotDate(weekStart, slot).slice(-2))}`,
+			t.l.meals[slot.meal],
+			t.l.tags[planned.quotaTag]
 		].join(' · ')
 	);
 	const href = $derived(
@@ -90,12 +91,12 @@
 		{#if cooking?.fromFreezer}
 			<li>Sale del congelador</li>
 			{#if cooking.thawOn}
-				<li>{thawText(cooking.thawOn)}</li>
+				<li>{t.l.thawText(cooking.thawOn)}</li>
 			{/if}
 		{:else if cooking?.cookDay != null}
-			<li>{cookingText(weekStart, cooking.cookDay)}</li>
+			<li>{t.l.cookingText(weekStart, cooking.cookDay)}</li>
 		{/if}
-		<li>{keepingText(recipe.freezable, recipe.fridgeDays)}</li>
+		<li>{t.l.keepingText(recipe.freezable, recipe.fridgeDays)}</li>
 		{#if recipe.toddlerNotes}
 			<li>Para el bebé: {recipe.toddlerNotes}</li>
 		{/if}

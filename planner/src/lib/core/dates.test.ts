@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, currentWeekStart, dayName, slotDate, todayIn } from './dates';
+import { addDays, addMonths, currentWeekStart, slotDate, todayIn } from './dates';
 
 describe('dates', () => {
 	it('finds the Sunday on or before today', () => {
@@ -21,10 +21,6 @@ describe('dates', () => {
 	});
 	it('clamps months to month end', () => {
 		expect(addMonths('2026-11-30', 3)).toBe('2027-02-28');
-	});
-	it('names days in Spanish', () => {
-		expect(dayName(0)).toBe('Domingo');
-		expect(dayName(6)).toBe('Sábado');
 	});
 	it('gives today in a time zone', () => {
 		const now = new Date('2026-11-14T23:30:00Z');

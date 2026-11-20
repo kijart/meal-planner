@@ -11,7 +11,7 @@ import {
 } from '#lib/server/planner-service.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
 import type { HouseholdConfig, MealTime, ProteinTag, RequirementTag } from '#lib/core/types.ts';
-import { mealieErrorText } from '#lib/ui/labels.ts';
+import { householdLabels } from '#lib/server/i18n.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { getConfig } from '#lib/server/db/config-repo.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
@@ -94,9 +94,6 @@ function toConfig(v: SettingsValues): HouseholdConfig {
 	};
 }
 
-const NO_TARGET = 'Marca al menos una opción';
-const CLEAR_FAILED = 'No se pudo borrar en Mealie. No se ha borrado nada; inténtalo de nuevo.';
-
 function readTargets(data: FormData): ClearTarget[] {
 	const picked = data.getAll('target').map(String);
 	return CLEAR_TARGETS.filter((t) => picked.includes(t));
@@ -109,7 +106,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
 		theme: parseTheme(cookies.get(THEME_COOKIE)),
 		passwordProtected: Boolean(getEnv().PLANNER_PASSWORD),
 		mealie: mealie.ok ? { ok: true as const, groupSlug: mealie.groupSlug } : { ok: false as const },
-		mealieError: mealie.ok ? null : mealieErrorText(mealie.status)
+		mealieError: mealie.ok ? null : householdLabels().mealieErrorText(mealie.status)
 	};
 };
 
@@ -125,14 +122,21 @@ export const actions: Actions = {
 		const result =
 			file instanceof File
 				? importSettings(plannerDeps(), await file.text())
-				: ({ ok: false, errors: {}, formError: 'Archivo de configuración no válido' } as const);
+				: ({
+						ok: false,
+						errors: {},
+						formError: householdLabels().messages.errors.invalidFile
+					} as const);
 		if (!result.ok) return fail(400, { action: 'import' as const, formError: result.formError });
 		return { action: 'import' as const, saved: true as const };
 	},
 	clearPreview: async ({ request }) => {
 		const targets = readTargets(await request.formData());
 		if (targets.length === 0)
-			return fail(400, { action: 'clearPreview' as const, clearError: NO_TARGET });
+			return fail(400, {
+				action: 'clearPreview' as const,
+				clearError: householdLabels().messages.errors.noTarget
+			});
 		return {
 			action: 'clearPreview' as const,
 			targets,
@@ -141,12 +145,20 @@ export const actions: Actions = {
 	},
 	clear: async ({ request }) => {
 		const targets = readTargets(await request.formData());
-		if (targets.length === 0) return fail(400, { action: 'clear' as const, clearError: NO_TARGET });
+		if (targets.length === 0)
+			return fail(400, {
+				action: 'clear' as const,
+				clearError: householdLabels().messages.errors.noTarget
+			});
 		try {
 			await clearData(plannerDeps(), targets);
 		} catch (e) {
 			if (e instanceof MealieError)
-				return fail(502, { action: 'clear' as const, clearError: CLEAR_FAILED, targets });
+				return fail(502, {
+					action: 'clear' as const,
+					clearError: householdLabels().messages.errors.clearFailed,
+					targets
+				});
 			throw e;
 		}
 		return { action: 'clear' as const, cleared: targets };
