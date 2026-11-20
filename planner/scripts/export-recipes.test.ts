@@ -57,6 +57,17 @@ describe('toMarkdown', () => {
 		expect(md).toContain('---\n\n## Ingredientes');
 	});
 
+	it('writes the Origen note as source_note, null without one', () => {
+		const notes = [
+			{ title: 'Consejo', text: 'Servir caliente.' },
+			{ title: 'Origen', text: 'Adaptado: sin panceta.' }
+		];
+		expect(toMarkdown(raw('a', { notes }), false)).toContain(
+			'source: "https://example.com/r"\nsource_note: "Adaptado: sin panceta."'
+		);
+		expect(toMarkdown(raw('a'), false)).toContain('source_note: null');
+	});
+
 	it('names the photo after the file and shows it under the front matter', () => {
 		const md = toMarkdown(raw('a', { image: 'k1' }), false);
 		expect(md).toContain('image: "a.webp"\nimage_version: "k1"\n---');

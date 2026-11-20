@@ -61,6 +61,8 @@ export function toMarkdown(raw: MealieRecipeOut, favorite = false): string {
 		['toddler_notes', notes || null],
 		['favorite', favorite],
 		['source', raw.orgURL || null],
+		// The recipe loader stores remarks about the variant or adaptation as the «Origen» note.
+		['source_note', raw.notes?.find((n) => n.title === 'Origen')?.text?.trim() || null],
 		...(raw.image
 			? ([
 					['image', photoName(raw.slug)],

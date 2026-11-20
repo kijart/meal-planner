@@ -32,6 +32,7 @@ export interface MealieRecipeOut extends MealieRecipeSummary {
 	description?: string | null;
 	orgURL?: string | null;
 	recipeInstructions?: { text?: string | null }[] | null;
+	notes?: { title?: string | null; text?: string | null }[] | null;
 }
 
 export function isEligible(
