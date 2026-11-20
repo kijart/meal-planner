@@ -4,9 +4,11 @@
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
+	import { i18n } from '#lib/i18n/context.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const t = i18n();
 
 	let passwordInput: HTMLInputElement | undefined = $state();
 	let password = $state('');
@@ -23,12 +25,12 @@
 </script>
 
 <svelte:head>
-	<title>Entrar · Meal Planner</title>
+	<title>{t.m.app.title(t.m.login.title)}</title>
 </svelte:head>
 
 <section class="card login" aria-labelledby="login-heading">
 	<img src={asset('logo.svg')} alt="" width="64" height="64" />
-	<h1 id="login-heading">Entrar</h1>
+	<h1 id="login-heading">{t.m.login.title}</h1>
 	{#if form?.error}
 		<ErrorBanner message={form.error} />
 	{/if}
@@ -36,7 +38,7 @@
 		<input type="hidden" name="next" value={data.next} />
 		<!-- Gives password managers a fixed account name to store the password under. -->
 		<div class="visually-hidden" aria-hidden="true">
-			<label for="username">Usuario</label>
+			<label for="username">{t.m.login.username}</label>
 			<input
 				id="username"
 				name="username"
@@ -48,7 +50,7 @@
 			/>
 		</div>
 		<div class="field">
-			<label for="password">Contraseña</label>
+			<label for="password">{t.m.login.password}</label>
 			<input
 				id="password"
 				name="password"
@@ -61,10 +63,14 @@
 		</div>
 		<label class="check">
 			<input type="checkbox" name="remember" checked />
-			Recordarme en este dispositivo
+			{t.m.login.remember}
 		</label>
 		<button type="submit" class="primary" disabled={entering.active}
-			><BusyLabel busy={entering.active} idle="Entrar" working="Entrando…" /></button
+			><BusyLabel
+				busy={entering.active}
+				idle={t.m.login.submit}
+				working={t.m.login.entering}
+			/></button
 		>
 	</form>
 </section>

@@ -27,16 +27,14 @@
 	});
 
 	const total = $derived(round2(data.items.reduce((sum, i) => sum + i.portions, 0)));
-	const totalText = $derived(
-		`${data.items.length} ${data.items.length === 1 ? 'plato' : 'platos'} · ${t.l.portionsText(total)}`
-	);
+	const totalText = $derived(t.m.freezer.total(data.items.length, t.l.portionsText(total)));
 </script>
 
 <svelte:head>
-	<title>Congelador · Meal Planner</title>
+	<title>{t.m.app.title(t.m.freezer.title)}</title>
 </svelte:head>
 
-<h1>Congelador</h1>
+<h1>{t.m.freezer.title}</h1>
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -45,30 +43,30 @@
 {/if}
 
 {#if data.items.length === 0}
-	<p>El congelador está vacío</p>
+	<p>{t.m.freezer.empty}</p>
 {:else}
 	<p class="summary">{totalText}</p>
 {/if}
 
 <details class="card add" bind:open={addOpen}>
-	<summary>＋ Añadir al congelador</summary>
+	<summary>＋ {t.m.freezer.addTitle}</summary>
 	<form method="POST" action="?/add" use:enhance={adding.submit} novalidate>
 		<div class="field">
 			{#if data.recipes}
-				<label for="dish">Plato</label>
+				<label for="dish">{t.m.freezer.dish}</label>
 				<select
 					id="dish"
 					name="recipeId"
 					aria-invalid={addErrors.dish ? 'true' : undefined}
 					aria-describedby={addErrors.dish ? 'dish-error' : undefined}
 				>
-					<option value="">Elige un plato</option>
+					<option value="">{t.m.freezer.pickDish}</option>
 					{#each data.recipes as r (r.id)}
 						<option value={r.id} selected={addForm?.values.recipeId === r.id}>{r.name}</option>
 					{/each}
 				</select>
 			{:else}
-				<label for="dish">Plato</label>
+				<label for="dish">{t.m.freezer.dish}</label>
 				<input
 					id="dish"
 					name="name"
@@ -82,7 +80,7 @@
 			{#if addErrors.dish}<p class="error" id="dish-error">{addErrors.dish}</p>{/if}
 		</div>
 		<div class="field">
-			<label for="add-portions">Raciones</label>
+			<label for="add-portions">{t.m.freezer.portions}</label>
 			<input
 				id="add-portions"
 				name="portions"
@@ -97,7 +95,7 @@
 			{#if addErrors.portions}<p class="error" id="add-portions-error">{addErrors.portions}</p>{/if}
 		</div>
 		<div class="field">
-			<label for="frozen-on">Congelado el (opcional)</label>
+			<label for="frozen-on">{t.m.freezer.frozenOnOptional}</label>
 			<input
 				id="frozen-on"
 				name="frozenOn"
@@ -109,13 +107,17 @@
 			{#if addErrors.frozenOn}<p class="error" id="frozen-on-error">{addErrors.frozenOn}</p>{/if}
 		</div>
 		<button type="submit" class="primary" disabled={adding.active}
-			><BusyLabel busy={adding.active} idle="Añadir" working="Añadiendo…" /></button
+			><BusyLabel
+				busy={adding.active}
+				idle={t.m.freezer.add}
+				working={t.m.freezer.adding}
+			/></button
 		>
 	</form>
 </details>
 
 {#if data.items.length > 0}
-	<h2 class="visually-hidden">Platos en el congelador, primero los que caducan antes</h2>
+	<h2 class="visually-hidden">{t.m.freezer.listHeading}</h2>
 	<ul class="items">
 		{#each data.items as item (item.id)}
 			{@const mine = rowForm?.id === item.id ? rowForm : null}

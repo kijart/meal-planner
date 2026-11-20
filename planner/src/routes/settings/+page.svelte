@@ -2,7 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { REQUIREMENT_TAGS } from '#lib/core/types.ts';
+	import { LANGUAGES, REQUIREMENT_TAGS } from '#lib/core/types.ts';
 	import type { HouseholdConfig, ProteinTag, RequirementTag, Weekday } from '#lib/core/types.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
@@ -23,6 +23,7 @@
 	};
 
 	interface Initial {
+		language: string;
 		members: { name: string; factor: string }[];
 		quotas: Record<string, string>;
 		plannedMeals: string[];
@@ -35,6 +36,7 @@
 	}
 	function fromConfig(c: HouseholdConfig): Initial {
 		return {
+			language: c.language,
 			members: c.members.map((m) => ({ name: m.name, factor: String(m.factor) })),
 			quotas: Object.fromEntries(
 				TAGS.map((t) => [t, String(c.quotas.find((q) => q.tag === t)?.count ?? 0)])
@@ -67,23 +69,7 @@
 	const clearTargets: string[] = $derived(
 		clearForm && 'targets' in clearForm ? (clearForm.targets ?? []) : []
 	);
-	const CLEAR_OPTIONS = [
-		{
-			value: 'weeks',
-			label: 'Semanas',
-			hint: 'Borra todas las semanas, también el historial: pueden volver a salir platos recientes. En Mealie se borran el menú, los avisos de descongelar y las listas de la compra que creó el planner.'
-		},
-		{
-			value: 'freezer',
-			label: 'Congelador',
-			hint: 'Vacía el congelador. Las semanas guardadas siguen mostrando esos platos, pero ya no descuentan raciones.'
-		},
-		{
-			value: 'config',
-			label: 'Configuración',
-			hint: 'Familia, reparto, días de cocina, variedad y recetas vuelven a los valores por defecto. Las semanas ya generadas no cambian.'
-		}
-	];
+	const CLEAR_OPTIONS = ['weeks', 'freezer', 'config'] as const;
 	const showConfirm = $derived(clearTargets.length > 0 && !cleared);
 	let confirmHeading: HTMLHeadingElement | undefined = $state();
 	const previewing = createPending({ after: () => confirmHeading?.focus() });
@@ -91,7 +77,7 @@
 	// The confirmation panel goes away: focus the outcome, or the panel again after a failure.
 	const clearing = createPending({
 		blockPage: true,
-		status: 'Borrando…',
+		status: () => t.m.settings.clearing,
 		after: (result) => (result.type === 'success' ? clearDone : confirmHeading)?.focus()
 	});
 	const errors: Record<string, string> = $derived(
@@ -103,6 +89,7 @@
 		() => (saveForm && 'values' in saveForm && saveForm.values) || fromConfig(data.config)
 	);
 	let nextKey = 0;
+	let language = $state(initial.language);
 	let members = $state(initial.members.map((m) => ({ ...m, key: nextKey++ })));
 	let quotas = $state(initial.quotas);
 	let plannedMeals = $state(initial.plannedMeals);
@@ -119,6 +106,7 @@
 		if (data.config === seen) return;
 		seen = data.config;
 		const c = fromConfig(data.config);
+		language = c.language;
 		members = c.members.map((m) => ({ ...m, key: nextKey++ }));
 		quotas = c.quotas;
 		plannedMeals = c.plannedMeals;
@@ -138,9 +126,7 @@
 	);
 	const mealCount = $derived(plannedMeals.length);
 	const totalError = $derived(
-		quotaTotal === mealCount
-			? null
-			: `El reparto debe sumar ${mealCount} comidas (ahora ${quotaTotal})`
+		quotaTotal === mealCount ? null : t.m.errors.total(mealCount, quotaTotal)
 	);
 
 	const idOf = (key: string) => `f-${key.replaceAll('.', '-')}`;
@@ -183,11 +169,6 @@
 		return done && ((opts) => done({ ...opts, update: () => opts.update({ reset: false }) }));
 	};
 
-	const THEME_LABELS: Record<Theme, string> = {
-		system: 'Automático (según el sistema)',
-		light: 'Claro',
-		dark: 'Oscuro'
-	};
 	let theme = $state(untrack(() => data.theme));
 	let submittedTheme: Theme | null = null;
 	let themeForm: HTMLFormElement | undefined;
@@ -251,15 +232,6 @@
 		quotas[tag] = String(Math.max(0, (Number.isFinite(current) ? current : 0) + delta));
 	}
 
-	const dayLetters: Record<number, string> = {
-		0: 'D',
-		1: 'L',
-		2: 'M',
-		3: 'X',
-		4: 'J',
-		5: 'V',
-		6: 'S'
-	};
 	const MONDAY_FIRST: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 	const mainDay = $derived((Number(mainSessionDay) || 0) as Weekday);
 	// The grid follows the week as the planner shows it: from the main session day on.
@@ -268,11 +240,6 @@
 	function changeMainDay() {
 		if (secondSessionDay === mainSessionDay) secondSessionDay = '';
 	}
-	const SHORT_THEME: Record<Theme, string> = {
-		system: 'Automático',
-		light: 'Claro',
-		dark: 'Oscuro'
-	};
 
 	let addButton: HTMLButtonElement | undefined;
 	function addMember() {
@@ -289,20 +256,18 @@
 </script>
 
 <svelte:head>
-	<title>Ajustes · Meal Planner</title>
+	<title>{t.m.app.title(t.m.settings.title)}</title>
 </svelte:head>
 
-<h1>Ajustes</h1>
+<h1>{t.m.settings.title}</h1>
 
 <section class="household" aria-labelledby="household-heading">
-	<h2 id="household-heading">Configuración de la casa</h2>
-	<p class="household-hint">
-		Vale para toda la casa. Los cambios se guardan con el botón del final.
-	</p>
+	<h2 id="household-heading">{t.m.settings.household}</h2>
+	<p class="household-hint">{t.m.settings.householdHint}</p>
 	<form method="POST" action="?/save" use:enhance={saveSubmit} novalidate>
 		{#if summary.length > 0}
 			<div class="summary" role="alert">
-				<p><strong>Revisa los campos con errores:</strong></p>
+				<p><strong>{t.m.settings.errorSummary}</strong></p>
 				<ul>
 					{#each summary as item (item.href)}
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- same-page anchor -->
@@ -312,8 +277,17 @@
 			</div>
 		{/if}
 
+		<div class="field">
+			<label for="language">{t.m.settings.language}</label>
+			<select id="language" name="language" bind:value={language}>
+				{#each LANGUAGES as value (value)}
+					<option {value} lang={value}>{t.m.settings.languageNames[value]}</option>
+				{/each}
+			</select>
+		</div>
+
 		<SettingsSection
-			title="Familia"
+			title={t.m.settings.family}
 			summary={t.l.familySummary(members.map((m) => ({ factor: parse(m.factor) })))}
 			bind:open={opened.familia}
 		>
@@ -322,16 +296,18 @@
 				tabindex="-1"
 				aria-describedby={describedBy('members', 'members-hint')}
 			>
-				<legend class="visually-hidden">Familia</legend>
-				<p class="hint" id="members-hint">Cuánto come cada uno: 1 = un adulto, 0,5 = la mitad.</p>
+				<legend class="visually-hidden">{t.m.settings.family}</legend>
+				<p class="hint" id="members-hint">{t.m.settings.membersHint}</p>
 				{#if errors.members}<p class="error" id={errId('members')}>{errors.members}</p>{/if}
-				<div class="member-head" aria-hidden="true"><span>Nombre</span><span>Ración</span></div>
+				<div class="member-head" aria-hidden="true">
+					<span>{t.m.settings.name}</span><span>{t.m.settings.portion}</span>
+				</div>
 				{#each members as m, i (m.key)}
 					<fieldset class="member">
-						<legend class="visually-hidden">Persona {i + 1}</legend>
+						<legend class="visually-hidden">{t.m.settings.person(i + 1)}</legend>
 						<div class="member-row">
 							<label class="visually-hidden" for="member-{m.key}-name"
-								>Nombre de la persona {i + 1}</label
+								>{t.m.settings.personName(i + 1)}</label
 							>
 							<input
 								id="member-{m.key}-name"
@@ -344,7 +320,7 @@
 								aria-describedby={describedBy(`members.${i}.name`)}
 							/>
 							<label class="visually-hidden" for="member-{m.key}-factor"
-								>Ración de la persona {i + 1}</label
+								>{t.m.settings.personPortion(i + 1)}</label
 							>
 							<input
 								id="member-{m.key}-factor"
@@ -364,7 +340,8 @@
 								class="remove"
 								disabled={members.length === 1}
 								onclick={() => removeMember(m.key)}
-								aria-label="Quitar a {m.name || `la persona ${i + 1}`}">✕</button
+								aria-label={t.m.settings.removePerson(m.name || t.m.settings.thePerson(i + 1))}
+								>✕</button
 							>
 						</div>
 						{#if errors[`members.${i}.name`]}
@@ -376,15 +353,17 @@
 					</fieldset>
 				{/each}
 				<button type="button" class="add" bind:this={addButton} onclick={addMember}
-					><span aria-hidden="true">＋ </span>Añadir persona</button
+					><span aria-hidden="true">＋ </span>{t.m.settings.addPerson}</button
 				>
-				<p class="total" id="members-total">Total: {t.l.portionsText(memberTotal)}</p>
+				<p class="total" id="members-total">
+					{t.m.settings.total}: {t.l.portionsText(memberTotal)}
+				</p>
 			</fieldset>
 		</SettingsSection>
 
 		<SettingsSection
-			title="Reparto semanal"
-			summary={`${quotaTotal} de ${mealCount} comidas repartidas`}
+			title={t.m.settings.quotas}
+			summary={t.m.settings.quotasSummary(quotaTotal, mealCount)}
 			bind:open={opened.reparto}
 		>
 			<fieldset
@@ -394,8 +373,8 @@
 					.filter(Boolean)
 					.join(' ')}
 			>
-				<legend class="visually-hidden">Reparto semanal</legend>
-				<p class="hint" id="quota-hint">Cuántas comidas de cada tipo. Debe sumar {mealCount}.</p>
+				<legend class="visually-hidden">{t.m.settings.quotas}</legend>
+				<p class="hint" id="quota-hint">{t.m.settings.quotaHint(mealCount)}</p>
 				<div class="quotas">
 					{#each TAGS as tag (tag)}
 						<div class="quota">
@@ -404,7 +383,7 @@
 								{#if scripted}
 									<button
 										type="button"
-										aria-label="Quitar una comida de {t.l.tags[tag]}"
+										aria-label={t.m.settings.removeQuota(t.l.tags[tag])}
 										onclick={() => stepQuota(tag, -1)}>−</button
 									>
 								{/if}
@@ -423,7 +402,7 @@
 								{#if scripted}
 									<button
 										type="button"
-										aria-label="Añadir una comida de {t.l.tags[tag]}"
+										aria-label={t.m.settings.addQuota(t.l.tags[tag])}
 										onclick={() => stepQuota(tag, 1)}>＋</button
 									>
 								{/if}
@@ -439,7 +418,7 @@
 					tabindex="-1"
 					aria-describedby={errors.plannedMeals ? errId('plannedMeals') : undefined}
 				>
-					<legend>Comidas que se planifican</legend>
+					<legend>{t.m.settings.plannedMeals}</legend>
 					{#if errors.plannedMeals}
 						<p class="error" id={errId('plannedMeals')}>{errors.plannedMeals}</p>
 					{/if}
@@ -448,7 +427,9 @@
 							<tr>
 								<td></td>
 								{#each weekColumns as day (day)}
-									<th scope="col"><abbr title={t.l.dayName(day)}>{dayLetters[day]}</abbr></th>
+									<th scope="col"
+										><abbr title={t.l.dayName(day)}>{t.m.settings.dayLetters[day]}</abbr></th
+									>
 								{/each}
 							</tr>
 						</thead>
@@ -463,7 +444,7 @@
 												name="plannedMeal"
 												value={mealKey({ weekday: day, meal })}
 												bind:group={plannedMeals}
-												aria-label="{t.l.meals[meal]} del {t.l.dayName(day).toLowerCase()}"
+												aria-label={t.m.settings.mealOnDay(t.l.meals[meal], t.l.dayName(day))}
 											/>
 										</td>
 									{/each}
@@ -476,9 +457,9 @@
 					<progress
 						max={Math.max(mealCount, 1)}
 						value={Math.min(quotaTotal, mealCount)}
-						aria-label="Comidas repartidas"
+						aria-label={t.m.settings.mealsPlanned}
 					></progress>
-					<p class="total">{quotaTotal} de {mealCount} comidas</p>
+					<p class="total">{t.m.settings.mealsCount(quotaTotal, mealCount)}</p>
 				</div>
 				<div aria-live="polite">
 					{#if totalError}<p class="error" id="quota-error">{totalError}</p>{/if}
@@ -487,7 +468,7 @@
 		</SettingsSection>
 
 		<SettingsSection
-			title="Días de cocina"
+			title={t.m.settings.cookingDays}
 			summary={t.l.cookingDaysSummary(
 				mainDay,
 				secondSessionDay === '' ? null : (Number(secondSessionDay) as Weekday)
@@ -495,10 +476,10 @@
 			bind:open={opened.cocina}
 		>
 			<fieldset>
-				<legend class="visually-hidden">Días de cocina</legend>
+				<legend class="visually-hidden">{t.m.settings.cookingDays}</legend>
 				<div class="field">
-					<label for="mainSessionDay">Sesión principal</label>
-					<p class="hint" id="mainSessionDay-hint">La semana del planificador empieza este día.</p>
+					<label for="mainSessionDay">{t.m.settings.mainSession}</label>
+					<p class="hint" id="mainSessionDay-hint">{t.m.settings.mainSessionHint}</p>
 					<select
 						id="mainSessionDay"
 						name="mainSessionDay"
@@ -516,7 +497,7 @@
 					{/if}
 				</div>
 				<div class="field">
-					<label for="secondSessionDay">Segunda sesión</label>
+					<label for="secondSessionDay">{t.m.settings.secondSession}</label>
 					<select
 						id="secondSessionDay"
 						name="secondSessionDay"
@@ -524,7 +505,7 @@
 						aria-invalid={invalid('secondSessionDay')}
 						aria-describedby={describedBy('secondSessionDay')}
 					>
-						<option value="">Ninguna</option>
+						<option value="">{t.m.settings.none}</option>
 						{#each secondOptions as d (d)}
 							<option value={String(d)}>{t.l.dayName(d)}</option>
 						{/each}
@@ -537,7 +518,7 @@
 		</SettingsSection>
 
 		<SettingsSection
-			title="Variedad"
+			title={t.m.settings.variety}
 			summary={t.l.varietySummary(
 				parse(String(varietyWeeks)) || 0,
 				parse(String(favoriteWeight)),
@@ -546,9 +527,9 @@
 			bind:open={opened.variedad}
 		>
 			<fieldset>
-				<legend class="visually-hidden">Variedad</legend>
+				<legend class="visually-hidden">{t.m.settings.variety}</legend>
 				<div class="field">
-					<label for="varietyWeeks">No repetir un plato durante (semanas)</label>
+					<label for="varietyWeeks">{t.m.settings.varietyWeeks}</label>
 					<input
 						id="varietyWeeks"
 						name="varietyWeeks"
@@ -565,10 +546,8 @@
 						</p>{/if}
 				</div>
 				<div class="field">
-					<label for="favoriteWeight">Preferir favoritas</label>
-					<p class="hint" id="favoriteWeight-hint">
-						Las que marca cualquiera de la casa en Mealie. 2 = el doble de probable que otro plato.
-					</p>
+					<label for="favoriteWeight">{t.m.settings.favoriteWeight}</label>
+					<p class="hint" id="favoriteWeight-hint">{t.m.settings.favoriteHint}</p>
 					<input
 						id="favoriteWeight"
 						name="favoriteWeight"
@@ -585,10 +564,8 @@
 						</p>{/if}
 				</div>
 				<div class="field">
-					<label for="repeatWeight">Repetir en la semana</label>
-					<p class="hint" id="repeatWeight-hint">
-						2 = el doble de probable cocinar un plato para dos días.
-					</p>
+					<label for="repeatWeight">{t.m.settings.repeatWeight}</label>
+					<p class="hint" id="repeatWeight-hint">{t.m.settings.repeatHint}</p>
 					<input
 						id="repeatWeight"
 						name="repeatWeight"
@@ -608,7 +585,7 @@
 		</SettingsSection>
 
 		<SettingsSection
-			title="Recetas"
+			title={t.m.settings.recipes}
 			summary={t.l.requirementsSummary(requirements as RequirementTag[])}
 			bind:open={opened.recetas}
 		>
@@ -617,9 +594,9 @@
 				tabindex="-1"
 				aria-describedby={describedBy('requirements', 'requirements-hint')}
 			>
-				<legend class="visually-hidden">Recetas</legend>
+				<legend class="visually-hidden">{t.m.settings.recipes}</legend>
 				<input type="hidden" name="requirementsShown" value="1" />
-				<p class="hint" id="requirements-hint">Solo recetas que sean:</p>
+				<p class="hint" id="requirements-hint">{t.m.settings.recipesHint}</p>
 				{#if errors.requirements}<p class="error" id={errId('requirements')}>
 						{errors.requirements}
 					</p>{/if}
@@ -633,31 +610,37 @@
 		</SettingsSection>
 
 		<button type="submit" class="primary save" disabled={saving.active}
-			><BusyLabel busy={saving.active} idle="Guardar configuración" working="Guardando…" /></button
+			><BusyLabel
+				busy={saving.active}
+				idle={t.m.settings.save}
+				working={t.m.common.saving}
+			/></button
 		>
 	</form>
 </section>
 
 <section class="others" aria-labelledby="others-heading">
-	<h2 id="others-heading">Más opciones</h2>
+	<h2 id="others-heading">{t.m.settings.more}</h2>
 	<SettingsSection
 		title="Mealie"
-		summary={data.mealie.ok ? `Conectado (grupo ${data.mealie.groupSlug})` : 'Sin conexión'}
+		summary={data.mealie.ok
+			? t.m.settings.mealieConnected(data.mealie.groupSlug)
+			: t.m.settings.mealieOffline}
 		open={!data.mealie.ok}
 	>
 		{#if data.mealie.ok}
-			<p>El planificador lee las recetas de Mealie y guarda allí la semana y la compra.</p>
+			<p>{t.m.settings.mealieAbout}</p>
 		{:else if data.mealieError}
 			<ErrorBanner message={data.mealieError} />
 		{/if}
 	</SettingsSection>
-	<SettingsSection title="Exportar configuración" summary="Familia, reparto, variedad y recetas">
-		<p><a href={resolve('/settings/export')} download="config.json">Descargar config.json</a></p>
+	<SettingsSection title={t.m.settings.export} summary={t.m.settings.exportSummary}>
+		<p><a href={resolve('/settings/export')} download="config.json">{t.m.settings.download}</a></p>
 	</SettingsSection>
 
 	<SettingsSection
-		title="Importar configuración"
-		summary="Desde un config.json"
+		title={t.m.settings.import}
+		summary={t.m.settings.importSummary}
 		open={Boolean(importForm && 'formError' in importForm && importForm.formError)}
 	>
 		{#if importForm && 'formError' in importForm && importForm.formError}
@@ -670,35 +653,43 @@
 			use:enhance={importing.submit}
 		>
 			<div class="field">
-				<label for="import-file">Archivo de configuración</label>
+				<label for="import-file">{t.m.settings.importFile}</label>
 				<input id="import-file" name="file" type="file" accept="application/json,.json" />
 			</div>
 			<button type="submit" disabled={importing.active}
-				><BusyLabel busy={importing.active} idle="Importar" working="Importando…" /></button
+				><BusyLabel
+					busy={importing.active}
+					idle={t.m.settings.importButton}
+					working={t.m.settings.importing}
+				/></button
 			>
 		</form>
 	</SettingsSection>
 
-	<SettingsSection title="Apariencia" summary={SHORT_THEME[theme]}>
+	<SettingsSection title={t.m.settings.appearance} summary={t.m.settings.themesShort[theme]}>
 		<form method="POST" action="?/theme" use:enhance={themeSubmit} bind:this={themeForm}>
 			<fieldset>
-				<legend>Tema</legend>
+				<legend>{t.m.settings.theme}</legend>
 				{#each THEMES as value (value)}
 					<label class="check">
 						<input type="radio" name="theme" {value} bind:group={theme} onchange={applyTheme} />
-						{THEME_LABELS[value]}
+						{t.m.settings.themes[value]}
 					</label>
 				{/each}
 			</fieldset>
 			<button type="submit" disabled={themeSaving.active}
-				><BusyLabel busy={themeSaving.active} idle="Guardar tema" working="Guardando…" /></button
+				><BusyLabel
+					busy={themeSaving.active}
+					idle={t.m.settings.saveTheme}
+					working={t.m.common.saving}
+				/></button
 			>
 		</form>
 	</SettingsSection>
 
 	<SettingsSection
-		title="Borrar datos"
-		summary="Semanas, congelador o configuración"
+		title={t.m.settings.clear}
+		summary={t.m.settings.clearSummary}
 		open={Boolean(clearForm)}
 	>
 		{#if cleared}
@@ -709,7 +700,9 @@
 		{/if}
 		{#if showConfirm}
 			<div class="confirm">
-				<h3 id="clear-heading" tabindex="-1" bind:this={confirmHeading}>¿Borrar estos datos?</h3>
+				<h3 id="clear-heading" tabindex="-1" bind:this={confirmHeading}>
+					{t.m.settings.clearQuestion}
+				</h3>
 				{#if clearSummaryShown}
 					<ul>
 						{#each t.l.clearLines(clearSummaryShown) as line (line)}
@@ -717,11 +710,11 @@
 						{/each}
 					</ul>
 				{/if}
-				<p><strong>No se puede deshacer.</strong></p>
+				<p><strong>{t.m.settings.cannotUndo}</strong></p>
 				{#if clearTargets.includes('config')}
 					<p>
 						<a href={resolve('/settings/export')} download="config.json"
-							>Exportar la configuración antes</a
+							>{t.m.settings.exportFirst}</a
 						>
 					</p>
 				{/if}
@@ -730,39 +723,43 @@
 						<input type="hidden" name="target" value={target} />
 					{/each}
 					<button type="submit" class="danger" disabled={clearing.active}
-						><BusyLabel busy={clearing.active} idle="Sí, borrar" working="Borrando…" /></button
+						><BusyLabel
+							busy={clearing.active}
+							idle={t.m.settings.clearYes}
+							working={t.m.settings.clearing}
+						/></button
 					>
-					<a href={resolve('/settings')}>Cancelar</a>
+					<a href={resolve('/settings')}>{t.m.common.cancel}</a>
 				</form>
 			</div>
 		{:else}
 			<form method="POST" action="?/clearPreview" use:enhance={previewing.submit}>
 				<fieldset>
-					<legend>Qué borrar</legend>
-					{#each CLEAR_OPTIONS as option (option.value)}
+					<legend>{t.m.settings.whatToClear}</legend>
+					{#each CLEAR_OPTIONS as value (value)}
 						<div class="field">
 							<label class="check">
 								<input
 									type="checkbox"
 									name="target"
-									value={option.value}
-									aria-describedby="clear-{option.value}-hint"
+									{value}
+									aria-describedby="clear-{value}-hint"
 								/>
-								{option.label}
+								{t.m.settings.clearOptions[value].label}
 							</label>
-							<p class="hint" id="clear-{option.value}-hint">{option.hint}</p>
+							<p class="hint" id="clear-{value}-hint">{t.m.settings.clearOptions[value].hint}</p>
 						</div>
 					{/each}
 				</fieldset>
-				<button type="submit" disabled={previewing.active}>Borrar…</button>
+				<button type="submit" disabled={previewing.active}>{t.m.settings.clearButton}</button>
 			</form>
 		{/if}
 	</SettingsSection>
 
 	{#if data.passwordProtected}
-		<SettingsSection title="Sesión" summary="Cerrar sesión en este dispositivo">
+		<SettingsSection title={t.m.settings.session} summary={t.m.settings.sessionSummary}>
 			<form method="POST" action="/login?/logout">
-				<button type="submit">Cerrar sesión</button>
+				<button type="submit">{t.m.settings.logout}</button>
 			</form>
 		</SettingsSection>
 	{/if}

@@ -11,6 +11,10 @@
 
 	let { children, data }: LayoutProps = $props();
 	setI18n(() => data.language);
+	// The server sets <html lang>; a save that switches the language must update it in place.
+	$effect(() => {
+		document.documentElement.lang = data.language;
+	});
 	const t = i18n();
 
 	// Fast navigations stay quiet: only show progress once one has dragged on.
@@ -31,7 +35,7 @@
 <header>
 	<a class="brand" href={resolve('/week')}>
 		<img src={asset('logo.svg')} alt="" width="32" height="32" />
-		<span>Meal Planner</span>
+		<span>{t.m.app.name}</span>
 	</a>
 	{#if page.url.pathname !== '/login'}
 		<Nav />

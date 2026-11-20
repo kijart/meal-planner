@@ -32,7 +32,7 @@
 
 	const key = $derived(slotKey(slot));
 	const meal = $derived(t.l.meals[slot.meal]);
-	// Extra screen-reader context so the repeated "Cambiar"/"Fijar" buttons are distinguishable.
+	// Extra screen-reader context so the repeated swap/pin buttons are distinguishable.
 	const where = $derived(t.l.slotWhere(weekStart, slot));
 	const swapping = $derived(actions.swapping);
 	const pinning = $derived(actions.pinning);
@@ -42,24 +42,24 @@
 	<h3 id="slot-{key}">{meal}</h3>
 	<div class="body">
 		{#if !planned}
-			<p class="name">Sin plato</p>
-			<p class="visually-hidden">No hay receta para la {where}</p>
+			<p class="name">{t.m.slot.noDish}</p>
+			<p class="visually-hidden">{t.m.slot.noRecipe(where)}</p>
 		{:else}
 			{#if swapping.active}
 				<div class="skeleton" aria-hidden="true"></div>
 			{:else if recipe && onOpen}
 				<button type="button" class="name" onclick={() => onOpen(key)}>{recipe.name}</button>
 			{:else}
-				<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
+				<p class="name">{recipe?.name ?? t.m.slot.recipeUnavailable}</p>
 			{/if}
 			<p class="chips">
 				<span class="chip">{t.l.tags[planned.quotaTag]}</span>
 				{#if planned.freezerItemId !== null}
-					<span class="chip">Del congelador</span>
+					<span class="chip">{t.m.slot.fromFreezer}</span>
 				{/if}
 			</p>
 			{#if noAlternative}
-				<p class="no-alternative">No hay otra receta que encaje</p>
+				<p class="no-alternative">{t.m.slot.noAlternative}</p>
 			{/if}
 		{/if}
 	</div>
@@ -77,7 +77,7 @@
 					{:else}
 						<Icon name="swap" size={20} />
 					{/if}
-					<span class="visually-hidden">Cambiar {where}</span>
+					<span class="visually-hidden">{t.m.slot.swap} {where}</span>
 				</button>
 			</form>
 			<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
@@ -93,7 +93,9 @@
 					{:else}
 						<Icon name="pin" size={20} />
 					{/if}
-					<span class="visually-hidden">{planned.pinned ? 'Fijado' : 'Fijar'} {where}</span>
+					<span class="visually-hidden"
+						>{planned.pinned ? t.m.slot.pinned : t.m.slot.pin} {where}</span
+					>
 				</button>
 			</form>
 		</div>

@@ -45,14 +45,14 @@
 </script>
 
 <svelte:head>
-	<title>Sesiones de cocina · Meal Planner</title>
+	<title>{t.m.app.title(t.m.sessions.title)}</title>
 </svelte:head>
 
 <WeekHeader
 	path="/sessions"
 	prevWeek={data.prevWeek}
 	nextWeek={data.nextWeek}
-	heading="Sesiones de cocina"
+	heading={t.m.sessions.title}
 />
 {#if data.history}
 	<p class="history">{t.l.historyText(data.weekStart)}</p>
@@ -67,16 +67,16 @@
 
 {#if data.hasWeek && !data.confirmed}
 	<p class="notice">
-		Borrador sin confirmar: confirma la semana en
+		{t.m.sessions.draftNotice}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
-		<a href={weekHref}>Semana</a>
+		<a href={weekHref}>{t.m.nav.week}</a>
 	</p>
 {/if}
 
 {#if !data.hasWeek}
 	<p>{data.noWeek}</p>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
-	<p><a href={weekHref}>Ir a Semana</a></p>
+	<p><a href={weekHref}>{t.m.sessions.goToWeek}</a></p>
 {/if}
 
 <div class="sessions">
@@ -86,21 +86,27 @@
 				<h2 id="session-{key}">{t.l.sessionHeading(data.weekStart, session.day)}</h2>
 
 				<fieldset class="tabs">
-					<legend class="visually-hidden">Mostrar</legend>
-					<label><input type="radio" name="view-{key}" value="cook" checked />Qué cocinar</label>
-					<label><input type="radio" name="view-{key}" value="ingredients" />Ingredientes</label>
+					<legend class="visually-hidden">{t.m.sessions.show}</legend>
+					<label
+						><input type="radio" name="view-{key}" value="cook" checked />{t.m.sessions
+							.whatToCook}</label
+					>
+					<label
+						><input type="radio" name="view-{key}" value="ingredients" />{t.m.sessions
+							.ingredients}</label
+					>
 				</fieldset>
 			</div>
 
 			<div class="panels">
 				<div class="cook">
-					<h3 class="panel-title">Qué cocinar</h3>
+					<h3 class="panel-title">{t.m.sessions.whatToCook}</h3>
 					<ul class="dishes">
 						{#each session.items as item (item.recipeId)}
 							{@const recipe = data.recipesById[item.recipeId]}
 							{@const doubled = data.cookDouble.includes(item.recipeId)}
 							<li data-recipe={item.recipeId}>
-								<p class="name">{recipe?.name ?? 'Receta no disponible'}</p>
+								<p class="name">{recipe?.name ?? t.m.slot.recipeUnavailable}</p>
 								<ul class="chips">
 									<li class="chip portions">{t.l.portionsText(item.portions)}</li>
 									{#if item.eatSlots.length > 0}
@@ -116,7 +122,7 @@
 								{#if recipe?.toddlerNotes}
 									<p class="baby">
 										<span aria-hidden="true">👶</span>
-										<span class="visually-hidden">Para el bebé:</span>
+										<span class="visually-hidden">{t.m.slot.forBaby}:</span>
 										{recipe.toddlerNotes}
 									</p>
 								{/if}
@@ -133,20 +139,20 @@
 					</ul>
 
 					{#if session.baseRecipeIds.length > 0}
-						<h3>Bases</h3>
+						<h3>{t.m.sessions.bases}</h3>
 						<ul>
 							{#each session.baseRecipeIds as id (id)}
-								<li>{data.recipesById[id]?.name ?? 'Receta no disponible'}</li>
+								<li>{data.recipesById[id]?.name ?? t.m.slot.recipeUnavailable}</li>
 							{/each}
 						</ul>
 					{/if}
 				</div>
 
 				<div class="ingredients" onchange={(e) => countTicked(key, e.currentTarget)}>
-					<h3 class="panel-title">Ingredientes</h3>
+					<h3 class="panel-title">{t.m.sessions.ingredients}</h3>
 					{#if mounted}
 						<p class="count" aria-live="polite">
-							{ticked[key] ?? 0} de {lineCount(dishes)} en casa
+							{t.m.sessions.ticked(ticked[key] ?? 0, lineCount(dishes))}
 						</p>
 					{/if}
 					{#each dishes as dish (dish.recipeId)}

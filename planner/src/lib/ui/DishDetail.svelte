@@ -69,7 +69,7 @@
 >
 	<button type="button" class="icon-button close" onclick={onClose}>
 		<Icon name="close" size={20} />
-		<span class="visually-hidden">Cerrar</span>
+		<span class="visually-hidden">{t.m.common.close}</span>
 	</button>
 	{#if recipe.imageUrl}
 		{#if swapping}
@@ -89,7 +89,7 @@
 	</h2>
 	<ul class="facts">
 		{#if cooking?.fromFreezer}
-			<li>Sale del congelador</li>
+			<li>{t.m.slot.outOfFreezer}</li>
 			{#if cooking.thawOn}
 				<li>{t.l.thawText(cooking.thawOn)}</li>
 			{/if}
@@ -98,7 +98,7 @@
 		{/if}
 		<li>{t.l.keepingText(recipe.freezable, recipe.fridgeDays)}</li>
 		{#if recipe.toddlerNotes}
-			<li>Para el bebé: {recipe.toddlerNotes}</li>
+			<li>{t.m.slot.forBaby}: {recipe.toddlerNotes}</li>
 		{/if}
 	</ul>
 	{#if !readonly}
@@ -111,7 +111,7 @@
 					{:else}
 						<Icon name="swap" size={20} />
 					{/if}
-					Cambiar<span class="visually-hidden"> {where}</span>
+					{t.m.slot.swap}<span class="visually-hidden"> {where}</span>
 				</button>
 			</form>
 			<form method="POST" action="?/pin&week={weekStart}" use:enhance={actions.pin}>
@@ -126,7 +126,9 @@
 					{:else}
 						<Icon name="pin" size={20} />
 					{/if}
-					{planned.pinned ? 'Fijado' : 'Fijar'}<span class="visually-hidden"> {where}</span>
+					{planned.pinned ? t.m.slot.pinned : t.m.slot.pin}<span class="visually-hidden">
+						{where}</span
+					>
 				</button>
 			</form>
 		</div>
@@ -134,9 +136,8 @@
 	{#if href}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external Mealie link -->
 		<a class="mealie" {href} target="_blank" rel="external noopener noreferrer">
-			Abrir en Mealie <Icon name="external" size={18} /><span class="visually-hidden">
-				(se abre en una pestaña nueva)</span
-			>
+			{t.m.slot.openInMealie}
+			<Icon name="external" size={18} /><span class="visually-hidden"> {t.m.common.newTab}</span>
 		</a>
 	{/if}
 </svelte:element>

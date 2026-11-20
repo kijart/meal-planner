@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { SPANISH, storeConfig } from './config-db';
 
 const PASSWORD = 'test-password';
 const WEEK = '2026-11-15';
@@ -134,4 +137,21 @@ test('too many wrong passwords block further attempts', async ({ page }) => {
 	await logIn(page);
 	await expect(page.getByRole('alert')).toContainText('Demasiados intentos. Espera unos minutos.');
 	await expect(page).toHaveURL(/\/login/);
+});
+
+test('the login page speaks the household language', async ({ page }) => {
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_AUTH_DATA_DIR!, 'planner.db'));
+	storeConfig(db, { ...SPANISH, language: 'en' });
+	try {
+		await page.goto('/week');
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+		await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+		await page.getByLabel('Password', { exact: true }).fill('nope');
+		await page.getByRole('button', { name: 'Sign in' }).click();
+		// Earlier tests may have used up the attempts: either message must be in English.
+		await expect(page.getByRole('alert')).toContainText(/Wrong password|Too many attempts/);
+	} finally {
+		storeConfig(db);
+		db.close();
+	}
 });

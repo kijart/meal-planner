@@ -29,16 +29,14 @@
 	let { quotaSummary, sessionCounts, weekStart, generate, confirm, detail }: Props = $props();
 	const t = i18n();
 	const sessionDay = (day: Day) => t.l.dayName(weekdayOfDay(weekStart, day));
-
-	const platos = (n: number) => `${n} ${n === 1 ? 'plato' : 'platos'}`;
 </script>
 
 <div class="summary">
 	{#if detail}
 		<div class="card panel">{@render detail()}</div>
 	{:else}
-		<aside class="card panel" aria-label="Resumen de la semana">
-			<h2>Reparto de la semana</h2>
+		<aside class="card panel" aria-label={t.m.week.summary}>
+			<h2>{t.m.week.quotas}</h2>
 			<ul>
 				{#each quotaSummary as q (q.tag)}
 					<li class:short={q.planned < q.target}>
@@ -48,17 +46,17 @@
 				{/each}
 			</ul>
 			{#if sessionCounts}
-				<h2>Sesiones</h2>
+				<h2>{t.m.week.sessions}</h2>
 				<ul>
-					<li><span>{sessionDay(0)}</span><span>{platos(sessionCounts.main)}</span></li>
+					<li><span>{sessionDay(0)}</span><span>{t.m.week.dishes(sessionCounts.main)}</span></li>
 					{#if sessionCounts.second}
 						<li>
 							<span>{sessionDay(sessionCounts.second.day)}</span>
-							<span>{platos(sessionCounts.second.count)}</span>
+							<span>{t.m.week.dishes(sessionCounts.second.count)}</span>
 						</li>
 					{/if}
 					{#if sessionCounts.fromFreezer > 0}
-						<li><span>Del congelador</span><span>{sessionCounts.fromFreezer}</span></li>
+						<li><span>{t.m.slot.fromFreezer}</span><span>{sessionCounts.fromFreezer}</span></li>
 					{/if}
 				</ul>
 			{/if}
@@ -68,13 +66,17 @@
 		{#if generate}
 			<form class="generate" method="POST" action={generate.action} use:enhance={generate.submit}>
 				<button disabled={generate.active || generate.disabled}>
-					<BusyLabel busy={generate.active} idle="Generar de nuevo" working="Generando…" />
+					<BusyLabel
+						busy={generate.active}
+						idle={t.m.week.generateAgain}
+						working={t.m.week.generating}
+					/>
 				</button>
 			</form>
 		{/if}
 		<form class="confirm" method="POST" action={confirm.action} use:enhance={confirm.submit}>
 			<button class="primary" disabled={confirm.active || confirm.disabled}>
-				<BusyLabel busy={confirm.active} idle="Confirmar semana" working="Confirmando…" />
+				<BusyLabel busy={confirm.active} idle={t.m.week.confirm} working={t.m.week.confirming} />
 			</button>
 		</form>
 	</div>

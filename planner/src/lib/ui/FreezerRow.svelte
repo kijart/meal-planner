@@ -22,7 +22,7 @@
 	let confirmButton = $state<HTMLButtonElement>();
 	let removeButton = $state<HTMLButtonElement>();
 	let portionsForm = $state<HTMLFormElement>();
-	// Without JavaScript the typed portions need a visible "Guardar"; with it they save on change.
+	// Without JavaScript the typed portions need a visible save button; with it they save on change.
 	let scripted = $state(false);
 	onMount(() => (scripted = true));
 
@@ -37,7 +37,7 @@
 				notify(`${item.recipeName}: ${t.l.portionsText(item.portions)}`);
 				return;
 			}
-			notify(`${item.recipeName}: ya no queda en el congelador`);
+			notify(t.m.freezer.gone(item.recipeName));
 			fallbackFocus?.focus();
 		}
 	});
@@ -89,7 +89,7 @@
 					type="submit"
 					class="step"
 					aria-disabled={stepping.active}
-					aria-label="Quitar una ración de {item.recipeName}">−</button
+					aria-label={t.m.freezer.removePortion(item.recipeName)}>−</button
 				>
 			</form>
 			<form
@@ -106,7 +106,7 @@
 					step="0.1"
 					min="0"
 					inputmode="decimal"
-					aria-label="Raciones de {item.recipeName}"
+					aria-label={t.m.freezer.portionsOf(item.recipeName)}
 					value={error !== undefined && raw !== undefined ? raw : item.portions}
 					aria-invalid={error ? 'true' : undefined}
 					aria-describedby={error ? `portions-error-${item.id}` : undefined}
@@ -114,7 +114,9 @@
 				/>
 				{#if !scripted}
 					<button type="submit"
-						>Guardar<span class="visually-hidden"> raciones de {item.recipeName}</span></button
+						>{t.m.common.save}<span class="visually-hidden">
+							{t.m.freezer.savePortionsOf(item.recipeName)}</span
+						></button
 					>
 				{/if}
 			</form>
@@ -125,7 +127,7 @@
 					type="submit"
 					class="step"
 					aria-disabled={stepping.active}
-					aria-label="Añadir una ración de {item.recipeName}">＋</button
+					aria-label={t.m.freezer.addPortion(item.recipeName)}>＋</button
 				>
 			</form>
 		</div>
@@ -133,14 +135,16 @@
 	{#if error}<p class="error" id="portions-error-{item.id}">{error}</p>{/if}
 
 	<ul class="chips">
-		<li class="chip">Congelado {t.l.shortDateText(item.frozenOn, today)}</li>
+		<li class="chip">{t.m.freezer.frozen(t.l.shortDateText(item.frozenOn, today))}</li>
 		{#if expiresSoon(item.bestBefore, today)}
-			<li class="chip danger">Caduca pronto · {t.l.shortDateText(item.bestBefore, today)}</li>
+			<li class="chip danger">
+				{t.m.freezer.expiresSoon(t.l.shortDateText(item.bestBefore, today))}
+			</li>
 		{:else}
-			<li class="chip">Hasta {t.l.shortDateText(item.bestBefore, today)}</li>
+			<li class="chip">{t.m.freezer.bestBefore(t.l.shortDateText(item.bestBefore, today))}</li>
 		{/if}
 		{#if item.reservedFor}
-			<li class="chip info">Reservado · {t.l.reservedText(item.reservedFor)}</li>
+			<li class="chip info">{t.m.freezer.reserved(t.l.reservedText(item.reservedFor))}</li>
 		{/if}
 	</ul>
 
@@ -149,19 +153,21 @@
 			<form method="POST" action="?/remove" use:enhance={removing.submit} class="inline">
 				<input type="hidden" name="id" value={item.id} />
 				<button type="submit" class="danger" disabled={removing.active} bind:this={confirmButton}
-					><BusyLabel busy={removing.active} idle="Confirmar" working="Quitando…" /><span
-						class="visually-hidden"
-					>
-						quitar {item.recipeName}</span
-					></button
+					><BusyLabel
+						busy={removing.active}
+						idle={t.m.common.confirm}
+						working={t.m.freezer.removing}
+					/><span class="visually-hidden"> {t.m.freezer.removeWhat(item.recipeName)}</span></button
 				>
 				<button type="button" disabled={removing.active} onclick={cancel}
-					>Cancelar<span class="visually-hidden"> quitar {item.recipeName}</span></button
+					>{t.m.common.cancel}<span class="visually-hidden">
+						{t.m.freezer.removeWhat(item.recipeName)}</span
+					></button
 				>
 			</form>
 		{:else}
 			<button type="button" class="link" onclick={ask} bind:this={removeButton}
-				>Quitar<span class="visually-hidden"> {item.recipeName}</span></button
+				>{t.m.freezer.remove}<span class="visually-hidden"> {item.recipeName}</span></button
 			>
 		{/if}
 	</div>

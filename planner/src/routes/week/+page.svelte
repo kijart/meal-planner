@@ -64,14 +64,14 @@
 	let heading: HTMLHeadingElement | undefined = $state();
 	const generating = createPending({
 		blockPage: true,
-		status: 'Generando semana…',
+		status: () => t.m.week.generatingStatus,
 		after(result) {
 			if (result.type !== 'success') return;
 			heading?.focus();
-			announce('Semana generada');
+			announce(t.m.week.generated);
 		}
 	});
-	const confirming = createPending({ status: 'Confirmando semana…' });
+	const confirming = createPending({ status: () => t.m.week.confirmingStatus });
 	const noAlternativeSlot = $derived(form && 'noAlternative' in form ? form.slot : null);
 
 	const slotActions = new Map(
@@ -163,7 +163,7 @@
 {/snippet}
 
 <svelte:head>
-	<title>Semana · Meal Planner</title>
+	<title>{t.m.app.title(t.m.week.title)}</title>
 </svelte:head>
 
 <WeekHeader
@@ -180,7 +180,7 @@
 {#if data.plan}
 	<p class="pill-row">
 		<span class="pill" class:draft={!data.confirmed} class:ok={data.confirmed}
-			>{data.confirmed ? 'Confirmada' : 'Borrador'}</span
+			>{data.confirmed ? t.m.week.confirmed : t.m.week.draft}</span
 		>
 	</p>
 {/if}
@@ -264,7 +264,7 @@
 	<p>{data.noWeek}</p>
 	<form method="POST" action={action('generate')} use:enhance={generating.submit}>
 		<button class="primary" disabled={generating.active}>
-			<BusyLabel busy={generating.active} idle="Generar semana" working="Generando…" />
+			<BusyLabel busy={generating.active} idle={t.m.week.generate} working={t.m.week.generating} />
 		</button>
 	</form>
 {/if}
@@ -272,16 +272,13 @@
 {#if data.issues.length > 0}
 	<details class="card warning">
 		<summary>
-			<span class="warning-title"
-				>⚠ {data.issues.length}
-				{data.issues.length === 1 ? 'receta no se puede usar' : 'recetas no se pueden usar'}</span
-			>
+			<span class="warning-title">⚠ {t.m.week.unusable(data.issues.length)}</span>
 			<span class="toggle" aria-hidden="true">
-				<span class="when-closed">{data.issues.length === 1 ? 'Ver cuál' : 'Ver cuáles'}</span>
-				<span class="when-open">Ocultar</span>
+				<span class="when-closed">{t.m.week.showWhich(data.issues.length)}</span>
+				<span class="when-open">{t.m.common.hide}</span>
 			</span>
 		</summary>
-		<p>Les falta información en Mealie. Complétala allí y volverán a salir.</p>
+		<p>{t.m.week.issuesHint}</p>
 		<ul class="issues">
 			{#each data.issues as issue (issue.slug)}
 				<li>
@@ -293,9 +290,10 @@
 								href="{data.recipeBaseUrl}{encodeURIComponent(issue.slug)}"
 								target="_blank"
 								rel="noopener noreferrer"
-								>Abrir<span class="visually-hidden"> {issue.name}</span> en Mealie
+								>{t.m.week.open}<span class="visually-hidden"> {issue.name}</span>
+								{t.m.week.inMealie}
 								<Icon name="external" size={16} /><span class="visually-hidden">
-									(se abre en una pestaña nueva)</span
+									{t.m.common.newTab}</span
 								></a
 							>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -304,7 +302,9 @@
 					<ul class="chips">
 						{#each issue.problems as problem (problem)}
 							<li class="chip danger">
-								<span class="visually-hidden">Falta: </span>{t.m.recipeProblems[problem]}
+								<span class="visually-hidden">{t.m.week.missing}: </span>{t.m.recipeProblems[
+									problem
+								]}
 							</li>
 						{/each}
 					</ul>
