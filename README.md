@@ -109,7 +109,7 @@ The planner works with a fixed set of concepts: the main-dish category, six prot
 | Suitable for babies  | `baby-safe`, `apto-bebe`         |
 | Low in salt          | `low-salt`, `bajo-en-sal`        |
 
-The choice is stored by Mealie id, so renaming a tag in Mealie keeps it. The planner never creates tags; missing ones are created in Mealie. Week warns about any concept the household needs that has no tag.
+The choice is stored by Mealie id, so renaming a tag in Mealie keeps it. The planner never creates tags: create missing ones in Mealie, then choose them in Settings. Week warns about any concept the household needs that has no tag.
 
 The planner only uses recipes that:
 
