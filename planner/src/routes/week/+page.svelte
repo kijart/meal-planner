@@ -303,7 +303,9 @@
 					</div>
 					<ul class="chips">
 						{#each issue.problems as problem (problem)}
-							<li class="chip danger"><span class="visually-hidden">Falta: </span>{t.m.recipeProblems[problem]}</li>
+							<li class="chip danger">
+								<span class="visually-hidden">Falta: </span>{t.m.recipeProblems[problem]}
+							</li>
 						{/each}
 					</ul>
 				</li>

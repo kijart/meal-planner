@@ -123,6 +123,20 @@ export const en: Messages = {
 	week: {
 		swapping: (where) => `Swapping ${where}…`
 	},
+	nav: {
+		label: 'Main',
+		week: 'Week',
+		sessions: 'Sessions',
+		freezer: 'Freezer',
+		settings: 'Settings',
+		help: 'Help'
+	},
+	common: {
+		saving: 'Saving…',
+		prevWeek: 'Previous week',
+		nextWeek: 'Next week',
+		cookDouble: 'Cook double to freeze'
+	},
 	mealie: {
 		noDish: 'No dish',
 		recipeUnavailable: 'Recipe not available',

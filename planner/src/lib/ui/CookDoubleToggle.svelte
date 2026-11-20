@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import BusyLabel from './BusyLabel.svelte';
 	import { createPending } from './pending.svelte.ts';
+	import { i18n } from '../i18n/context.ts';
 
 	let {
 		action,
@@ -10,6 +11,7 @@
 		doubled
 	}: { action: string; recipeId: string; recipeName: string; doubled: boolean } = $props();
 
+	const t = i18n();
 	const pending = createPending();
 </script>
 
@@ -18,8 +20,8 @@
 	<button role="switch" aria-checked={doubled} disabled={pending.active}
 		><span class="track" aria-hidden="true"></span><BusyLabel
 			busy={pending.active}
-			idle="Cocinar doble para congelar"
-			working="Guardando…"
+			idle={t.m.common.cookDouble}
+			working={t.m.common.saving}
 		/><span class="visually-hidden">: {recipeName}</span></button
 	>
 </form>

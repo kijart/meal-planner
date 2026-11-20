@@ -2,35 +2,38 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon, { type IconName } from '#lib/ui/Icon.svelte';
+	import { i18n } from '#lib/i18n/context.ts';
+
+	const t = i18n();
 
 	const links: {
 		href: '/week' | '/sessions' | '/freezer' | '/settings';
-		label: string;
+		label: 'week' | 'sessions' | 'freezer' | 'settings';
 		icon: IconName;
 	}[] = [
-		{ href: '/week', label: 'Semana', icon: 'week' },
-		{ href: '/sessions', label: 'Sesiones', icon: 'sessions' },
-		{ href: '/freezer', label: 'Congelador', icon: 'freezer' },
-		{ href: '/settings', label: 'Ajustes', icon: 'settings' }
+		{ href: '/week', label: 'week', icon: 'week' },
+		{ href: '/sessions', label: 'sessions', icon: 'sessions' },
+		{ href: '/freezer', label: 'freezer', icon: 'freezer' },
+		{ href: '/settings', label: 'settings', icon: 'settings' }
 	];
 
 	const current = (href: string) => (page.url.pathname === href ? 'page' : undefined);
 </script>
 
-<nav aria-label="Principal">
+<nav aria-label={t.m.nav.label}>
 	<ul>
 		{#each links as { href, label, icon } (href)}
 			<li>
 				<a href={resolve(href)} aria-current={current(href)}>
 					<Icon name={icon} size={20} />
-					<span>{label}</span>
+					<span>{t.m.nav[label]}</span>
 				</a>
 			</li>
 		{/each}
 	</ul>
 	<a class="icon-button help" href={resolve('/help')} aria-current={current('/help')}>
 		<Icon name="help" />
-		<span class="visually-hidden">Ayuda</span>
+		<span class="visually-hidden">{t.m.nav.help}</span>
 	</a>
 </nav>
 

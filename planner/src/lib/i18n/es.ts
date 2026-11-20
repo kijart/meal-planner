@@ -130,6 +130,20 @@ export const es = {
 	week: {
 		swapping: (where: string) => `Cambiando ${where}…`
 	},
+	nav: {
+		label: 'Principal',
+		week: 'Semana',
+		sessions: 'Sesiones',
+		freezer: 'Congelador',
+		settings: 'Ajustes',
+		help: 'Ayuda'
+	},
+	common: {
+		saving: 'Guardando…',
+		prevWeek: 'Semana anterior',
+		nextWeek: 'Semana siguiente',
+		cookDouble: 'Cocinar doble para congelar'
+	},
 	mealie: {
 		noDish: 'Sin plato',
 		recipeUnavailable: 'Receta no disponible',
