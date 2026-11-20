@@ -60,6 +60,12 @@
 			stop appearing.
 		</li>
 		<li>
+			<strong>Mealie tags:</strong> which category in your Mealie holds the main dishes, and which tag
+			stands for each type of the weekly plan and each requirement. The planner proposes the ones it finds
+			by name; if one is missing, create it in Mealie and choose it here. Week warns when a needed one
+			is missing.
+		</li>
+		<li>
 			<strong>Appearance:</strong> automatic, light or dark theme, saved on each device.
 		</li>
 		<li>

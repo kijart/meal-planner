@@ -59,6 +59,12 @@
 			sus notas.
 		</li>
 		<li>
+			<strong>Etiquetas de Mealie:</strong> qué categoría de tu Mealie son los platos principales y qué
+			etiqueta corresponde a cada tipo del reparto y a cada requisito. El planificador propone las que
+			encuentra por nombre; si falta alguna, créala en Mealie y elígela aquí. Semana avisa cuando falta
+			una que hace falta.
+		</li>
+		<li>
 			<strong>Apariencia:</strong> tema automático, claro u oscuro, guardado en cada dispositivo.
 		</li>
 		<li>

@@ -94,13 +94,27 @@ The password only protects the planner. Mealie has its own login.
 
 ## Recipe conventions in Mealie
 
-The tags and category below are identifiers, in Spanish whatever the interface language; their display names follow the language.
+The planner works with a fixed set of concepts: the main-dish category, six protein types (legumes, fish, oily fish, eggs, meat, white meat) and two requirements (suitable for babies, low in salt). **Settings → Mealie tags** says which category and tags of the household's own Mealie stand for each one, so any names and any language work. Until one is chosen, the planner proposes a tag or category whose slug is the expected English or Spanish name:
+
+| Concept              | Proposed slugs                   |
+| -------------------- | -------------------------------- |
+| Main dish (category) | `main-course`, `plato-principal` |
+| Legumes              | `legumes`, `legumbre`            |
+| Fish                 | `fish`, `pescado`                |
+| Oily fish            | `oily-fish`, `pescado-azul`      |
+| Eggs                 | `eggs`, `huevo`                  |
+| Meat                 | `meat`, `carne`                  |
+| White meat           | `white-meat`, `carne-blanca`     |
+| Suitable for babies  | `baby-safe`, `apto-bebe`         |
+| Low in salt          | `low-salt`, `bajo-en-sal`        |
+
+The choice is stored by Mealie id, so renaming a tag in Mealie keeps it. The planner never creates tags; missing ones are created in Mealie. Week warns about any concept the household needs that has no tag.
 
 The planner only uses recipes that:
 
-- are in the category `plato-principal`;
-- have at least one protein tag: `legumbre`, `pescado`, `pescado-azul`, `huevo`, `carne` or `carne-blanca`;
-- have every tag the household requires under **Ajustes → Recetas**: `apto-bebe` for "Aptas para bebé" (checked by default) and `bajo-en-sal` for "Bajas en sal".
+- are in the main-dish category;
+- have at least one protein-type tag;
+- have every requirement the household ticks under **Settings → Recipes** ("Suitable for babies" is ticked by default).
 
 Each recipe also needs a number of servings and these **extras** (recipe settings → extras, key/value):
 
@@ -111,9 +125,9 @@ Each recipe also needs a number of servings and these **extras** (recipe setting
 | `freezer_months` | months it keeps frozen, e.g. `3`        | no       |
 | `toddler_notes`  | free text shown for the youngest eaters | no       |
 
-`toddler_notes` is shown only while "Aptas para bebé" is checked. Recipes marked as favourites in Mealie by anyone in the household are picked more often.
+`toddler_notes` is shown only while "Suitable for babies" is ticked. Recipes marked as favourites in Mealie by anyone in the household are picked more often.
 
-Semana lists the recipes that are tagged for the planner but miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. Foods and units show their plural name from Mealie (plural name in the food or unit settings) when more than one is needed, e.g. «2 cebollas», «10 lonchas de jamón serrano». After a container or bunch unit (bandeja, paquete, bolsa, puñado, taza, lata, manojo…) the food is named in plural when it has one: «1 bandeja de champiñones». A food without one stays singular; a unit without one uses a small built-in list (diente, lata, cucharada…).
+Week lists the main dishes that miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. Foods and units show their plural name from Mealie (plural name in the food or unit settings) when more than one is needed, e.g. «2 cebollas», «10 lonchas de jamón serrano». After a container or bunch unit (bandeja, paquete, bolsa, puñado, taza, lata, manojo…) the food is named in plural when it has one: «1 bandeja de champiñones». A food without one stays singular; a unit without one uses a small built-in list (diente, lata, cucharada…).
 
 ## Data, backups and moving hosts
 
