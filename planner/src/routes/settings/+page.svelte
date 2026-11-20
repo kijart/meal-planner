@@ -1,9 +1,17 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { LANGUAGES, REQUIREMENT_TAGS } from '#lib/core/types.ts';
-	import type { HouseholdConfig, ProteinTag, RequirementTag, Weekday } from '#lib/core/types.ts';
+	import { LANGUAGES, PROTEIN_TAGS, REQUIREMENT_TAGS, TAG_CONCEPTS } from '#lib/core/types.ts';
+	import type {
+		HouseholdConfig,
+		ProteinTag,
+		RequirementTag,
+		TagConcept,
+		Weekday
+	} from '#lib/core/types.ts';
+	import type { Organizer, ResolvedTags } from '#lib/core/tag-map.ts';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import SettingsSection from '#lib/ui/SettingsSection.svelte';
@@ -33,8 +41,11 @@
 		favoriteWeight: string;
 		repeatWeight: string;
 		requirements: string[];
+		mealie: { mainCategory: string; tags: Record<TagConcept, string> };
 	}
-	function fromConfig(c: HouseholdConfig): Initial {
+	// The Mealie selects start from what each concept resolves to, so name proposals show as chosen.
+	function fromConfig(c: HouseholdConfig, resolved: ResolvedTags | null): Initial {
+		const map = resolved ?? c.mealie;
 		return {
 			language: c.language,
 			members: c.members.map((m) => ({ name: m.name, factor: String(m.factor) })),
@@ -47,7 +58,14 @@
 			varietyWeeks: String(c.varietyWeeks),
 			favoriteWeight: String(c.favoriteWeight),
 			repeatWeight: String(c.repeatWeight),
-			requirements: [...c.requirements]
+			requirements: [...c.requirements],
+			mealie: {
+				mainCategory: map.mainCategory ?? '',
+				tags: Object.fromEntries(TAG_CONCEPTS.map((t) => [t, map.tags[t] ?? ''])) as Record<
+					TagConcept,
+					string
+				>
+			}
 		};
 	}
 
@@ -86,7 +104,9 @@
 
 	// Form state lives on the client so the totals update live; a failed save refills what was typed.
 	const initial: Initial = untrack(
-		() => (saveForm && 'values' in saveForm && saveForm.values) || fromConfig(data.config)
+		() =>
+			(saveForm && 'values' in saveForm && saveForm.values) ||
+			fromConfig(data.config, data.resolved)
 	);
 	let nextKey = 0;
 	let language = $state(initial.language);
@@ -99,13 +119,14 @@
 	let favoriteWeight = $state(initial.favoriteWeight);
 	let repeatWeight = $state(initial.repeatWeight);
 	let requirements = $state(initial.requirements);
+	let mealieMap = $state(initial.mealie);
 
 	// After an import the server data changes: show the imported config.
 	let seen = untrack(() => data.config);
 	$effect(() => {
 		if (data.config === seen) return;
 		seen = data.config;
-		const c = fromConfig(data.config);
+		const c = fromConfig(data.config, data.resolved);
 		language = c.language;
 		members = c.members.map((m) => ({ ...m, key: nextKey++ }));
 		quotas = c.quotas;
@@ -116,6 +137,7 @@
 		favoriteWeight = c.favoriteWeight;
 		repeatWeight = c.repeatWeight;
 		requirements = c.requirements;
+		mealieMap = c.mealie;
 	});
 
 	const memberTotal = $derived(
@@ -125,6 +147,12 @@
 		TAGS.reduce((sum, t) => sum + (Number.isFinite(parse(quotas[t])) ? parse(quotas[t]) : 0), 0)
 	);
 	const mealCount = $derived(plannedMeals.length);
+	const mealieChosen = $derived(
+		(mealieMap.mainCategory ? 1 : 0) + TAG_CONCEPTS.filter((c) => mealieMap.tags[c]).length
+	);
+	const byName = (list: Organizer[]) => [...list].sort((a, b) => a.name.localeCompare(b.name));
+	const mealieCategories = $derived(byName(data.organizers?.categories ?? []));
+	const mealieTags = $derived(byName(data.organizers?.tags ?? []));
 	const totalError = $derived(
 		quotaTotal === mealCount ? null : t.m.errors.total(mealCount, quotaTotal)
 	);
@@ -195,12 +223,13 @@
 		themeForm?.requestSubmit();
 	}
 
-	type Section = 'familia' | 'reparto' | 'cocina' | 'variedad' | 'recetas';
+	type Section = 'familia' | 'reparto' | 'cocina' | 'variedad' | 'recetas' | 'etiquetas';
 	function sectionOf(key: string): Section | null {
 		if (key.startsWith('members')) return 'familia';
 		if (key.startsWith('quota') || key === 'total' || key === 'plannedMeals') return 'reparto';
 		if (COOKING_KEYS.includes(key)) return 'cocina';
 		if (VARIETY_KEYS.includes(key)) return 'variedad';
+		if (key.startsWith('mealie.')) return 'etiquetas';
 		return key === 'requirements' ? 'recetas' : null;
 	}
 	const withErrors = (keys: string[]) => {
@@ -217,6 +246,7 @@
 		cocina: false,
 		variedad: false,
 		recetas: false,
+		etiquetas: false,
 		...untrack(() => withErrors(Object.keys(errors)))
 	});
 	$effect(() => {
@@ -227,6 +257,14 @@
 	// The − / ＋ quota buttons need JavaScript; without it the numbers are typed.
 	let scripted = $state(false);
 	onMount(() => (scripted = true));
+
+	// Semana links to /settings#mealie-tags: open the section the link points at.
+	afterNavigate(async ({ to }) => {
+		if (to?.url.hash !== '#mealie-tags') return;
+		opened.etiquetas = true;
+		await tick();
+		document.getElementById('mealie-tags')?.scrollIntoView();
+	});
 	function stepQuota(tag: ProteinTag, delta: 1 | -1) {
 		const current = parse(quotas[tag]);
 		quotas[tag] = String(Math.max(0, (Number.isFinite(current) ? current : 0) + delta));
@@ -254,6 +292,32 @@
 		queueMicrotask(() => requestAnimationFrame(() => addButton?.focus()));
 	}
 </script>
+
+{#snippet organizerSelect(
+	key: string,
+	name: string,
+	label: string,
+	options: Organizer[],
+	value: string,
+	set: (value: string) => void
+)}
+	<div class="field">
+		<label for={idOf(key)}>{label}</label>
+		<select
+			id={idOf(key)}
+			{name}
+			onchange={(e) => set(e.currentTarget.value)}
+			aria-invalid={invalid(key)}
+			aria-describedby={describedBy(key)}
+		>
+			<option value="" selected={value === ''}>{t.m.settings.notChosen}</option>
+			{#each options as o (o.id)}
+				<option value={o.id} selected={o.id === value}>{o.name}</option>
+			{/each}
+		</select>
+		{#if errors[key]}<p class="error" id={errId(key)}>{errors[key]}</p>{/if}
+	</div>
+{/snippet}
 
 <svelte:head>
 	<title>{t.m.app.title(t.m.settings.title)}</title>
@@ -609,6 +673,54 @@
 			</fieldset>
 		</SettingsSection>
 
+		<SettingsSection
+			id="mealie-tags"
+			title={t.m.settings.mealieTags}
+			summary={t.m.settings.mealieTagsSummary(mealieChosen, TAG_CONCEPTS.length + 1)}
+			bind:open={opened.etiquetas}
+		>
+			<fieldset aria-describedby="mealie-tags-hint">
+				<legend class="visually-hidden">{t.m.settings.mealieTags}</legend>
+				<input type="hidden" name="mealieShown" value="1" />
+				{#if data.organizers}
+					<p class="hint" id="mealie-tags-hint">{t.m.settings.mealieTagsHint}</p>
+					{@render organizerSelect(
+						'mealie.mainCategory',
+						'mealie.mainCategory',
+						t.m.settings.mainCategory,
+						mealieCategories,
+						mealieMap.mainCategory,
+						(v) => (mealieMap.mainCategory = v)
+					)}
+					{#each [{ legend: t.m.settings.planTypes, concepts: PROTEIN_TAGS }, { legend: t.m.settings.requirementTags, concepts: REQUIREMENT_TAGS }] as group (group.legend)}
+						<fieldset class="tag-group">
+							<legend>{group.legend}</legend>
+							{#each group.concepts as c (c)}
+								{@render organizerSelect(
+									`mealie.${c}`,
+									`mealie.tag.${c}`,
+									c in t.l.tags ? t.l.tags[c as ProteinTag] : t.l.requirements[c as RequirementTag],
+									mealieTags,
+									mealieMap.tags[c],
+									(v) => (mealieMap.tags[c] = v)
+								)}
+							{/each}
+						</fieldset>
+					{/each}
+				{:else}
+					<p id="mealie-tags-hint">{t.m.settings.mealieTagsOffline}</p>
+					<input
+						type="hidden"
+						name="mealie.mainCategory"
+						value={data.config.mealie.mainCategory ?? ''}
+					/>
+					{#each TAG_CONCEPTS as c (c)}
+						<input type="hidden" name="mealie.tag.{c}" value={data.config.mealie.tags[c] ?? ''} />
+					{/each}
+				{/if}
+			</fieldset>
+		</SettingsSection>
+
 		<button type="submit" class="primary save" disabled={saving.active}
 			><BusyLabel
 				busy={saving.active}
@@ -808,6 +920,12 @@
 	legend {
 		padding: 0;
 		font-weight: 700;
+	}
+	.tag-group {
+		margin-bottom: var(--space);
+	}
+	.tag-group legend {
+		margin-bottom: 0.5rem;
 	}
 	.confirm h3 {
 		margin: 0 0 0.5rem;

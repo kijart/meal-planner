@@ -215,6 +215,16 @@ export const es = {
 		entering: 'Entrando…'
 	},
 	settings: {
+		mealieTags: 'Etiquetas de Mealie',
+		mealieTagsSummary: (n: number, total: number) => `${n} de ${total} elegidas`,
+		mealieTagsHint:
+			'Qué etiqueta o categoría de tu Mealie corresponde a cada cosa. Si falta alguna, créala en Mealie y vuelve aquí.',
+		mainCategory: 'Plato principal (categoría)',
+		planTypes: 'Tipos del reparto',
+		requirementTags: 'Requisitos',
+		notChosen: '— Sin elegir —',
+		mealieTagsOffline:
+			'No se pueden leer las etiquetas de Mealie ahora; se conservan las elegidas.',
 		title: 'Ajustes',
 		household: 'Configuración de la casa',
 		householdHint: 'Vale para toda la casa. Los cambios se guardan con el botón del final.',

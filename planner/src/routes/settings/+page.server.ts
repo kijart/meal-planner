@@ -10,7 +10,15 @@ import {
 	type ClearTarget
 } from '#lib/server/planner-service.ts';
 import { MealieError } from '#lib/server/mealie/client.ts';
-import type { HouseholdConfig, MealTime, ProteinTag, RequirementTag } from '#lib/core/types.ts';
+import {
+	TAG_CONCEPTS,
+	type HouseholdConfig,
+	type MealieTagMap,
+	type MealTime,
+	type ProteinTag,
+	type RequirementTag,
+	type TagConcept
+} from '#lib/core/types.ts';
 import { householdLabels } from '#lib/server/i18n.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { getConfig } from '#lib/server/db/config-repo.ts';
@@ -36,7 +44,16 @@ export interface SettingsValues {
 	favoriteWeight: string;
 	repeatWeight: string;
 	requirements: string[];
+	mealie: { mainCategory: string; tags: Record<TagConcept, string> };
 }
+
+const mealieValues = (map: MealieTagMap): SettingsValues['mealie'] => ({
+	mainCategory: map.mainCategory ?? '',
+	tags: Object.fromEntries(TAG_CONCEPTS.map((c) => [c, map.tags[c] ?? ''])) as Record<
+		TagConcept,
+		string
+	>
+});
 
 function readValues(data: FormData): SettingsValues {
 	const text = (key: string) => String(data.get(key) ?? '');
@@ -62,14 +79,30 @@ function readValues(data: FormData): SettingsValues {
 		// A form without the Recetas card (a tab opened before it existed) must not clear them.
 		requirements: data.has('requirementsShown')
 			? data.getAll('requirement').map(String)
-			: getConfig(plannerDeps().db).requirements
+			: getConfig(plannerDeps().db).requirements,
+		// Same for the Mealie tags section.
+		mealie: data.has('mealieShown')
+			? {
+					mainCategory: text('mealie.mainCategory'),
+					tags: Object.fromEntries(TAG_CONCEPTS.map((c) => [c, text(`mealie.tag.${c}`)])) as Record<
+						TagConcept,
+						string
+					>
+				}
+			: mealieValues(getConfig(plannerDeps().db).mealie)
 	};
 }
 
 function toConfig(v: SettingsValues): HouseholdConfig {
 	return {
 		language: v.language as HouseholdConfig['language'],
-		mealie: getConfig(plannerDeps().db).mealie,
+		mealie: {
+			mainCategory: v.mealie.mainCategory || null,
+			tags: Object.fromEntries(TAG_CONCEPTS.map((c) => [c, v.mealie.tags[c] || null])) as Record<
+				TagConcept,
+				string | null
+			>
+		},
 		members: v.members.map((m) => ({ name: m.name, factor: num(m.factor) })),
 		quotas: TAGS.map((tag) => ({ tag, count: num(v.quotas[tag]) })),
 		plannedMeals: v.plannedMeals.map((m) => {
@@ -94,9 +127,11 @@ function readTargets(data: FormData): ClearTarget[] {
 }
 
 export const load: PageServerLoad = async ({ cookies }) => {
-	const { config, mealie } = await loadSettings(plannerDeps());
+	const { config, mealie, organizers, resolved } = await loadSettings(plannerDeps());
 	return {
 		config,
+		organizers,
+		resolved,
 		theme: parseTheme(cookies.get(THEME_COOKIE)),
 		passwordProtected: Boolean(getEnv().PLANNER_PASSWORD),
 		mealie: mealie.ok ? { ok: true as const, groupSlug: mealie.groupSlug } : { ok: false as const },

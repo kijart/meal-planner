@@ -253,13 +253,13 @@ test('steppers change the quota and the progress', async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Reparto semanal');
 	await page.getByRole('button', { name: 'Quitar una comida de Legumbre' }).click();
-	await expect(page.getByLabel('Legumbre', { exact: true })).toHaveValue('2');
+	await expect(page.getByRole('spinbutton', { name: 'Legumbre', exact: true })).toHaveValue('2');
 	await expect(page.getByRole('progressbar', { name: 'Comidas repartidas' })).toHaveAttribute(
 		'value',
 		'7'
 	);
 	await page.getByRole('button', { name: 'Añadir una comida de Legumbre' }).click();
-	await expect(page.getByLabel('Legumbre', { exact: true })).toHaveValue('3');
+	await expect(page.getByRole('spinbutton', { name: 'Legumbre', exact: true })).toHaveValue('3');
 });
 
 test('the planned meals grid has 14 meals and drives the total', async ({ page }) => {
@@ -391,6 +391,167 @@ test('shows the Mealie status and never the token', async ({ page, request }) =>
 	expect(await page.content()).not.toContain('test-token');
 });
 
+test.describe('Mealie tags', () => {
+	const PESCADO_BLANCO = 'c3f1a2b4-5d6e-4f70-8a91-b2c3d4e5f602';
+	const section = (page: Page) => page.locator('#mealie-tags');
+	const types = (page: Page) => page.getByRole('group', { name: 'Tipos del reparto' });
+	const tagsSummary = (page: Page) => sectionSummary(page, 'Etiquetas de Mealie');
+	const selectedText = (select: ReturnType<Page['getByLabel']>) =>
+		select.evaluate((s: HTMLSelectElement) => s.selectedOptions[0]?.textContent?.trim());
+
+	test('every concept is preselected by name', async ({ page }) => {
+		await open(page);
+		await expect(tagsSummary(page)).toContainText('9 de 9 elegidas');
+		await openSection(page, 'Etiquetas de Mealie');
+		await expect(section(page).getByRole('combobox')).toHaveCount(9);
+		expect(await selectedText(page.getByLabel('Plato principal (categoría)'))).toBe(
+			'Plato principal'
+		);
+		expect(await selectedText(types(page).getByLabel('Pescado azul'))).toBe('Pescado azul');
+		const requirements = page.getByRole('group', { name: 'Requisitos', exact: true });
+		expect(await selectedText(requirements.getByLabel('Bajas en sal'))).toBe('Bajo en sal');
+	});
+
+	test('/settings#mealie-tags opens the section', async ({ page }) => {
+		await page.goto('/settings#mealie-tags', { waitUntil: 'networkidle' });
+		await expect(page.getByLabel('Plato principal (categoría)')).toBeVisible();
+	});
+
+	test('another tag for a concept is saved by id', async ({ page, request }) => {
+		await open(page);
+		await openSection(page, 'Etiquetas de Mealie');
+		await types(page).getByLabel('Pescado', { exact: true }).selectOption({
+			label: 'Pescado blanco'
+		});
+		await save(page);
+		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+		await expect(tagsSummary(page)).toContainText('9 de 9 elegidas');
+		expect(JSON.parse(await exported(request)).mealie.tags.fish).toBe(PESCADO_BLANCO);
+		await page.reload({ waitUntil: 'networkidle' });
+		await openSection(page, 'Etiquetas de Mealie');
+		await expect(types(page).getByLabel('Pescado', { exact: true })).toHaveValue(PESCADO_BLANCO);
+	});
+
+	test('the same tag for two concepts is an error and saves nothing', async ({ page, request }) => {
+		const before = await exported(request);
+		await open(page);
+		await openSection(page, 'Etiquetas de Mealie');
+		await types(page).getByLabel('Pescado azul').selectOption({ label: 'Pescado' });
+		await save(page);
+		const message = 'Etiqueta repetida: ya se usa para «Pescado»';
+		const field = types(page).getByLabel('Pescado azul');
+		await expect(field).toHaveAttribute('aria-invalid', 'true');
+		const error = section(page).locator('p.error', { hasText: message });
+		await expect(field).toHaveAttribute(
+			'aria-describedby',
+			new RegExp(`\\b${(await error.getAttribute('id'))!}\\b`)
+		);
+		await expect(types(page).getByLabel('Pescado', { exact: true })).not.toHaveAttribute(
+			'aria-invalid',
+			'true'
+		);
+		await tagsSummary(page).click();
+		await page.getByRole('alert').getByRole('link', { name: message }).click();
+		await expect(field).toBeFocused();
+		expect(await exported(request)).toBe(before);
+	});
+
+	test('a tag missing in Mealie shows as not chosen', async ({ page, request }) => {
+		await request.post(`${MOCK}/__hide`, { data: { slugs: ['huevo'] } });
+		await open(page);
+		await expect(tagsSummary(page)).toContainText('8 de 9 elegidas');
+		await openSection(page, 'Etiquetas de Mealie');
+		const eggs = types(page).getByLabel('Huevo');
+		await expect(eggs).toHaveValue('');
+		expect(await selectedText(eggs)).toBe('— Sin elegir —');
+	});
+
+	test('without Mealie the stored tags are kept on save', async ({ page, request }) => {
+		const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+		storeConfig(db, {
+			...SPANISH,
+			mealie: { ...SPANISH.mealie, tags: { ...SPANISH.mealie.tags, fish: PESCADO_BLANCO } }
+		});
+		db.close();
+		const before = JSON.parse(await exported(request)).mealie;
+		await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
+		await open(page);
+		await openSection(page, 'Etiquetas de Mealie');
+		await expect(
+			page.getByText('No se pueden leer las etiquetas de Mealie ahora; se conservan las elegidas.')
+		).toBeVisible();
+		await expect(section(page).getByRole('combobox')).toHaveCount(0);
+		await save(page);
+		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+		const after = JSON.parse(await exported(request)).mealie;
+		expect(after).toEqual(before);
+		expect(after.tags.fish).toBe(PESCADO_BLANCO);
+	});
+
+	test('a settings form posted without the section keeps the stored tags', async ({ request }) => {
+		const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+		storeConfig(db, {
+			...SPANISH,
+			mealie: { ...SPANISH.mealie, tags: { ...SPANISH.mealie.tags, fish: PESCADO_BLANCO } }
+		});
+		db.close();
+		const form = new URLSearchParams({
+			'members.0.name': 'Adulto',
+			'members.0.factor': '1',
+			'quota.legumes': '8',
+			'quota.fish': '0',
+			'quota.oily-fish': '0',
+			'quota.eggs': '0',
+			'quota.meat': '0',
+			'quota.white-meat': '0',
+			varietyWeeks: '3',
+			favoriteWeight: '2',
+			repeatWeight: '2',
+			mainSessionDay: '0',
+			secondSessionDay: ''
+		});
+		for (const meal of ['0-lunch', '0-dinner', '1-dinner', '2-dinner', '3-dinner', '4-dinner'])
+			form.append('plannedMeal', meal);
+		for (const meal of ['5-dinner', '6-lunch']) form.append('plannedMeal', meal);
+		const res = await request.post('/settings?/save', {
+			headers: {
+				origin: 'http://localhost:4173',
+				'content-type': 'application/x-www-form-urlencoded'
+			},
+			data: form.toString(),
+			maxRedirects: 0
+		});
+		expect(res.status()).toBe(200);
+		const config = JSON.parse(await exported(request));
+		expect(config.members).toEqual([{ name: 'Adulto', factor: 1 }]);
+		expect(config.mealie.tags.fish).toBe(PESCADO_BLANCO);
+	});
+
+	test('has no axe violations with the section open', async ({ page }) => {
+		await open(page);
+		await openSection(page, 'Etiquetas de Mealie');
+		const results = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(results.violations).toEqual([]);
+	});
+
+	test.describe('without JavaScript', () => {
+		test.use({ javaScriptEnabled: false });
+
+		test('a tag can be chosen and saved', async ({ page, request }) => {
+			await page.goto('/settings');
+			await openSection(page, 'Etiquetas de Mealie');
+			await types(page).getByLabel('Pescado', { exact: true }).selectOption({
+				label: 'Pescado blanco'
+			});
+			await save(page);
+			await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+			expect(JSON.parse(await exported(request)).mealie.tags.fish).toBe(PESCADO_BLANCO);
+		});
+	});
+});
+
 test('has no axe violations with every section open, light and dark', async ({ page }) => {
 	for (const colorScheme of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme });
@@ -414,7 +575,7 @@ test('has no axe violations with every section open, light and dark', async ({ p
 test('has no axe violations with errors shown', async ({ page }) => {
 	await open(page);
 	await openSection(page, 'Reparto semanal');
-	await page.getByLabel('Legumbre', { exact: true }).fill('2');
+	await page.getByRole('spinbutton', { name: 'Legumbre', exact: true }).fill('2');
 	await save(page);
 	await expect(page.getByRole('alert')).toBeVisible();
 	const results = await new AxeBuilder({ page })

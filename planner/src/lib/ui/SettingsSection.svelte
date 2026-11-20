@@ -2,14 +2,21 @@
 	import type { Snippet } from 'svelte';
 
 	let {
+		id,
 		title,
 		summary,
 		open = $bindable(false),
 		children
-	}: { title: string; summary: string; open?: boolean; children: Snippet } = $props();
+	}: {
+		id?: string;
+		title: string;
+		summary: string;
+		open?: boolean;
+		children: Snippet;
+	} = $props();
 </script>
 
-<details class="card section" bind:open>
+<details {id} class="card section" bind:open>
 	<summary>
 		<span class="title">{title}</span>
 		<span class="sum">{summary}</span>

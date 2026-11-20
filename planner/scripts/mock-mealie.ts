@@ -42,6 +42,12 @@ const recipes = JSON.parse(
 	readFileSync(new URL('./fixtures/recipes.json', import.meta.url), 'utf8')
 ) as FixtureRecipe[];
 
+// Tags no fixture recipe carries: Mealie lists them all the same.
+const UNUSED_TAGS: Organizer[] = [
+	{ id: 'c3f1a2b4-5d6e-4f70-8a91-b2c3d4e5f601', name: 'Bajo en sal', slug: 'bajo-en-sal' },
+	{ id: 'c3f1a2b4-5d6e-4f70-8a91-b2c3d4e5f602', name: 'Pescado blanco', slug: 'pescado-blanco' }
+];
+
 let hidden = new Set<string>();
 const initialMode = parseMode(process.env.MOCK_MODE ?? 'ok');
 if (!initialMode) throw new Error(`MOCK_MODE must be one of: ${MODES.join(', ')}`);
@@ -93,7 +99,10 @@ function handleApi(
 		}
 		const organizers = /^\/api\/organizers\/(tags|categories)$/.exec(path)?.[1];
 		if (organizers) {
-			const all = recipes.flatMap((r) => (organizers === 'tags' ? r.tags : r.recipeCategory));
+			const all = [
+				...recipes.flatMap((r) => (organizers === 'tags' ? r.tags : r.recipeCategory)),
+				...(organizers === 'tags' ? UNUSED_TAGS : [])
+			];
 			const items = [...new Map(all.map((o) => [o.id, o])).values()]
 				.filter((o) => !hidden.has(o.slug))
 				.map(({ id, name, slug }) => ({ id, name, slug }));

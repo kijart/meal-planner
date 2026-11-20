@@ -207,6 +207,15 @@ export const en: Messages = {
 		entering: 'Signing in…'
 	},
 	settings: {
+		mealieTags: 'Mealie tags',
+		mealieTagsSummary: (n, total) => `${n} of ${total} chosen`,
+		mealieTagsHint:
+			'Which tag or category in your Mealie stands for each thing. If one is missing, create it in Mealie and come back.',
+		mainCategory: 'Main dish (category)',
+		planTypes: 'Weekly plan types',
+		requirementTags: 'Requirements',
+		notChosen: '— Not chosen —',
+		mealieTagsOffline: "Mealie's tags can't be read right now; the chosen ones are kept.",
 		title: 'Settings',
 		household: 'Household settings',
 		householdHint: 'Applies to the whole household. Changes are saved with the button at the end.',
