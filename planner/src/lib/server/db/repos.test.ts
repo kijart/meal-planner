@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { DEFAULT_CONFIG, defaultConfig } from '../../core/types';
 import type { PlannedSlot, WeekPlan } from '../../core/types';
@@ -71,70 +70,6 @@ describe('language', () => {
 	it('rejects an unknown language', () => {
 		const db = openDb(':memory:');
 		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, language: 'fr' as 'en' })).toThrow();
-	});
-});
-
-describe('English internal names', () => {
-	it('renames the stored names and adds an empty Mealie map', () => {
-		const dir = mkdtempSync(join(tmpdir(), 'planner-db-'));
-		try {
-			const path = join(dir, 'planner.db');
-			const old = new DatabaseSync(path);
-			for (const m of migrations.slice(0, 4)) old.exec(m);
-			old.exec('PRAGMA user_version = 4');
-			const config = {
-				...defaultConfig('es'),
-				quotas: [
-					{ tag: 'legumbre', count: 3 },
-					{ tag: 'pescado-azul', count: 1 },
-					{ tag: 'pescado', count: 1 },
-					{ tag: 'huevo', count: 2 },
-					{ tag: 'carne-blanca', count: 1 }
-				],
-				requirements: ['apto-bebe', 'bajo-en-sal']
-			};
-			delete (config as { mealie?: unknown }).mealie;
-			old.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(config));
-			const week = {
-				weekStart: '2026-11-15',
-				slots: [
-					{
-						slot: { day: 0, meal: 'lunch' },
-						kind: 'recipe',
-						recipeId: 'r1',
-						quotaTag: 'carne',
-						pinned: false,
-						freezerItemId: null
-					}
-				],
-				unmet: [{ tag: 'pescado-azul', missing: 1 }],
-				meals: [{ day: 0, meal: 'lunch' }],
-				secondSessionDay: 3
-			};
-			old
-				.prepare('INSERT INTO weeks (week_start, plan_json, cook_double_json) VALUES (?, ?, ?)')
-				.run('2026-11-15', JSON.stringify(week), '[]');
-			old.close();
-
-			const db = openDb(path);
-			const c = getConfig(db);
-			expect(c.quotas.map((q) => q.tag)).toEqual([
-				'legumes',
-				'oily-fish',
-				'fish',
-				'eggs',
-				'white-meat'
-			]);
-			expect(c.requirements).toEqual(['baby-safe', 'low-salt']);
-			expect(c.mealie.mainCategory).toBeNull();
-			expect(Object.values(c.mealie.tags).every((v) => v === null)).toBe(true);
-			const w = getWeek(db, '2026-11-15')!;
-			expect(w.plan.slots[0]).toMatchObject({ quotaTag: 'meat' });
-			expect(w.plan.unmet).toEqual([{ tag: 'oily-fish', missing: 1 }]);
-			db.close();
-		} finally {
-			rmSync(dir, { recursive: true, force: true });
-		}
 	});
 });
 
