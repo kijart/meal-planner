@@ -251,6 +251,18 @@ describe('MealieClient', () => {
 		});
 	});
 
+	it('reads the tags again when asked for fresh ones', async () => {
+		let n = 0;
+		const fetch = router({
+			'GET /api/organizers/tags': () => json({ items: [{ id: `t${++n}`, name: 'T', slug: 't' }] }),
+			'GET /api/organizers/categories': () => json({ items: [] })
+		});
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		expect((await client.listOrganizers()).tags[0].id).toBe('t1');
+		expect((await client.listOrganizers()).tags[0].id).toBe('t1');
+		expect((await client.listOrganizers({ fresh: true })).tags[0].id).toBe('t2');
+	});
+
 	it('reads the recipes again when the tags in use change', async () => {
 		const fetch = router(listRoutes);
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });

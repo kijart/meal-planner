@@ -77,6 +77,14 @@ describe('mapRecipe', () => {
 		expect(mapRecipe(raw(), new Set(), none)).toBeNull();
 	});
 
+	it('does not flag a missing protein type when no type has a Mealie tag', () => {
+		const noTypes = resolveTagMap(emptyMealieTagMap(), {
+			tags: [{ id: 'apto-bebe', name: 'apto-bebe', slug: 'apto-bebe' }],
+			categories: [{ id: 'plato-principal', name: 'Plato principal', slug: 'plato-principal' }]
+		});
+		expect(mapRecipe(raw(), new Set(), noTypes)).toMatchObject({ recipe: { tags: [] } });
+	});
+
 	it('flags recipes that have an image', () => {
 		const has = (image: string | null | undefined) => {
 			const r = mapRecipe(raw({ image }), new Set(), RESOLVED);

@@ -99,7 +99,9 @@ export function mapRecipe(
 	if (fridgeDays === null) problems.push('fridgeDays');
 	if (freezable === null) problems.push('freezable');
 	if (servings === null) problems.push('servings');
-	if (tags.length === 0) problems.push('proteinTag');
+	// With no type tagged in Settings, Semana already warns; flagging every recipe would bury it.
+	if (tags.length === 0 && PROTEIN_TAGS.some((c) => resolved.tags[c] !== null))
+		problems.push('proteinTag');
 	if (problems.length > 0 || fridgeDays === null || freezable === null || servings === null) {
 		return { issue: { slug: raw.slug, name: raw.name, requirements, problems } };
 	}

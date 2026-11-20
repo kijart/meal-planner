@@ -22,7 +22,8 @@ export interface PlanEntryInput {
 
 export interface MealieClient {
 	ping(): Promise<{ groupSlug: string }>;
-	listOrganizers(): Promise<Organizers>;
+	/** `fresh` skips the cache, so Settings lists tags just created in Mealie. */
+	listOrganizers(opts?: { fresh?: boolean }): Promise<Organizers>;
 	/** Main dishes and their concepts follow the household's resolved tags. */
 	listRecipes(resolved: ResolvedTags): Promise<{ recipes: Recipe[]; issues: RecipeIssue[] }>;
 	listAllRecipeSlugs(): Promise<string[]>;
@@ -137,8 +138,9 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 			return { groupSlug: u.groupSlug };
 		},
 
-		async listOrganizers() {
-			if (organizersCache && Date.now() - organizersCache.at < ttl) return organizersCache.value;
+		async listOrganizers(opts) {
+			if (!opts?.fresh && organizersCache && Date.now() - organizersCache.at < ttl)
+				return organizersCache.value;
 			const list = (path: string) =>
 				required<{ items: Organizer[] }>('GET', `${path}?perPage=-1`).then((r) =>
 					r.items.map(({ id, name, slug }) => ({ id, name, slug }))

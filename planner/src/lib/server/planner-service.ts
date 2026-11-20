@@ -528,7 +528,10 @@ export interface SettingsView {
 
 export async function loadSettings(deps: PlannerDeps): Promise<SettingsView> {
 	const config = getConfig(deps.db);
-	const [ping, list] = await Promise.allSettled([deps.client.ping(), deps.client.listOrganizers()]);
+	const [ping, list] = await Promise.allSettled([
+		deps.client.ping(),
+		deps.client.listOrganizers({ fresh: true })
+	]);
 	for (const r of [ping, list])
 		if (r.status === 'rejected' && !(r.reason instanceof MealieError)) throw r.reason;
 	const organizers = list.status === 'fulfilled' ? list.value : null;

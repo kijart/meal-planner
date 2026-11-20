@@ -401,7 +401,7 @@ test.describe('Mealie tags', () => {
 
 	test('every concept is preselected by name', async ({ page }) => {
 		await open(page);
-		await expect(tagsSummary(page)).toContainText('9 de 9 elegidas');
+		await expect(tagsSummary(page)).toContainText('9 de 9 asignadas');
 		await openSection(page, 'Etiquetas de Mealie');
 		await expect(section(page).getByRole('combobox')).toHaveCount(9);
 		expect(await selectedText(page.getByLabel('Plato principal (categoría)'))).toBe(
@@ -425,7 +425,7 @@ test.describe('Mealie tags', () => {
 		});
 		await save(page);
 		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
-		await expect(tagsSummary(page)).toContainText('9 de 9 elegidas');
+		await expect(tagsSummary(page)).toContainText('9 de 9 asignadas');
 		expect(JSON.parse(await exported(request)).mealie.tags.fish).toBe(PESCADO_BLANCO);
 		await page.reload({ waitUntil: 'networkidle' });
 		await openSection(page, 'Etiquetas de Mealie');
@@ -459,7 +459,7 @@ test.describe('Mealie tags', () => {
 	test('a tag missing in Mealie shows as not chosen', async ({ page, request }) => {
 		await request.post(`${MOCK}/__hide`, { data: { slugs: ['huevo'] } });
 		await open(page);
-		await expect(tagsSummary(page)).toContainText('8 de 9 elegidas');
+		await expect(tagsSummary(page)).toContainText('8 de 9 asignadas');
 		await openSection(page, 'Etiquetas de Mealie');
 		const eggs = types(page).getByLabel('Huevo');
 		await expect(eggs).toHaveValue('');

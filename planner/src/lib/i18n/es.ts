@@ -216,7 +216,7 @@ export const es = {
 	},
 	settings: {
 		mealieTags: 'Etiquetas de Mealie',
-		mealieTagsSummary: (n: number, total: number) => `${n} de ${total} elegidas`,
+		mealieTagsSummary: (n: number, total: number) => `${n} de ${total} asignadas`,
 		mealieTagsHint:
 			'Qué etiqueta o categoría de tu Mealie corresponde a cada cosa. Si falta alguna, créala en Mealie y vuelve aquí.',
 		mainCategory: 'Plato principal (categoría)',

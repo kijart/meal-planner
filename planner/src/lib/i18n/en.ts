@@ -208,7 +208,7 @@ export const en: Messages = {
 	},
 	settings: {
 		mealieTags: 'Mealie tags',
-		mealieTagsSummary: (n, total) => `${n} of ${total} chosen`,
+		mealieTagsSummary: (n, total) => `${n} of ${total} assigned`,
 		mealieTagsHint:
 			'Which tag or category in your Mealie stands for each thing. If one is missing, create it in Mealie and come back.',
 		mainCategory: 'Main dish (category)',
