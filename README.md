@@ -6,7 +6,7 @@ A weekly meal planner for families who batch-cook, built as a companion to a sel
 
 Mealie keeps the recipes. The planner picks the dishes for the week, organises the cooking sessions around what keeps in the fridge or the freezer, and sends the meal plan and the shopping lists back to Mealie. It runs at home with Docker Compose, works on a phone, and needs no account anywhere.
 
-The interface is in Spanish. Code and documentation are in English.
+The interface is available in English and Spanish, chosen per household in **Ajustes / Settings** (English for new installs; installs from before keep Spanish). Code and documentation are in English.
 
 ## Features
 
@@ -14,6 +14,7 @@ The interface is in Spanish. Code and documentation are in English.
 - **Sesiones (cooking sessions):** what to cook in each session, with portions scaled to the family, the days each dish is eaten, what to freeze and an ingredient checklist. A dish that freezes well can be cooked double to fill the freezer.
 - **Congelador (freezer):** what is frozen, how many portions are left and when it expires. Frozen dishes are offered in later weeks and their portions are taken off once eaten. Thaw reminders go to the Mealie calendar.
 - **Ajustes (settings):**
+  - the language of the planner (English or Spanish), also used for the notes and shopping-list names it writes into Mealie;
   - the family and how much each person eats;
   - which meals of the week are planned (lunch and dinner, any day) and how many of each protein;
   - the cooking days: a main session, which starts the planner's week, and an optional second one;
@@ -93,6 +94,8 @@ The password only protects the planner. Mealie has its own login.
 
 ## Recipe conventions in Mealie
 
+The tags and category below are identifiers, in Spanish whatever the interface language; their display names follow the language.
+
 The planner only uses recipes that:
 
 - are in the category `plato-principal`;
@@ -147,7 +150,8 @@ compose.yaml        Mealie and the planner
 planner/            the SvelteKit app (UI, server, tests, Dockerfile)
   src/lib/core/     planning logic: generation, keeping rules, sessions, dates
   src/lib/server/   database, Mealie client, planner service
-  src/lib/ui/       shared components and Spanish copy
+  src/lib/i18n/     English and Spanish dictionaries (typed)
+  src/lib/ui/       shared components and label builders
   src/routes/       pages: week, sessions, freezer, settings, help, login
   tests/e2e/        Playwright tests against a mock Mealie
   scripts/          recipe export and the mock Mealie
@@ -182,7 +186,7 @@ Conventions:
 - Test first: unit tests for `src/lib`, Playwright for screens.
 - Every form works without JavaScript; accessibility target WCAG 2.2 AA.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), on one line.
-- UI copy is in Spanish; code, comments and documentation in English, without "you" or "your".
+- UI copy lives in `src/lib/i18n/es.ts` (the reference) and `en.ts`; every new text goes in both, and `npm run check` fails if one is missing. Code, comments and documentation are in English, without "you" or "your".
 
 ## Recipe tools
 
