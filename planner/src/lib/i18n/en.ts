@@ -111,7 +111,7 @@ export const en: Messages = {
 		noMembers: 'Add at least one person',
 		invalidMeal: 'Invalid meal',
 		pickDay: 'Choose a day',
-		pickOtherDay: 'Choose another day or «None»',
+		pickOtherDay: 'Choose another day or ‘None’',
 		invalidRequirement: 'Invalid requirement',
 		invalidFile: 'Invalid settings file',
 		historyWeek: 'This week is from before the main session day changed: it cannot be edited.',

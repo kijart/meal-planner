@@ -70,3 +70,15 @@ test.describe('without JavaScript', () => {
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 	});
 });
+
+test('the help page speaks the household language', async ({ page }) => {
+	setLanguage('en');
+	await page.goto('/help', { waitUntil: 'networkidle' });
+	await expect(page).toHaveTitle('Help · Meal Planner');
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'How to use the planner' })
+	).toBeVisible();
+	await page.locator('summary').filter({ hasText: 'Settings' }).click();
+	await expect(page.getByText('Language:')).toBeVisible();
+	await expect(page.getByText('Cómo usar el planificador')).toHaveCount(0);
+});
