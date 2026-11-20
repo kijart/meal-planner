@@ -65,14 +65,14 @@ export interface PlannerDeps {
 
 export class NoWeekError extends Error {
 	constructor(weekStart: string) {
-		super(`No hay semana guardada para ${weekStart}`);
+		super(`No week stored for ${weekStart}`);
 		this.name = 'NoWeekError';
 	}
 }
 
 export class HistoryWeekError extends Error {
 	constructor(weekStart: string) {
-		super(`La semana ${weekStart} no empieza el día de la sesión principal`);
+		super(`Week ${weekStart} does not start on the main session day`);
 		this.name = 'HistoryWeekError';
 	}
 }
