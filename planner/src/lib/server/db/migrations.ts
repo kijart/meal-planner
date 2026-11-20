@@ -56,9 +56,6 @@ export const migrations: string[] = [
 	CREATE INDEX freezer_items_reserved_week ON freezer_items (reserved_week);
 	CREATE INDEX freezer_items_created_by_week ON freezer_items (created_by_week);
 	`,
-	// Configs stored before languages existed come from the Spanish-only planner.
-	`
-	UPDATE config SET json = json_set(json, '$.language', 'es')
-	WHERE json_extract(json, '$.language') IS NULL;
-	`
+	// Gave the language to configs of the Spanish-only planner; applied, kept so positions stay put.
+	`SELECT 1;`
 ];

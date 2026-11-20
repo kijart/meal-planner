@@ -127,20 +127,6 @@ describe('language', () => {
 		]);
 	});
 
-	it('a config stored before languages existed becomes Spanish', () =>
-		withDir((dir) => {
-			const path = join(dir, 'planner.db');
-			const old = new DatabaseSync(path);
-			for (const m of migrations.slice(0, 3)) old.exec(m);
-			old.exec('PRAGMA user_version = 3');
-			const { language: _l, ...stored } = defaultConfig('es'); // eslint-disable-line @typescript-eslint/no-unused-vars
-			old.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(stored));
-			old.close();
-			const db = openDb(path);
-			expect(getConfig(db).language).toBe('es');
-			db.close();
-		}));
-
 	it('rejects an unknown language', () => {
 		const db = openDb(':memory:');
 		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, language: 'fr' as 'en' })).toThrow();
