@@ -10,20 +10,21 @@ The interface is available in English (default) and Spanish, chosen per househol
 
 ## Features
 
-- **Semana (week):** generates the week from the household's planned meals and protein quotas (legumes, fish, oily fish, eggs, meat, white meat). Each dish can be swapped (**Cambiar**) or pinned (**Fijar**) so it survives the next generation. **Confirmar semana** writes the meal plan and one shopping list per cooking session to Mealie.
-- **Sesiones (cooking sessions):** what to cook in each session, with portions scaled to the family, the days each dish is eaten, what to freeze and an ingredient checklist. A dish that freezes well can be cooked double to fill the freezer.
-- **Congelador (freezer):** what is frozen, how many portions are left and when it expires. Frozen dishes are offered in later weeks and their portions are taken off once eaten. Thaw reminders go to the Mealie calendar.
-- **Ajustes (settings):**
+- **Week:** generates the week from the household's planned meals and protein quotas (legumes, fish, oily fish, eggs, meat, white meat). Each dish can be swapped (**Swap**) or pinned (**Pin**) so it survives the next generation. **Confirm week** writes the meal plan and one shopping list per cooking session to Mealie.
+- **Sessions:** what to cook in each session, with portions scaled to the family, the days each dish is eaten, what to freeze and an ingredient checklist. A dish that freezes well can be cooked double to fill the freezer.
+- **Freezer:** what is frozen, how many portions are left and when it expires. Frozen dishes are offered in later weeks and their portions are taken off once eaten. Thaw reminders go to the Mealie calendar.
+- **Settings:**
   - the language of the planner (English or Spanish), also used for the notes and shopping-list names it writes into Mealie;
   - the family and how much each person eats;
   - which meals of the week are planned (lunch and dinner, any day) and how many of each protein;
   - the cooking days: a main session, which starts the planner's week, and an optional second one;
   - variety (weeks without repeating a dish, preference for favourites, how often one dish covers two days of the same week);
-  - recipe requirements (suitable for a baby, low in salt).
-    Settings can be exported and imported as JSON. **Borrar datos** deletes the weeks, the freezer and/or the settings after a confirmation that shows what goes; deleting the weeks also deletes the meal-plan entries and shopping lists the planner created in Mealie.
+  - recipe requirements (suitable for babies, low in salt);
+  - which Mealie category and tags stand for main dishes, each protein type and each requirement (see [Recipe conventions in Mealie](#recipe-conventions-in-mealie)).
+    Settings can be exported and imported as JSON. **Delete data** deletes the weeks, the freezer and/or the settings after a confirmation that shows what goes; deleting the weeks also deletes the meal-plan entries and shopping lists the planner created in Mealie.
 - **Keeping rules:** a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
-- **Each week keeps its settings:** changing **Ajustes** never alters a week already generated; **Generar de nuevo** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
-- **Ayuda:** an in-app guide to the weekly routine.
+- **Each week keeps its settings:** changing **Settings** never alters a week already generated; **Generate again** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
+- **Help:** an in-app guide to the weekly routine.
 - Optional shared password, light and dark themes, works without JavaScript, built to WCAG 2.2 AA.
 
 ## How it works with Mealie
@@ -59,9 +60,9 @@ The interface is available in English (default) and Spanish, chosen per househol
    docker compose up -d
    ```
 
-6. Open <http://localhost:3000>, go to **Ajustes** and describe the household. **Ayuda** explains the rest.
+6. Open <http://localhost:3000>, go to **Settings** and describe the household. **Help** explains the rest.
 
-`docker compose ps` should show both services as `healthy`. **Ajustes → Mealie** shows whether the planner can reach Mealie.
+`docker compose ps` should show both services as `healthy`. **Settings → Mealie** shows whether the planner can reach Mealie.
 
 The planner must know the exact address it is opened at, or form submissions are rejected. When it is opened at anything other than `http://localhost:3000`, set `PLANNER_PUBLIC_URL` to that address. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one the phones open.
 
@@ -84,8 +85,8 @@ All settings go in `.env` at the repository root (git-ignored):
 
 Set `PLANNER_PASSWORD` in `.env` and restart the planner (`docker compose up -d planner`). Leave it empty to turn the protection off.
 
-- Every page asks for the password first. "Recordarme en este dispositivo" keeps the device signed in for 180 days. Without it, the session ends when the browser closes (12 hours at most).
-- "Cerrar sesión" is at the end of **Ajustes**.
+- Every page asks for the password first. "Remember me on this device" keeps the device signed in for 180 days. Without it, the session ends when the browser closes (12 hours at most).
+- "Sign out" is at the end of **Settings**.
 - Changing the password signs every device out.
 - After 5 wrong attempts from the same address, logging in is blocked for 10 minutes.
 - `/health` stays public for the container health check and returns no data.

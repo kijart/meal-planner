@@ -272,7 +272,7 @@ export const es = {
 		mealieOffline: 'Sin conexión',
 		mealieAbout: 'El planificador lee las recetas de Mealie y guarda allí la semana y la compra.',
 		export: 'Exportar configuración',
-		exportSummary: 'Familia, reparto, variedad y recetas',
+		exportSummary: 'Toda la configuración de la casa',
 		download: 'Descargar config.json',
 		import: 'Importar configuración',
 		importSummary: 'Desde un config.json',

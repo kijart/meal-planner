@@ -59,5 +59,5 @@ export const LIBRARY: Recipe[] = [
 	recipe('pechuga-plancha', BLANCA, 1, false)
 ];
 
-// A single, hard-to-place legumbre dish (non-freezable, fridgeDays 2).
+// A single, hard-to-place legumes dish (non-freezable, fridgeDays 2).
 export const LONE_LEGUMBRE: Recipe = recipe('lentejas-unicas', ['legumes'], 2, false);

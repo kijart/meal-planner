@@ -263,7 +263,7 @@ export const en: Messages = {
 		mealieOffline: 'Not connected',
 		mealieAbout: 'The planner reads recipes from Mealie and saves the week and the shopping there.',
 		export: 'Export settings',
-		exportSummary: 'Family, weekly plan, variety and recipes',
+		exportSummary: 'All household settings',
 		download: 'Download config.json',
 		import: 'Import settings',
 		importSummary: 'From a config.json',
