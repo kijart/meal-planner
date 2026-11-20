@@ -331,6 +331,10 @@ export const es = {
 		hide: 'Ocultar',
 		newTab: '(se abre en una pestaña nueva)'
 	},
+	ingredients: {
+		toTaste: (food: string) => `${food} (al gusto)`,
+		withUnit: (quantity: string, food: string) => `${quantity} de ${food}`
+	},
 	mealie: {
 		noDish: 'Sin plato',
 		recipeUnavailable: 'Receta no disponible',

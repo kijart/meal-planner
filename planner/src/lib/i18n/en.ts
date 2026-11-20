@@ -322,6 +322,10 @@ export const en: Messages = {
 		hide: 'Hide',
 		newTab: '(opens in a new tab)'
 	},
+	ingredients: {
+		toTaste: (food) => `${food} (to taste)`,
+		withUnit: (quantity, food) => `${quantity} ${food}`
+	},
 	mealie: {
 		noDish: 'No dish',
 		recipeUnavailable: 'Recipe not available',

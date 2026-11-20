@@ -128,7 +128,7 @@ Each recipe also needs a number of servings and these **extras** (recipe setting
 
 `toddler_notes` is shown only while "Suitable for babies" is ticked. Recipes marked as favourites in Mealie by anyone in the household are picked more often.
 
-Week lists the main dishes that miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. Foods and units show their plural name from Mealie (plural name in the food or unit settings) when more than one is needed, e.g. «2 cebollas», «10 lonchas de jamón serrano». After a container or bunch unit (bandeja, paquete, bolsa, puñado, taza, lata, manojo…) the food is named in plural when it has one: «1 bandeja de champiñones». A food without one stays singular; a unit without one uses a small built-in list (diente, lata, cucharada…).
+Week lists the main dishes that miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. Foods and units show their plural name from Mealie (plural name in the food or unit settings) when more than one is needed, e.g. «2 cebollas», «10 lonchas de jamón serrano». After a container or bunch unit (bandeja, paquete, puñado, taza… or punnet, packet, handful, cup…) the food is named in plural when it has one: «1 bandeja de champiñones». Spoon units (cucharada, cucharadita, pizca, tablespoon, teaspoon, pinch) are rounded to quarters. A food or unit without a plural name stays singular. The words around the quantity («de», «al gusto» / “to taste”) and the decimal separator follow the app language.
 
 ## Data, backups and moving hosts
 

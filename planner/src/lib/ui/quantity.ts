@@ -1,30 +1,7 @@
-// Units outside MEASURED and SPOONS (diente, lata, loncha…) count pieces.
+import { GROUP_UNITS, SPOON_UNITS } from '../core/units';
+
+// Units outside MEASURED and SPOON_UNITS (diente, lata, loncha…) count pieces.
 const MEASURED = new Set(['g', 'ml', 'kg', 'L']);
-const SPOONS = new Set(['cucharada', 'cucharadita', 'pizca']);
-const PLURALS: Record<string, string> = {
-	diente: 'dientes',
-	lata: 'latas',
-	hoja: 'hojas',
-	rama: 'ramas',
-	manojo: 'manojos',
-	cucharada: 'cucharadas',
-	cucharadita: 'cucharaditas',
-	pizca: 'pizcas'
-};
-// After these units Spanish names the pieces in plural: «1 bandeja de champiñones».
-const GROUPS = new Set([
-	'bandeja',
-	'paquete',
-	'bolsa',
-	'puñado',
-	'taza',
-	'tazón',
-	'lata',
-	'bote',
-	'tarro',
-	'caja',
-	'manojo'
-]);
 const FRACTIONS: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 
 function withFraction(value: number): string {
@@ -34,23 +11,24 @@ function withFraction(value: number): string {
 	return whole === 0 ? part : `${whole}${part}`;
 }
 
-const decimal = (value: number) => String(value).replace('.', ',');
-
 // Scaled quantities carry float noise (2.0000000001) that must not round up.
 const NOISE = 1e-9;
 const SMALLER: Record<string, string> = { kg: 'g', L: 'ml' };
 
+type Decimal = (value: number) => string;
+
 function rounded(
 	quantity: number,
 	unit: string | null,
-	unitPlural: string | null = null
+	unitPlural: string | null,
+	decimal: Decimal
 ): { text: string; shown: number } {
 	if (unit !== null && unit in SMALLER && quantity < 1) {
-		return rounded(quantity * 1000, SMALLER[unit]);
+		return rounded(quantity * 1000, SMALLER[unit], null, decimal);
 	}
 	let shown: number;
 	let text: string;
-	if (unit !== null && SPOONS.has(unit)) {
+	if (unit !== null && SPOON_UNITS.has(unit)) {
 		shown = Math.max(0.25, Math.round(quantity * 4) / 4);
 		text = withFraction(shown);
 	} else if (unit === 'g' || unit === 'ml') {
@@ -65,29 +43,40 @@ function rounded(
 		text = withFraction(shown);
 	}
 	if (unit === null) return { text, shown };
-	return { text: `${text} ${shown > 1 ? (unitPlural ?? PLURALS[unit] ?? unit) : unit}`, shown };
+	return { text: `${text} ${shown > 1 ? (unitPlural ?? unit) : unit}`, shown };
 }
 
 export function quantityText(
 	quantity: number | null,
 	unit: string | null,
-	unitPlural: string | null = null
+	unitPlural: string | null = null,
+	decimal: Decimal = String
 ): string {
-	return quantity === null ? '' : rounded(quantity, unit, unitPlural).text;
+	return quantity === null ? '' : rounded(quantity, unit, unitPlural, decimal).text;
 }
 
-export function ingredientText(line: {
-	food: string;
-	foodPlural?: string | null;
-	quantity: number | null;
-	unit: string | null;
-	unitPlural?: string | null;
-}): string {
-	if (line.quantity === null) return `${line.food} (al gusto)`;
-	const { text, shown } = rounded(line.quantity, line.unit, line.unitPlural);
+/** The words around a quantity, in the app language. */
+export interface IngredientWords {
+	toTaste: (food: string) => string;
+	withUnit: (quantity: string, food: string) => string;
+	decimal: Decimal;
+}
+
+export function ingredientText(
+	line: {
+		food: string;
+		foodPlural?: string | null;
+		quantity: number | null;
+		unit: string | null;
+		unitPlural?: string | null;
+	},
+	words: IngredientWords
+): string {
+	if (line.quantity === null) return words.toTaste(line.food);
+	const { text, shown } = rounded(line.quantity, line.unit, line.unitPlural ?? null, words.decimal);
 	if (line.unit !== null) {
-		const food = GROUPS.has(line.unit) && line.foodPlural ? line.foodPlural : line.food;
-		return `${text} de ${food}`;
+		const food = GROUP_UNITS.has(line.unit) && line.foodPlural ? line.foodPlural : line.food;
+		return words.withUnit(text, food);
 	}
 	return `${text} ${shown > 1 && line.foodPlural ? line.foodPlural : line.food}`;
 }

@@ -7,7 +7,6 @@
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
 	import { i18n } from '#lib/i18n/context.ts';
-	import { ingredientText } from '#lib/ui/quantity.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -163,7 +162,7 @@
 									<li>
 										<label>
 											<input type="checkbox" />
-											{ingredientText(line)}
+											{t.l.ingredientText(line)}
 										</label>
 									</li>
 								{/each}

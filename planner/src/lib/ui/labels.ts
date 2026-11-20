@@ -2,6 +2,7 @@ import { addDays, currentWeekStart, weekdayOf } from '../core/dates';
 import type { Day, Language, Meal, RequirementTag, Slot, UnmetQuota, Weekday } from '../core/types';
 import { weekdayOfDay } from '../core/week-days';
 import { localeOf, messagesFor } from '../i18n';
+import { ingredientText } from './quantity';
 
 export type ClearTarget = 'weeks' | 'freezer' | 'config';
 
@@ -136,7 +137,9 @@ function createLabels(language: Language) {
 			if (s.config) lines.push(l.clearConfig);
 			return lines;
 		},
-		clearedText
+		clearedText,
+		ingredientText: (line: Parameters<typeof ingredientText>[0]) =>
+			ingredientText(line, { ...m.ingredients, decimal: (n) => number.format(n) })
 	};
 }
 
