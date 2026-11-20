@@ -89,6 +89,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			])
 		) as Record<string, RecipeCard>,
 		issues: view.issues,
+		unresolved: view.unresolved,
 		mealieError: view.mealieError && householdLabels().mealieErrorText(view.mealieError.status),
 		confirmed: view.week?.confirmedAt != null,
 		recipeBaseUrl:

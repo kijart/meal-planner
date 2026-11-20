@@ -1,5 +1,6 @@
 import type { Recipe, RecipeIssue } from '../../core/types';
 import { isEligible, mapRecipe, type MealieRecipeOut, type MealieRecipeSummary } from './map';
+import type { Organizer, Organizers, ResolvedTags } from '../../core/tag-map';
 
 export class MealieError extends Error {
 	status: number | null; // null = network failure
@@ -21,7 +22,9 @@ export interface PlanEntryInput {
 
 export interface MealieClient {
 	ping(): Promise<{ groupSlug: string }>;
-	listRecipes(): Promise<{ recipes: Recipe[]; issues: RecipeIssue[] }>;
+	listOrganizers(): Promise<Organizers>;
+	/** Main dishes and their concepts follow the household's resolved tags. */
+	listRecipes(resolved: ResolvedTags): Promise<{ recipes: Recipe[]; issues: RecipeIssue[] }>;
 	listAllRecipeSlugs(): Promise<string[]>;
 	getRecipeRaw(slug: string): Promise<MealieRecipeOut>;
 	favoriteRecipeIds(): Promise<Set<string>>;
@@ -61,7 +64,9 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 	const base = opts.baseUrl.replace(/\/+$/, '');
 	const doFetch = opts.fetch ?? fetch;
 	const ttl = opts.cacheTtlMs ?? 60000;
-	let cache: { at: number; value: { recipes: Recipe[]; issues: RecipeIssue[] } } | undefined;
+	let cache:
+		{ at: number; key: string; value: { recipes: Recipe[]; issues: RecipeIssue[] } } | undefined;
+	let organizersCache: { at: number; value: Organizers } | undefined;
 
 	async function request<T>(method: string, path: string, body?: unknown): Promise<T | undefined> {
 		const headers: Record<string, string> = { Authorization: `Bearer ${opts.token}` };
@@ -106,9 +111,9 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 		return new Set(r.items.map((i) => i.id));
 	}
 
-	async function fetchRecipes() {
+	async function fetchRecipes(resolved: ResolvedTags) {
 		const list = await required<{ items: MealieRecipeSummary[] }>('GET', '/api/recipes?perPage=-1');
-		const eligible = list.items.filter(isEligible);
+		const eligible = list.items.filter((r) => isEligible(r, resolved));
 		const [favorites, fulls] = await Promise.all([
 			favoriteIds(),
 			mapLimit(eligible, FETCH_CONCURRENCY, (s) =>
@@ -118,7 +123,7 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 		const recipes: Recipe[] = [];
 		const issues: RecipeIssue[] = [];
 		for (const raw of fulls) {
-			const m = mapRecipe(raw, favorites);
+			const m = mapRecipe(raw, favorites, resolved);
 			if (!m) continue;
 			if ('recipe' in m) recipes.push(m.recipe);
 			else issues.push(m.issue);
@@ -132,10 +137,25 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 			return { groupSlug: u.groupSlug };
 		},
 
-		async listRecipes() {
-			if (cache && Date.now() - cache.at < ttl) return cache.value;
-			const value = await fetchRecipes();
-			cache = { at: Date.now(), value };
+		async listOrganizers() {
+			if (organizersCache && Date.now() - organizersCache.at < ttl) return organizersCache.value;
+			const list = (path: string) =>
+				required<{ items: Organizer[] }>('GET', `${path}?perPage=-1`).then((r) =>
+					r.items.map(({ id, name, slug }) => ({ id, name, slug }))
+				);
+			const [tags, categories] = await Promise.all([
+				list('/api/organizers/tags'),
+				list('/api/organizers/categories')
+			]);
+			organizersCache = { at: Date.now(), value: { tags, categories } };
+			return organizersCache.value;
+		},
+
+		async listRecipes(resolved) {
+			const key = JSON.stringify(resolved);
+			if (cache && cache.key === key && Date.now() - cache.at < ttl) return cache.value;
+			const value = await fetchRecipes(resolved);
+			cache = { at: Date.now(), key, value };
 			return value;
 		},
 

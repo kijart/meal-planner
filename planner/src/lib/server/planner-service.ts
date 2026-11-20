@@ -8,6 +8,7 @@ import { sameSlot } from '../core/slot-key';
 import { dishIngredients, type DishIngredients } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { meetsRequirements } from '../core/requirements';
+import { resolveTagMap, unresolvedConcepts } from '../core/tag-map';
 import { plannedSlots, secondDay } from '../core/week-days';
 import { defaultConfig } from '../core/types';
 import { messagesFor, type Messages } from '../i18n';
@@ -18,6 +19,7 @@ import type {
 	Recipe,
 	RecipeIssue,
 	Slot,
+	TagConcept,
 	WeekPlan
 } from '../core/types';
 import { transaction } from './db/db';
@@ -150,7 +152,7 @@ async function doConfirm(deps: PlannerDeps, weekStart: string): Promise<StoredWe
 	const week = getWeek(db, weekStart);
 	if (!week) throw new NoWeekError(weekStart);
 	const config = getConfig(db);
-	const { recipes } = await client.listRecipes();
+	const { recipes } = await householdRecipes(deps);
 	const recipesById = new Map(recipes.map((r) => [r.id, r]));
 	const sessions = buildSessions(week.plan, recipesById, config, new Set(week.cookDouble));
 
@@ -200,13 +202,21 @@ export interface WeekView {
 	sessions: WeekSessions | null;
 	quotas: Quota[];
 	babyNotes: boolean;
+	/** Concepts with no Mealie tag: the week cannot use them until Settings maps them. */
+	unresolved: (TagConcept | 'mainCategory')[];
 }
 
 const babyNotes = (config: HouseholdConfig) => config.requirements.includes('baby-safe');
 
+/** Recipes as the household tags them in Mealie, with the tags that were resolved. */
+async function householdRecipes(deps: PlannerDeps) {
+	const resolved = resolveTagMap(getConfig(deps.db).mealie, await deps.client.listOrganizers());
+	return { ...(await deps.client.listRecipes(resolved)), resolved };
+}
+
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
 	const week = getWeek(deps.db, weekStart);
-	const [list, ping] = await Promise.allSettled([deps.client.listRecipes(), deps.client.ping()]);
+	const [list, ping] = await Promise.allSettled([householdRecipes(deps), deps.client.ping()]);
 	for (const r of [list, ping]) {
 		if (r.status === 'rejected' && !(r.reason instanceof MealieError)) throw r.reason;
 	}
@@ -230,6 +240,7 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 				? list.value.issues.filter((i) => meetsRequirements(i, config.requirements))
 				: [],
 		babyNotes: babyNotes(config),
+		unresolved: list.status === 'fulfilled' ? unresolvedConcepts(list.value.resolved, config) : [],
 		groupSlug: ping.status === 'fulfilled' ? ping.value.groupSlug : null,
 		mealieError: list.status === 'rejected' ? (list.reason as MealieError) : null
 	};
@@ -258,7 +269,7 @@ async function generateInput(
 	pinned: WeekPlan['slots']
 ): Promise<GenerateInput> {
 	const config = getConfig(deps.db);
-	const recipes = (await deps.client.listRecipes()).recipes.filter((r) =>
+	const recipes = (await householdRecipes(deps)).recipes.filter((r) =>
 		meetsRequirements(r, config.requirements)
 	);
 	const pinnedItems = new Set(
@@ -350,7 +361,7 @@ export async function loadSessions(deps: PlannerDeps, weekStart: string): Promis
 	let recipes: Recipe[] = [];
 	let mealieError: MealieError | null = null;
 	try {
-		recipes = (await deps.client.listRecipes()).recipes;
+		recipes = (await householdRecipes(deps)).recipes;
 	} catch (e) {
 		if (!(e instanceof MealieError)) throw e;
 		mealieError = e;
@@ -389,7 +400,7 @@ export interface FreezerView {
 export async function loadFreezer(deps: PlannerDeps): Promise<FreezerView> {
 	const items = listFreezer(deps.db, deps.today, householdFactor(getConfig(deps.db).members));
 	try {
-		const { recipes } = await deps.client.listRecipes();
+		const { recipes } = await householdRecipes(deps);
 		return {
 			items,
 			recipes: recipes.map((r) => ({ id: r.id, name: r.name, freezerMonths: r.freezerMonths })),
@@ -465,7 +476,7 @@ export async function addToFreezer(deps: PlannerDeps, input: FreezerInput): Prom
 	let months = 3; // R7: free text gets the default
 	let id = ''; // R17: free text has no recipe id
 	if (recipeId) {
-		const recipe = (await deps.client.listRecipes()).recipes.find((r) => r.id === recipeId);
+		const recipe = (await householdRecipes(deps)).recipes.find((r) => r.id === recipeId);
 		if (!recipe) return { ok: false, errors: { dish: errorText(deps, 'missingDish') } };
 		id = recipe.id;
 		recipeName = recipe.name;

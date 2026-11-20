@@ -123,6 +123,9 @@ export const en: Messages = {
 		wrongPassword: 'Wrong password'
 	},
 	week: {
+		unresolvedTag: (name) => `‘${name}’ has no Mealie tag: choose one in`,
+		unresolvedCategory: 'No Mealie category for main dishes: choose one in',
+		tagsLink: 'Settings → Mealie tags',
 		swapping: (where) => `Swapping ${where}…`,
 		title: 'Week',
 		summary: 'Week summary',

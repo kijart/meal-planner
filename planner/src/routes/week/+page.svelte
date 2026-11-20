@@ -6,7 +6,8 @@
 	import { page } from '$app/state';
 	import { slotDate, weekdayOf } from '#lib/core/dates.ts';
 	import { slotKey } from '#lib/core/slot-key.ts';
-	import { WEEK_SLOTS, type Day } from '#lib/core/types.ts';
+	import { WEEK_SLOTS, type Day, type ProteinTag, type RequirementTag } from '#lib/core/types.ts';
+	import { resolve } from '$app/paths';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import DishDetail from '#lib/ui/DishDetail.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
@@ -190,7 +191,20 @@
 {:else if form?.error}
 	<ErrorBanner message={form.error} />
 {/if}
-{#each data.plan?.unmet ?? [] as u (u.tag)}
+{#each data.unresolved as concept (concept)}
+	<p class="tag-warning">
+		{concept === 'mainCategory'
+			? t.m.week.unresolvedCategory
+			: t.m.week.unresolvedTag(
+					concept in t.l.tags
+						? t.l.tags[concept as ProteinTag]
+						: t.l.requirements[concept as RequirementTag]
+				)}
+		<a href="{resolve('/settings')}#mealie-tags">{t.m.week.tagsLink}</a>.
+	</p>
+{/each}
+<!-- A type without a Mealie tag is explained above, not as missing recipes. -->
+{#each (data.plan?.unmet ?? []).filter((u) => !data.unresolved.includes(u.tag)) as u (u.tag)}
 	<ErrorBanner message={t.l.unmetMessage(u)} />
 {/each}
 
@@ -315,6 +329,15 @@
 {/if}
 
 <style>
+	.tag-warning {
+		margin: 0 0 var(--space);
+		padding: 0.5rem var(--space);
+		border: 1px solid var(--danger);
+		border-radius: var(--radius);
+		background: var(--danger-bg);
+		color: var(--danger-text);
+	}
+
 	.layout {
 		display: flex;
 		flex-direction: column;

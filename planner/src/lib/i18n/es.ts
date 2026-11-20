@@ -130,6 +130,9 @@ export const es = {
 		wrongPassword: 'Contraseña incorrecta'
 	},
 	week: {
+		unresolvedTag: (name: string) => `«${name}» no tiene etiqueta de Mealie: elígela en`,
+		unresolvedCategory: 'Falta la categoría de Mealie de los platos principales: elígela en',
+		tagsLink: 'Ajustes → Etiquetas de Mealie',
 		swapping: (where: string) => `Cambiando ${where}…`,
 		title: 'Semana',
 		summary: 'Resumen de la semana',

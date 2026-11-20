@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { emptyMealieTagMap } from '../../core/types';
+import { resolveTagMap } from '../../core/tag-map';
 import { createMealieClient, MealieError } from './client';
 
 function json(body: unknown, status = 200): Response {
@@ -12,8 +14,17 @@ const summary = (slug: string, cat = 'plato-principal', tag = 'apto-bebe') => ({
 	id: `id-${slug}`,
 	slug,
 	name: slug,
-	recipeCategory: [{ slug: cat }],
-	tags: [{ slug: tag }, { slug: 'legumbre' }]
+	recipeCategory: [{ id: cat, slug: cat }],
+	tags: [
+		{ id: tag, slug: tag },
+		{ id: 'legumbre', slug: 'legumbre' }
+	]
+});
+
+// Mealie ids equal the slugs here, so the name proposals resolve every concept.
+const RESOLVED = resolveTagMap(emptyMealieTagMap(), {
+	tags: ['legumbre', 'apto-bebe'].map((slug) => ({ id: slug, name: slug, slug })),
+	categories: [{ id: 'plato-principal', name: 'plato-principal', slug: 'plato-principal' }]
 });
 const full = (slug: string) => ({
 	...summary(slug),
@@ -48,14 +59,14 @@ const listRoutes = {
 				}),
 	'GET /api/recipes/a': () => json(full('a')),
 	'GET /api/recipes/b': () => json({ ...full('b'), extras: {} }),
-	'GET /api/recipes/d': () => json({ ...full('d'), tags: [{ slug: 'legumbre' }] })
+	'GET /api/recipes/d': () => json({ ...full('d'), tags: [{ id: 'legumbre', slug: 'legumbre' }] })
 };
 
 describe('MealieClient', () => {
 	it('sends the Bearer header and lists every main dish, filtering summaries first', async () => {
 		const fetch = router(listRoutes);
 		const client = createMealieClient({ baseUrl: 'http://m/', token: 'tok', fetch });
-		const res = await client.listRecipes();
+		const res = await client.listRecipes(RESOLVED);
 		expect(res.recipes.map((r) => r.slug)).toEqual(['a', 'd']);
 		expect(res.recipes.map((r) => r.requirements)).toEqual([['baby-safe'], []]);
 		expect(res.recipes[0].favorite).toBe(true);
@@ -71,11 +82,11 @@ describe('MealieClient', () => {
 	it('rejects with MealieError(401) on unauthorized', async () => {
 		const fetch = router({ ...listRoutes, 'GET /api/recipes': () => json({}, 401) });
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
-		await expect(client.listRecipes()).rejects.toMatchObject({
+		await expect(client.listRecipes(RESOLVED)).rejects.toMatchObject({
 			name: 'MealieError',
 			status: 401
 		});
-		await expect(client.listRecipes()).rejects.toBeInstanceOf(MealieError);
+		await expect(client.listRecipes(RESOLVED)).rejects.toBeInstanceOf(MealieError);
 	});
 
 	it('rejects with MealieError(null) on network failure', async () => {
@@ -91,15 +102,15 @@ describe('MealieClient', () => {
 				url.searchParams.has('queryFilter') ? json({}, 400) : listRoutes['GET /api/recipes'](url)
 		});
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch: bad });
-		await expect(client.listRecipes()).rejects.toMatchObject({ status: 400 });
+		await expect(client.listRecipes(RESOLVED)).rejects.toMatchObject({ status: 400 });
 	});
 
 	it('caches listRecipes within the TTL and not when TTL is 0', async () => {
 		const fetch = router(listRoutes);
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
-		await client.listRecipes();
+		await client.listRecipes(RESOLVED);
 		const n = fetch.mock.calls.length;
-		await client.listRecipes();
+		await client.listRecipes(RESOLVED);
 		expect(fetch.mock.calls.length).toBe(n);
 
 		const fetch0 = router(listRoutes);
@@ -109,9 +120,9 @@ describe('MealieClient', () => {
 			fetch: fetch0,
 			cacheTtlMs: 0
 		});
-		await c0.listRecipes();
+		await c0.listRecipes(RESOLVED);
 		const n0 = fetch0.mock.calls.length;
-		await c0.listRecipes();
+		await c0.listRecipes(RESOLVED);
 		expect(fetch0.mock.calls.length).toBe(2 * n0);
 	});
 
@@ -132,7 +143,7 @@ describe('MealieClient', () => {
 			return json(full(p.split('/').pop()!));
 		});
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
-		const res = await client.listRecipes();
+		const res = await client.listRecipes(RESOLVED);
 		expect(res.recipes).toHaveLength(12);
 		expect(peak).toBeLessThanOrEqual(5);
 		expect(peak).toBeGreaterThan(1);
@@ -224,5 +235,28 @@ describe('MealieClient', () => {
 		const fetch = router(listRoutes);
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
 		expect([...(await client.favoriteRecipeIds())]).toEqual(['id-a']);
+	});
+
+	it('lists the tags and categories of Mealie', async () => {
+		const fetch = router({
+			'GET /api/organizers/tags': () =>
+				json({ items: [{ id: 't1', name: 'Legumbre', slug: 'legumbre' }] }),
+			'GET /api/organizers/categories': () =>
+				json({ items: [{ id: 'c1', name: 'Plato principal', slug: 'plato-principal' }] })
+		});
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		expect(await client.listOrganizers()).toEqual({
+			tags: [{ id: 't1', name: 'Legumbre', slug: 'legumbre' }],
+			categories: [{ id: 'c1', name: 'Plato principal', slug: 'plato-principal' }]
+		});
+	});
+
+	it('reads the recipes again when the tags in use change', async () => {
+		const fetch = router(listRoutes);
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		expect((await client.listRecipes(RESOLVED)).recipes).toHaveLength(2);
+		const noMain = { ...RESOLVED, mainCategory: null };
+		expect((await client.listRecipes(noMain)).recipes).toHaveLength(0);
+		expect((await client.listRecipes(RESOLVED)).recipes).toHaveLength(2);
 	});
 });

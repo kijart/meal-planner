@@ -1,7 +1,9 @@
 import { PROTEIN_TAGS, REQUIREMENT_TAGS, type TagConcept } from '../../core/types';
+import type { ResolvedTags } from '../../core/tag-map';
 import type { Ingredient, Recipe, RecipeIssue, RecipeProblem } from '../../core/types';
 
-interface Slugged {
+interface Organized {
+	id?: string;
 	slug: string;
 }
 
@@ -9,8 +11,8 @@ export interface MealieRecipeSummary {
 	id: string;
 	slug: string;
 	name: string;
-	recipeCategory: Slugged[];
-	tags: Slugged[];
+	recipeCategory: Organized[];
+	tags: Organized[];
 	image?: string | null;
 }
 
@@ -32,22 +34,11 @@ export interface MealieRecipeOut extends MealieRecipeSummary {
 	recipeInstructions?: { text?: string | null }[] | null;
 }
 
-// The household's Mealie tags for each concept (replaced by the per-household map).
-const MEALIE_SLUGS: Record<TagConcept, string> = {
-	legumes: 'legumbre',
-	fish: 'pescado',
-	'oily-fish': 'pescado-azul',
-	eggs: 'huevo',
-	meat: 'carne',
-	'white-meat': 'carne-blanca',
-	'baby-safe': 'apto-bebe',
-	'low-salt': 'bajo-en-sal'
-};
-
-export const MAIN_CATEGORY = 'plato-principal';
-
-export function isEligible(r: Pick<MealieRecipeSummary, 'recipeCategory'>): boolean {
-	return (r.recipeCategory ?? []).some((c) => c.slug === MAIN_CATEGORY);
+export function isEligible(
+	r: Pick<MealieRecipeSummary, 'recipeCategory'>,
+	resolved: ResolvedTags
+): boolean {
+	return (r.recipeCategory ?? []).some((c) => c.id === resolved.mainCategory);
 }
 
 export function parseNonNegInt(v: unknown): number | null {
@@ -89,17 +80,19 @@ export function recipeServingsOf(
 
 export function mapRecipe(
 	raw: MealieRecipeOut,
-	favoriteIds: Set<string>
+	favoriteIds: Set<string>,
+	resolved: ResolvedTags
 ): { recipe: Recipe } | { issue: RecipeIssue } | null {
-	if (!isEligible(raw)) return null;
+	if (!isEligible(raw, resolved)) return null;
 
 	const extras = raw.extras ?? {};
 	const fridgeDays = parseNonNegInt(extras.fridge_days);
 	const freezable = parseBool(extras.freezable);
 	const servings = recipeServingsOf(raw);
-	const slugs = new Set(raw.tags.map((t) => t.slug));
-	const tags = PROTEIN_TAGS.filter((t) => slugs.has(MEALIE_SLUGS[t]));
-	const requirements = REQUIREMENT_TAGS.filter((t) => slugs.has(MEALIE_SLUGS[t]));
+	const ids = new Set(raw.tags.map((t) => t.id));
+	const has = (c: TagConcept) => resolved.tags[c] !== null && ids.has(resolved.tags[c]!);
+	const tags = PROTEIN_TAGS.filter(has);
+	const requirements = REQUIREMENT_TAGS.filter(has);
 
 	const problems: RecipeProblem[] = [];
 	if (fridgeDays === null) problems.push('fridgeDays');

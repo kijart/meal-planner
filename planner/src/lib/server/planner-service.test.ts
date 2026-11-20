@@ -31,6 +31,7 @@ import {
 	clearSummary
 } from './planner-service';
 import { resolveWeek } from './week-context';
+import type { Organizers } from '../core/tag-map';
 
 const SPANISH = defaultConfig('es');
 const WEEK = '2026-11-15';
@@ -111,7 +112,23 @@ interface FakeOptions {
 	issues?: RecipeIssue[];
 	listError?: Error;
 	pingError?: Error;
+	organizers?: Organizers;
 }
+
+// Every concept found by name, as in a household tagged like the planner expects.
+const ALL_ORGANIZERS: Organizers = {
+	tags: [
+		'legumbre',
+		'pescado',
+		'pescado-azul',
+		'huevo',
+		'carne',
+		'carne-blanca',
+		'apto-bebe',
+		'bajo-en-sal'
+	].map((slug) => ({ id: slug, name: slug, slug })),
+	categories: [{ id: 'plato-principal', name: 'plato-principal', slug: 'plato-principal' }]
+};
 
 function fakeClient(opts: FakeOptions = {}) {
 	const log: string[] = [];
@@ -123,6 +140,10 @@ function fakeClient(opts: FakeOptions = {}) {
 		async ping() {
 			if (opts.pingError) throw opts.pingError;
 			return { groupSlug: 'home' };
+		},
+		async listOrganizers() {
+			if (opts.listError) throw opts.listError;
+			return opts.organizers ?? ALL_ORGANIZERS;
 		},
 		async listRecipes() {
 			if (opts.listError) throw opts.listError;
@@ -482,6 +503,15 @@ describe('week page service', () => {
 		expect(view.groupSlug).toBeNull();
 		expect(view.mealieError).toBeNull();
 		expect(view.recipes).toHaveLength(LIBRARY.length);
+	});
+
+	it('loadWeek lists the concepts the household needs and has no Mealie tag for', async () => {
+		const view = await loadWeek(
+			libraryDeps({ organizers: { tags: ALL_ORGANIZERS.tags.slice(1), categories: [] } }),
+			WEEK
+		);
+		expect(view.unresolved).toEqual(['mainCategory', 'legumes']);
+		expect((await loadWeek(libraryDeps(), WEEK)).unresolved).toEqual([]);
 	});
 
 	it('loadWeek rethrows non-Mealie errors', async () => {

@@ -6,6 +6,7 @@
  *   401; in "reject" creating a meal plan entry returns 422 (as for a deleted recipe)
  * - POST /__reset: back to the initial mode, clears recorded calls and generated ids
  * - GET /__calls: the recorded calls, oldest first
+ * - POST /__hide {"slugs":[...]}: tags and categories with those slugs disappear until /__reset
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -21,8 +22,13 @@ interface FixtureRecipe {
 	id: string;
 	slug: string;
 	name: string;
-	recipeCategory: unknown[];
-	tags: unknown[];
+	recipeCategory: Organizer[];
+	tags: Organizer[];
+}
+interface Organizer {
+	id: string;
+	name: string;
+	slug: string;
 }
 
 const PORT = Number(process.env.MOCK_PORT ?? 9926);
@@ -36,6 +42,7 @@ const recipes = JSON.parse(
 	readFileSync(new URL('./fixtures/recipes.json', import.meta.url), 'utf8')
 ) as FixtureRecipe[];
 
+let hidden = new Set<string>();
 const initialMode = parseMode(process.env.MOCK_MODE ?? 'ok');
 if (!initialMode) throw new Error(`MOCK_MODE must be one of: ${MODES.join(', ')}`);
 let mode: Mode = initialMode;
@@ -83,6 +90,14 @@ function handleApi(
 				groupSlug: GROUP_SLUG,
 				householdId: HOUSEHOLD_ID
 			});
+		}
+		const organizers = /^\/api\/organizers\/(tags|categories)$/.exec(path)?.[1];
+		if (organizers) {
+			const all = recipes.flatMap((r) => (organizers === 'tags' ? r.tags : r.recipeCategory));
+			const items = [...new Map(all.map((o) => [o.id, o])).values()]
+				.filter((o) => !hidden.has(o.slug))
+				.map(({ id, name, slug }) => ({ id, name, slug }));
+			return send(res, 200, { page: 1, per_page: -1, total: items.length, total_pages: 1, items });
 		}
 		if (path === '/api/recipes' && query.has('queryFilter')) {
 			if (query.get('queryFilter') !== `favoritedBy.householdId = "${HOUSEHOLD_ID}"`)
@@ -132,9 +147,14 @@ const server = createServer(async (req, res) => {
 		mode = next;
 		return send(res, 200, { mode });
 	}
+	if (path === '/__hide' && method === 'POST') {
+		hidden = new Set((body as { slugs?: string[] } | null)?.slugs ?? []);
+		return send(res, 200, { hidden: [...hidden] });
+	}
 	if (path === '/__reset' && method === 'POST') {
 		mode = initialMode;
 		calls = [];
+		hidden = new Set();
 		nextPlanId = 1;
 		return send(res, 200, { mode });
 	}

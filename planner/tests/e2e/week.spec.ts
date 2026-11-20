@@ -867,3 +867,20 @@ test.describe('dish detail', () => {
 		});
 	});
 });
+
+test('a concept without a Mealie tag shows what to choose in Settings', async ({
+	page,
+	request
+}) => {
+	await request.post(`${MOCK}/__hide`, { data: { slugs: ['huevo', 'plato-principal'] } });
+	await open(page);
+	await expect(
+		page.getByText('Falta la categoría de Mealie de los platos principales')
+	).toBeVisible();
+	await expect(
+		page.getByText('«Huevo» no tiene etiqueta de Mealie: elígela en Ajustes → Etiquetas de Mealie.')
+	).toBeVisible();
+	await expect(
+		page.getByRole('link', { name: 'Ajustes → Etiquetas de Mealie' }).first()
+	).toHaveAttribute('href', '/settings#mealie-tags');
+});
