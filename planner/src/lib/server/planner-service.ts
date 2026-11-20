@@ -9,7 +9,7 @@ import { dishIngredients, type DishIngredients } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { meetsRequirements } from '../core/requirements';
 import { plannedSlots, secondDay } from '../core/week-days';
-import { LANGUAGES, defaultConfig } from '../core/types';
+import { defaultConfig } from '../core/types';
 import { messagesFor, type Messages } from '../i18n';
 import type {
 	FreezerItem,
@@ -559,10 +559,8 @@ function settingsIssue(
 export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): SettingsResult {
 	const errors: Record<string, string> = {};
 	const tags = input.quotas.map((q) => q.tag);
-	// Errors speak the language being saved, so a switch shows its errors in the new language.
-	const m = messagesFor(
-		LANGUAGES.includes(input.language) ? input.language : getConfig(deps.db).language
-	);
+	// A failed save keeps the page in the stored language, so its errors must match it.
+	const m = messagesFor(getConfig(deps.db).language);
 	const parsed = householdConfigSchema.safeParse(input);
 	if (!parsed.success)
 		for (const issue of parsed.error.issues) {

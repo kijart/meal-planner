@@ -1013,6 +1013,14 @@ describe('settings', () => {
 		expect((await loadSettings(d)).config.requirements).toEqual([]);
 	});
 
+	it('a failed save that also switches language keeps its errors in the current language', () => {
+		const db = spanishDb();
+		const d = { db, client: fakeClient().client, today: TODAY };
+		const r = saveSettings(d, { ...SPANISH, language: 'en', members: [] });
+		expect(r).toMatchObject({ ok: false, errors: { members: 'Añade al menos un miembro' } });
+		expect(getConfig(db).language).toBe('es');
+	});
+
 	it('importSettings reads a file without a language as Spanish and keeps a given one', () => {
 		const db = openDb(':memory:');
 		const { language: _l, ...old } = SPANISH; // eslint-disable-line @typescript-eslint/no-unused-vars
