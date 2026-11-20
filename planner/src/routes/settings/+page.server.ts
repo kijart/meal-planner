@@ -33,6 +33,7 @@ function num(raw: string): number {
 }
 
 export interface SettingsValues {
+	language: string;
 	members: { name: string; factor: string }[];
 	quotas: Record<string, string>;
 	plannedMeals: string[]; // "weekday-meal", e.g. "1-lunch"
@@ -52,6 +53,8 @@ function readValues(data: FormData): SettingsValues {
 		.map(Number)
 		.sort((a, b) => a - b);
 	return {
+		// A form without the selector (a tab opened before it existed) keeps the stored language.
+		language: data.has('language') ? text('language') : getConfig(plannerDeps().db).language,
 		members: indexes.map((i) => ({
 			name: text(`members.${i}.name`),
 			factor: text(`members.${i}.factor`)
@@ -72,6 +75,7 @@ function readValues(data: FormData): SettingsValues {
 
 function toConfig(v: SettingsValues): HouseholdConfig {
 	return {
+		language: v.language as HouseholdConfig['language'],
 		members: v.members.map((m) => ({ name: m.name, factor: num(m.factor) })),
 		quotas: TAGS.map((tag) => ({ tag, count: num(v.quotas[tag]) })),
 		plannedMeals: v.plannedMeals.map((m) => {

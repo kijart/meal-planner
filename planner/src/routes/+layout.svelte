@@ -7,9 +7,12 @@
 	import { liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import { pageBusy } from '#lib/ui/page-busy.svelte.ts';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
+	import { i18n, setI18n } from '#lib/i18n/index.ts';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
+	setI18n(() => data.language);
+	const t = i18n();
 
 	// Fast navigations stay quiet: only show progress once one has dragged on.
 	let slowNavigation = $state(false);
@@ -25,7 +28,7 @@
 	const busy = $derived(pageBusy.active || slowNavigation);
 </script>
 
-<a class="skip-link" href="#main">Saltar al contenido</a>
+<a class="skip-link" href="#main">{t.m.app.skipLink}</a>
 <header>
 	<a class="brand" href={resolve('/week')}>
 		<img src={asset('logo.svg')} alt="" width="32" height="32" />

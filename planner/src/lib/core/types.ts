@@ -52,7 +52,11 @@ export interface Quota {
 	tag: ProteinTag;
 	count: number;
 }
+export const LANGUAGES = ['en', 'es'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
 export interface HouseholdConfig {
+	language: Language;
 	members: Member[];
 	quotas: Quota[];
 	plannedMeals: MealTime[];
@@ -110,13 +114,14 @@ export const LEGACY_SLOTS: Slot[] = [
 	{ day: 6, meal: 'dinner' }
 ];
 
-export const DEFAULT_CONFIG: HouseholdConfig = {
-	members: [
-		{ name: 'Adulto 1', factor: 1.0 },
-		{ name: 'Adulto 2', factor: 1.3 },
-		{ name: 'Niño (4)', factor: 0.5 },
-		{ name: 'Bebé (1)', factor: 0.3 }
-	],
+const MEMBER_NAMES: Record<Language, string[]> = {
+	en: ['Adult 1', 'Adult 2', 'Child (4)', 'Baby (1)'],
+	es: ['Adulto 1', 'Adulto 2', 'Niño (4)', 'Bebé (1)']
+};
+
+export const defaultConfig = (language: Language): HouseholdConfig => ({
+	language,
+	members: [1.0, 1.3, 0.5, 0.3].map((factor, i) => ({ name: MEMBER_NAMES[language][i], factor })),
 	quotas: [
 		{ tag: 'legumbre', count: 3 },
 		{ tag: 'pescado-azul', count: 1 },
@@ -140,4 +145,6 @@ export const DEFAULT_CONFIG: HouseholdConfig = {
 	favoriteWeight: 2,
 	repeatWeight: 2,
 	requirements: ['apto-bebe']
-};
+});
+
+export const DEFAULT_CONFIG: HouseholdConfig = defaultConfig('en');

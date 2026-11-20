@@ -988,6 +988,16 @@ describe('settings', () => {
 		expect((await loadSettings(d)).config.requirements).toEqual([]);
 	});
 
+	it('importSettings reads a file without a language as Spanish and keeps a given one', () => {
+		const db = openDb(':memory:');
+		const { language: _l, ...old } = DEFAULT_CONFIG; // eslint-disable-line @typescript-eslint/no-unused-vars
+		const d = { db, client: fakeClient().client, today: TODAY };
+		expect(importSettings(d, JSON.stringify(old)).ok).toBe(true);
+		expect(getConfig(db).language).toBe('es');
+		expect(importSettings(d, JSON.stringify({ ...old, language: 'en' })).ok).toBe(true);
+		expect(getConfig(db).language).toBe('en');
+	});
+
 	it('importSettings fills requirements for an old file and rejects an unknown tag', async () => {
 		const d = deps();
 		const old: Partial<HouseholdConfig> = config({ requirements: [] });

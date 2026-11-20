@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { SPANISH, storeConfig } from './config-db';
 
 const MOCK = 'http://localhost:9926';
 
@@ -11,7 +12,7 @@ test.beforeEach(async ({ request }) => {
 	// The app opens (and migrates) its database lazily: touch a page first.
 	await request.get('/settings');
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
-	db.prepare('DELETE FROM config').run();
+	storeConfig(db);
 	db.close();
 });
 
@@ -712,4 +713,19 @@ test.describe('clearing data', () => {
 			expect(counts()).toEqual({ weeks: 0, freezer: 1 });
 		});
 	});
+});
+
+test('the page language follows the household language', async ({ page }) => {
+	await open(page);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
+	storeConfig(db, { ...SPANISH, language: 'en' });
+	try {
+		await open(page);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+		await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveCount(1);
+	} finally {
+		storeConfig(db);
+		db.close();
+	}
 });

@@ -582,6 +582,8 @@ export function importSettings(deps: PlannerDeps, jsonText: string): SettingsRes
 	} catch {
 		return invalid;
 	}
+	// Files exported before languages existed come from the Spanish-only planner.
+	if (raw && typeof raw === 'object' && !('language' in raw)) raw = { ...raw, language: 'es' };
 	const parsed = householdConfigSchema.safeParse(upgradeConfig(raw));
 	if (!parsed.success) return invalid;
 	saveConfig(deps.db, parsed.data as HouseholdConfig);

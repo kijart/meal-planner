@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { DEFAULT_CONFIG, LEGACY_SLOTS, REQUIREMENT_TAGS } from '../../core/types';
+import { DEFAULT_CONFIG, LANGUAGES, LEGACY_SLOTS, REQUIREMENT_TAGS } from '../../core/types';
 import type { HouseholdConfig, MealTime, Slot, Weekday } from '../../core/types';
 
 const allDistinct = (keys: string[]) => new Set(keys).size === keys.length;
@@ -10,6 +10,7 @@ export const NO_MEALS = 'Marca al menos una comida';
 
 export const householdConfigSchema = z
 	.object({
+		language: z.enum(LANGUAGES),
 		members: z
 			.array(z.object({ name: z.string().trim().min(1), factor: z.number().positive() }))
 			.min(1),
@@ -79,7 +80,11 @@ export function getConfig(db: DatabaseSync): HouseholdConfig {
 	if (!row) return DEFAULT_CONFIG;
 	// Configs saved before requirements existed keep the original apto-bebe rule.
 	const stored = upgradeConfig(JSON.parse(row.json)) as HouseholdConfig;
-	return { ...stored, requirements: stored.requirements ?? DEFAULT_CONFIG.requirements };
+	return {
+		...stored,
+		language: stored.language ?? 'es',
+		requirements: stored.requirements ?? DEFAULT_CONFIG.requirements
+	};
 }
 
 export function deleteConfig(db: DatabaseSync): void {

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_CONFIG } from '../../core/types';
+import { DEFAULT_CONFIG, defaultConfig } from '../../core/types';
 import type { PlannedSlot, WeekPlan } from '../../core/types';
 import { openDb } from './db';
 import { migrations } from './migrations';
@@ -111,6 +111,39 @@ describe('openDb', () => {
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
+	});
+});
+
+describe('language', () => {
+	it('a new install defaults to English with English member names', () => {
+		const db = openDb(':memory:');
+		expect(getConfig(db).language).toBe('en');
+		expect(getConfig(db).members[0].name).toBe('Adult 1');
+		expect(defaultConfig('es').members.map((m) => m.name)).toEqual([
+			'Adulto 1',
+			'Adulto 2',
+			'Niño (4)',
+			'Bebé (1)'
+		]);
+	});
+
+	it('a config stored before languages existed becomes Spanish', () =>
+		withDir((dir) => {
+			const path = join(dir, 'planner.db');
+			const old = new DatabaseSync(path);
+			for (const m of migrations.slice(0, 3)) old.exec(m);
+			old.exec('PRAGMA user_version = 3');
+			const { language: _l, ...stored } = defaultConfig('es'); // eslint-disable-line @typescript-eslint/no-unused-vars
+			old.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(stored));
+			old.close();
+			const db = openDb(path);
+			expect(getConfig(db).language).toBe('es');
+			db.close();
+		}));
+
+	it('rejects an unknown language', () => {
+		const db = openDb(':memory:');
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, language: 'fr' as 'en' })).toThrow();
 	});
 });
 

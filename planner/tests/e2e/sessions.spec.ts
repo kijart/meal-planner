@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
 import { weekHeading } from '../../src/lib/ui/labels';
-import { DEFAULT_CONFIG } from '../../src/lib/core/types';
+import { SPANISH, storeConfig } from './config-db';
 
 const MOCK = 'http://localhost:9926';
 
@@ -159,15 +159,12 @@ test('baby notes disappear when "Aptas para bebé" is off', async ({ page, reque
 	await expect(page.getByText(/^Para el bebé:/).first()).toBeVisible();
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	try {
-		db.prepare('DELETE FROM config').run();
-		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
-			JSON.stringify({ ...DEFAULT_CONFIG, requirements: [] })
-		);
+		storeConfig(db, { ...SPANISH, requirements: [] });
 		await page.goto('/sessions', { waitUntil: 'networkidle' });
 		await expect(page.getByRole('heading', { name: 'Qué cocinar' }).first()).toBeVisible();
 		await expect(page.getByText(/^Para el bebé:/)).toHaveCount(0);
 	} finally {
-		db.prepare('DELETE FROM config').run();
+		storeConfig(db);
 		db.close();
 	}
 });
@@ -331,10 +328,7 @@ test('a week from before changing the main day says so', async ({ page, request 
 	await seedWeek(request);
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	try {
-		db.prepare('DELETE FROM config').run();
-		db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
-			JSON.stringify({ ...DEFAULT_CONFIG, mainSessionDay: 6, secondSessionDay: 2 })
-		);
+		storeConfig(db, { ...SPANISH, mainSessionDay: 6, secondSessionDay: 2 });
 		await page.goto(`/sessions?week=${CURRENT_WEEK}`, { waitUntil: 'networkidle' });
 		await expect(
 			page.getByText(
@@ -342,7 +336,7 @@ test('a week from before changing the main day says so', async ({ page, request 
 			)
 		).toBeVisible();
 	} finally {
-		db.prepare('DELETE FROM config').run();
+		storeConfig(db);
 		db.close();
 	}
 });

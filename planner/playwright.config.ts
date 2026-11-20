@@ -2,14 +2,20 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { seedDataDir } from './tests/e2e/config-db';
 
 const MOCK_URL = 'http://localhost:9926';
 const MEALIE_ENV = { MEALIE_URL: MOCK_URL, MEALIE_TOKEN: 'test-token', MEALIE_CACHE_TTL_MS: '0' };
 
 // A fresh database for every run. The config is evaluated by the runner and by each worker, so the
 // directory is created once and handed down through the environment.
-process.env.PLANNER_E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'planner-e2e-'));
-process.env.PLANNER_E2E_AUTH_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'planner-e2e-auth-'));
+function dataDir(prefix: string): string {
+	const dir = mkdtempSync(join(tmpdir(), prefix));
+	seedDataDir(dir);
+	return dir;
+}
+process.env.PLANNER_E2E_DATA_DIR ??= dataDir('planner-e2e-');
+process.env.PLANNER_E2E_AUTH_DATA_DIR ??= dataDir('planner-e2e-auth-');
 
 export default defineConfig({
 	testDir: 'tests/e2e',

@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { addDays, currentWeekStart, todayIn } from '../../src/lib/core/dates';
 import { weekHeading } from '../../src/lib/ui/labels';
-import { DEFAULT_CONFIG } from '../../src/lib/core/types';
+import { SPANISH, storeConfig } from './config-db';
 
 const MOCK = 'http://localhost:9926';
 const MONDAY_DINNER = '1-dinner';
@@ -497,17 +497,13 @@ test('a Saturday week shows Saturday first and weekday lunches', async ({ page, 
 	await request.get('/week');
 	const weekStart = currentWeekStart(todayIn('Europe/Madrid'), 6);
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
-	db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
-		JSON.stringify({
-			...DEFAULT_CONFIG,
-			mainSessionDay: 6,
-			secondSessionDay: 2,
-			plannedMeals: [...DEFAULT_CONFIG.plannedMeals, { weekday: 1, meal: 'lunch' }],
-			quotas: DEFAULT_CONFIG.quotas.map((q) =>
-				q.tag === 'legumbre' ? { ...q, count: q.count + 1 } : q
-			)
-		})
-	);
+	storeConfig(db, {
+		...SPANISH,
+		mainSessionDay: 6,
+		secondSessionDay: 2,
+		plannedMeals: [...SPANISH.plannedMeals, { weekday: 1, meal: 'lunch' }],
+		quotas: SPANISH.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: q.count + 1 } : q))
+	});
 	try {
 		await page.goto(`/week?week=${weekStart}`, { waitUntil: 'networkidle' });
 		await submit(page, page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }));
@@ -518,7 +514,7 @@ test('a Saturday week shows Saturday first and weekday lunches', async ({ page, 
 		await expect(monday.getByRole('button', { name: 'Cambiar comida del lunes' })).toBeVisible();
 		await expect(page.getByText('Libre', { exact: true })).toHaveCount(0);
 	} finally {
-		db.prepare('DELETE FROM config').run();
+		storeConfig(db);
 		db.prepare('DELETE FROM weeks WHERE week_start = ?').run(weekStart);
 		db.close();
 	}
@@ -528,9 +524,7 @@ test('a week from before changing the main day is read-only history', async ({ p
 	const sunday = addDays(CURRENT_WEEK, 84);
 	await seedPlan(request, sunday);
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
-	db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
-		JSON.stringify({ ...DEFAULT_CONFIG, mainSessionDay: 6, secondSessionDay: 2 })
-	);
+	storeConfig(db, { ...SPANISH, mainSessionDay: 6, secondSessionDay: 2 });
 	try {
 		await page.goto(`/week?week=${sunday}`, { waitUntil: 'networkidle' });
 		await expect(
@@ -548,7 +542,7 @@ test('a week from before changing the main day is read-only history', async ({ p
 			new RegExp(`week=${addDays(sunday, 6)}$`)
 		);
 	} finally {
-		db.prepare('DELETE FROM config').run();
+		storeConfig(db);
 		db.prepare('DELETE FROM weeks WHERE week_start = ?').run(sunday);
 		db.close();
 	}
@@ -559,9 +553,7 @@ test('an action on a week that is no longer valid changes nothing', async ({ req
 	const sunday = addDays(CURRENT_WEEK, 91);
 	const saturday = currentWeekStart(todayIn('Europe/Madrid'), 6);
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
-	db.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(
-		JSON.stringify({ ...DEFAULT_CONFIG, mainSessionDay: 6, secondSessionDay: 2 })
-	);
+	storeConfig(db, { ...SPANISH, mainSessionDay: 6, secondSessionDay: 2 });
 	try {
 		const res = await request.post(`/week?/generate&week=${sunday}`, {
 			headers: { origin: 'http://localhost:4173' },
@@ -572,7 +564,7 @@ test('an action on a week that is no longer valid changes nothing', async ({ req
 		expect(await res.text()).toContain('Esta semana ya no está en el planificador');
 		expect(db.prepare('SELECT 1 FROM weeks WHERE week_start = ?').get(saturday)).toBeUndefined();
 	} finally {
-		db.prepare('DELETE FROM config').run();
+		storeConfig(db);
 		db.close();
 	}
 });
