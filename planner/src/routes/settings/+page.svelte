@@ -88,9 +88,28 @@
 		clearForm && 'targets' in clearForm ? (clearForm.targets ?? []) : []
 	);
 	const CLEAR_OPTIONS = ['weeks', 'freezer', 'config'] as const;
-	const showConfirm = $derived(clearTargets.length > 0 && !cleared);
+	let cancelled = $state(false);
+	const showConfirm = $derived(clearTargets.length > 0 && !cleared && !cancelled);
 	let confirmHeading: HTMLHeadingElement | undefined = $state();
 	const previewing = createPending({ after: () => confirmHeading?.focus() });
+	// Checking what would be cleared changes nothing: keep the household fields as typed.
+	const previewSubmit: SubmitFunction = async (input) => {
+		const done = await previewing.submit(input);
+		return (
+			done && ((opts) => done({ ...opts, update: () => opts.update({ invalidateAll: false }) }))
+		);
+	};
+	let clearOpen = $state(untrack(() => Boolean(clearForm)));
+	$effect(() => {
+		if (!clearForm) return;
+		clearOpen = true;
+		cancelled = false;
+	});
+	function cancelClear(event: MouseEvent) {
+		event.preventDefault();
+		cancelled = true;
+		document.querySelector<HTMLElement>('#clear-data > summary')?.focus();
+	}
 	let clearDone: HTMLParagraphElement | undefined = $state();
 	// The confirmation panel goes away: focus the outcome, or the panel again after a failure.
 	const clearing = createPending({
@@ -805,9 +824,10 @@
 	</SettingsSection>
 
 	<SettingsSection
+		id="clear-data"
 		title={t.m.settings.clear}
 		summary={t.m.settings.clearSummary}
-		open={Boolean(clearForm)}
+		bind:open={clearOpen}
 	>
 		{#if cleared}
 			<p class="done" tabindex="-1" bind:this={clearDone}>{t.l.clearedText(cleared)}</p>
@@ -846,11 +866,11 @@
 							working={t.m.settings.clearing}
 						/></button
 					>
-					<a href={resolve('/settings')}>{t.m.common.cancel}</a>
+					<a href="{resolve('/settings')}#clear-data" onclick={cancelClear}>{t.m.common.cancel}</a>
 				</form>
 			</div>
 		{:else}
-			<form method="POST" action="?/clearPreview" use:enhance={previewing.submit}>
+			<form method="POST" action="?/clearPreview" use:enhance={previewSubmit}>
 				<fieldset>
 					<legend>{t.m.settings.whatToClear}</legend>
 					{#each CLEAR_OPTIONS as value (value)}

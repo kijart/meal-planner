@@ -809,6 +809,24 @@ test.describe('clearing data', () => {
 		expect(counts()).toEqual({ weeks: 1, freezer: 1 });
 	});
 
+	test('cancel goes back to the open section', async ({ page }) => {
+		await open(page);
+		await preview(page, ['Semanas']);
+		await section(page).getByRole('link', { name: 'Cancelar' }).click();
+		await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toHaveCount(0);
+		await expect(section(page)).toHaveAttribute('open', '');
+		await expect(section(page).locator('summary')).toBeFocused();
+	});
+
+	test('checking what to clear keeps unsaved household changes', async ({ page }) => {
+		await open(page);
+		await openSection(page, 'Familia');
+		await member(page, 1).getByLabel('Nombre').fill('Sin guardar');
+		await preview(page, ['Semanas']);
+		await expect(page.getByRole('heading', { name: '¿Borrar estos datos?' })).toBeFocused();
+		await expect(member(page, 1).getByLabel('Nombre')).toHaveValue('Sin guardar');
+	});
+
 	test('a Mealie failure deletes nothing', async ({ page, request }) => {
 		await open(page);
 		await preview(page, ['Semanas', 'Congelador']);
