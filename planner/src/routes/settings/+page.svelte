@@ -174,9 +174,9 @@
 		target?.focus();
 	}
 	function anchorOf(key: string): string {
-		if (key === 'total') return 'reparto';
+		if (key === 'total') return 'quotas';
 		if (key === 'plannedMeals') return 'planned-meals';
-		if (key === 'members') return 'familia';
+		if (key === 'members') return 'family';
 		if (VARIETY_KEYS.includes(key) || COOKING_KEYS.includes(key)) return key;
 		const person = /^members\.(\d+)\.(name|factor)$/.exec(key);
 		if (person) return `member-${members[Number(person[1])]?.key}-${person[2]}`;
@@ -223,14 +223,14 @@
 		themeForm?.requestSubmit();
 	}
 
-	type Section = 'familia' | 'reparto' | 'cocina' | 'variedad' | 'recetas' | 'etiquetas';
+	type Section = 'family' | 'quotas' | 'cooking' | 'variety' | 'recipes' | 'mealieTags';
 	function sectionOf(key: string): Section | null {
-		if (key.startsWith('members')) return 'familia';
-		if (key.startsWith('quota') || key === 'total' || key === 'plannedMeals') return 'reparto';
-		if (COOKING_KEYS.includes(key)) return 'cocina';
-		if (VARIETY_KEYS.includes(key)) return 'variedad';
-		if (key.startsWith('mealie.')) return 'etiquetas';
-		return key === 'requirements' ? 'recetas' : null;
+		if (key.startsWith('members')) return 'family';
+		if (key.startsWith('quota') || key === 'total' || key === 'plannedMeals') return 'quotas';
+		if (COOKING_KEYS.includes(key)) return 'cooking';
+		if (VARIETY_KEYS.includes(key)) return 'variety';
+		if (key.startsWith('mealie.')) return 'mealieTags';
+		return key === 'requirements' ? 'recipes' : null;
 	}
 	const withErrors = (keys: string[]) => {
 		const open: Partial<Record<Section, boolean>> = {};
@@ -241,12 +241,12 @@
 		return open;
 	};
 	let opened: Record<Section, boolean> = $state({
-		familia: false,
-		reparto: false,
-		cocina: false,
-		variedad: false,
-		recetas: false,
-		etiquetas: false,
+		family: false,
+		quotas: false,
+		cooking: false,
+		variety: false,
+		recipes: false,
+		mealieTags: false,
 		...untrack(() => withErrors(Object.keys(errors)))
 	});
 	$effect(() => {
@@ -261,7 +261,7 @@
 	// Semana links to /settings#mealie-tags: open the section the link points at.
 	afterNavigate(async ({ to }) => {
 		if (to?.url.hash !== '#mealie-tags') return;
-		opened.etiquetas = true;
+		opened.mealieTags = true;
 		await tick();
 		document.getElementById('mealie-tags')?.scrollIntoView();
 	});
@@ -353,13 +353,9 @@
 		<SettingsSection
 			title={t.m.settings.family}
 			summary={t.l.familySummary(members.map((m) => ({ factor: parse(m.factor) })))}
-			bind:open={opened.familia}
+			bind:open={opened.family}
 		>
-			<fieldset
-				id="familia"
-				tabindex="-1"
-				aria-describedby={describedBy('members', 'members-hint')}
-			>
+			<fieldset id="family" tabindex="-1" aria-describedby={describedBy('members', 'members-hint')}>
 				<legend class="visually-hidden">{t.m.settings.family}</legend>
 				<p class="hint" id="members-hint">{t.m.settings.membersHint}</p>
 				{#if errors.members}<p class="error" id={errId('members')}>{errors.members}</p>{/if}
@@ -428,10 +424,10 @@
 		<SettingsSection
 			title={t.m.settings.quotas}
 			summary={t.m.settings.quotasSummary(quotaTotal, mealCount)}
-			bind:open={opened.reparto}
+			bind:open={opened.quotas}
 		>
 			<fieldset
-				id="reparto"
+				id="quotas"
 				tabindex="-1"
 				aria-describedby={[totalError ? 'quota-error' : null, 'quota-hint']
 					.filter(Boolean)
@@ -537,7 +533,7 @@
 				mainDay,
 				secondSessionDay === '' ? null : (Number(secondSessionDay) as Weekday)
 			)}
-			bind:open={opened.cocina}
+			bind:open={opened.cooking}
 		>
 			<fieldset>
 				<legend class="visually-hidden">{t.m.settings.cookingDays}</legend>
@@ -588,7 +584,7 @@
 				parse(String(favoriteWeight)),
 				parse(String(repeatWeight))
 			)}
-			bind:open={opened.variedad}
+			bind:open={opened.variety}
 		>
 			<fieldset>
 				<legend class="visually-hidden">{t.m.settings.variety}</legend>
@@ -651,7 +647,7 @@
 		<SettingsSection
 			title={t.m.settings.recipes}
 			summary={t.l.requirementsSummary(requirements as RequirementTag[])}
-			bind:open={opened.recetas}
+			bind:open={opened.recipes}
 		>
 			<fieldset
 				id={idOf('requirements')}
@@ -677,7 +673,7 @@
 			id="mealie-tags"
 			title={t.m.settings.mealieTags}
 			summary={t.m.settings.mealieTagsSummary(mealieChosen, TAG_CONCEPTS.length + 1)}
-			bind:open={opened.etiquetas}
+			bind:open={opened.mealieTags}
 		>
 			<fieldset aria-describedby="mealie-tags-hint">
 				<legend class="visually-hidden">{t.m.settings.mealieTags}</legend>
