@@ -21,13 +21,15 @@ const auth: Handle = ({ event, resolve }) => {
 	redirect(303, `/login?next=${encodeURIComponent(path + event.url.search)}`);
 };
 
-const theme: Handle = ({ event, resolve }) =>
-	resolve(event, {
-		// Read the cookie while rendering, so a theme just saved by a form action applies at once.
+const theme: Handle = ({ event, resolve }) => {
+	let lang: string | undefined;
+	return resolve(event, {
+		// Read while rendering, so a theme or language just saved by a form action applies at once.
 		transformPageChunk: ({ html }) =>
 			html
 				.replace('%theme%', themeAttribute(parseTheme(event.cookies.get(THEME_COOKIE))))
-				.replace('%lang%', getConfig(plannerDeps().db).language)
+				.replace('%lang%', () => (lang ??= getConfig(plannerDeps().db).language))
 	});
+};
 
 export const handle = sequence(auth, theme);

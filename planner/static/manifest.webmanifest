@@ -3,7 +3,6 @@
 	"short_name": "Meal Planner",
 	"start_url": "/week",
 	"display": "standalone",
-	"lang": "es",
 	"theme_color": "#1f6b45",
 	"background_color": "#ffffff",
 	"icons": [

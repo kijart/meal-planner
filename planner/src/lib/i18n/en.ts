@@ -112,6 +112,7 @@ export const en: Messages = {
 		noMembers: 'Add at least one person',
 		invalidMeal: 'Invalid meal',
 		pickDay: 'Choose a day',
+		pickLanguage: 'Choose a language',
 		pickOtherDay: 'Choose another day or ‘None’',
 		invalidRequirement: 'Invalid requirement',
 		invalidFile: 'Invalid settings file',
@@ -165,7 +166,7 @@ export const en: Messages = {
 	},
 	sessions: {
 		title: 'Cooking sessions',
-		draftNotice: 'Unconfirmed draft: confirm the week in',
+		draftNotice: 'Unconfirmed draft. To confirm it, go to',
 		goToWeek: 'Go to Week',
 		show: 'Show',
 		whatToCook: 'What to cook',

@@ -572,6 +572,8 @@ function settingsIssue(
 			return null; // the total is computed separately
 		case 'plannedMeals':
 			return ['plannedMeals', 'invalidMeal'];
+		case 'language':
+			return ['language', 'pickLanguage'];
 		case 'mainSessionDay':
 			return ['mainSessionDay', 'pickDay'];
 		case 'secondSessionDay':

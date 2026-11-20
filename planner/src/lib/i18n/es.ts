@@ -118,6 +118,7 @@ export const es = {
 		noMembers: 'Añade al menos un miembro',
 		invalidMeal: 'Comida no válida',
 		pickDay: 'Elige un día',
+		pickLanguage: 'Elige un idioma',
 		pickOtherDay: 'Elige otro día o «Ninguna»',
 		invalidRequirement: 'Requisito no válido',
 		invalidFile: 'Archivo de configuración no válido',

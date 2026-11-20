@@ -1146,7 +1146,7 @@ describe('settings', () => {
 		);
 	});
 
-	it('saveSettings rejects an empty member list, a bad meal and a bad session day', () => {
+	it('saveSettings rejects an empty member list, a bad meal, session day or language', () => {
 		expect(saveSettings(deps(), config({ members: [] }))).toMatchObject({
 			ok: false,
 			errors: { members: 'Añade al menos un miembro' }
@@ -1173,6 +1173,9 @@ describe('settings', () => {
 			ok: false,
 			errors: { secondSessionDay: 'Elige otro día o «Ninguna»' }
 		});
+		expect(
+			saveSettings(deps(), config({ language: 'fr' } as unknown as Partial<HouseholdConfig>))
+		).toMatchObject({ ok: false, errors: { language: 'Elige un idioma' } });
 	});
 
 	it('importSettings stores a valid file and rejects invalid JSON or schema', () => {

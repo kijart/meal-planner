@@ -343,11 +343,20 @@
 
 		<div class="field">
 			<label for="language">{t.m.settings.language}</label>
-			<select id="language" name="language" bind:value={language}>
+			<select
+				id="language"
+				name="language"
+				bind:value={language}
+				aria-invalid={invalid('language')}
+				aria-describedby={describedBy('language')}
+			>
 				{#each LANGUAGES as value (value)}
 					<option {value} lang={value}>{t.m.settings.languageNames[value]}</option>
 				{/each}
 			</select>
+			{#if errors.language}
+				<p class="error" id={errId('language')}>{errors.language}</p>
+			{/if}
 		</div>
 
 		<SettingsSection
