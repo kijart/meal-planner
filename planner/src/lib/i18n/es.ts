@@ -99,6 +99,7 @@ export const es = {
 		clearTargets: { weeks: 'semanas', freezer: 'congelador', config: 'configuración' }
 	},
 	errors: {
+		duplicateMealieTag: (name: string) => `Etiqueta repetida: ya se usa para «${name}»`,
 		duplicateTag: 'Hay etiquetas repetidas en el reparto',
 		duplicateSlot: 'Comida repetida',
 		noMeals: 'Marca al menos una comida',

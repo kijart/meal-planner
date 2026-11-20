@@ -8,9 +8,14 @@ import { sameSlot } from '../core/slot-key';
 import { dishIngredients, type DishIngredients } from '../core/forecast';
 import { buildSessions, type WeekSessions } from '../core/sessions';
 import { meetsRequirements } from '../core/requirements';
-import { resolveTagMap, unresolvedConcepts } from '../core/tag-map';
+import {
+	resolveTagMap,
+	unresolvedConcepts,
+	type Organizers,
+	type ResolvedTags
+} from '../core/tag-map';
 import { plannedSlots, secondDay } from '../core/week-days';
-import { defaultConfig } from '../core/types';
+import { TAG_CONCEPTS, defaultConfig } from '../core/types';
 import { messagesFor, type Messages } from '../i18n';
 import type {
 	FreezerItem,
@@ -516,21 +521,35 @@ export function removeFromFreezer(deps: PlannerDeps, id: number): void {
 export interface SettingsView {
 	config: HouseholdConfig;
 	mealie: { ok: true; groupSlug: string } | { ok: false; status: number | null };
+	/** Mealie's tags and categories to choose from, and what each concept resolves to; null offline. */
+	organizers: Organizers | null;
+	resolved: ResolvedTags | null;
 }
 
 export async function loadSettings(deps: PlannerDeps): Promise<SettingsView> {
 	const config = getConfig(deps.db);
-	try {
-		const { groupSlug } = await deps.client.ping();
-		return { config, mealie: { ok: true, groupSlug } };
-	} catch (e) {
-		if (!(e instanceof MealieError)) throw e;
-		return { config, mealie: { ok: false, status: e.status } };
-	}
+	const [ping, list] = await Promise.allSettled([deps.client.ping(), deps.client.listOrganizers()]);
+	for (const r of [ping, list])
+		if (r.status === 'rejected' && !(r.reason instanceof MealieError)) throw r.reason;
+	const organizers = list.status === 'fulfilled' ? list.value : null;
+	return {
+		config,
+		mealie:
+			ping.status === 'fulfilled'
+				? { ok: true, groupSlug: ping.value.groupSlug }
+				: { ok: false, status: (ping.reason as MealieError).status },
+		organizers,
+		resolved: organizers && resolveTagMap(config.mealie, organizers)
+	};
 }
 
 export type SettingsResult =
 	{ ok: true } | { ok: false; errors: Record<string, string>; formError?: string };
+
+const conceptName = (m: Messages, c: TagConcept) =>
+	c in m.tags
+		? m.tags[c as keyof Messages['tags']]
+		: m.requirements[c as keyof Messages['requirements']];
 
 function settingsIssue(
 	{ path, message }: { path: PropertyKey[]; message: string },
@@ -580,7 +599,15 @@ export function saveSettings(deps: PlannerDeps, input: HouseholdConfig): Setting
 	const total = input.quotas.reduce((sum, q) => sum + (Number.isFinite(q.count) ? q.count : 0), 0);
 	if (total !== input.plannedMeals.length)
 		errors.total = m.errors.total(input.plannedMeals.length, total);
-	if (!parsed.success || errors.total) return { ok: false, errors };
+	const usedBy = new Map<string, TagConcept>();
+	for (const c of TAG_CONCEPTS) {
+		const id = input.mealie?.tags?.[c];
+		if (!id) continue;
+		const first = usedBy.get(id);
+		if (first) errors[`mealie.${c}`] ??= m.errors.duplicateMealieTag(conceptName(m, first));
+		else usedBy.set(id, c);
+	}
+	if (!parsed.success || Object.keys(errors).length > 0) return { ok: false, errors };
 	const valid = parsed.data as HouseholdConfig;
 	saveConfig(deps.db, { ...valid, quotas: valid.quotas.filter((q) => q.count > 0) });
 	return { ok: true };

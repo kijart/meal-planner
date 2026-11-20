@@ -31,7 +31,7 @@ import {
 	clearSummary
 } from './planner-service';
 import { resolveWeek } from './week-context';
-import type { Organizers } from '../core/tag-map';
+import { resolveTagMap, type Organizers } from '../core/tag-map';
 
 const SPANISH = defaultConfig('es');
 const WEEK = '2026-11-15';
@@ -1067,7 +1067,27 @@ describe('settings', () => {
 	it('loadSettings returns the config and the group slug', async () => {
 		expect(await loadSettings(deps())).toEqual({
 			config: SPANISH,
-			mealie: { ok: true, groupSlug: 'home' }
+			mealie: { ok: true, groupSlug: 'home' },
+			organizers: ALL_ORGANIZERS,
+			resolved: resolveTagMap(SPANISH.mealie, ALL_ORGANIZERS)
+		});
+	});
+
+	it('loadSettings leaves the Mealie tags out when Mealie cannot list them', async () => {
+		const v = await loadSettings(deps({ listError: new MealieError('x', null) }));
+		expect(v.organizers).toBeNull();
+		expect(v.resolved).toBeNull();
+	});
+
+	it('saveSettings rejects the same Mealie tag for two concepts', () => {
+		const d = deps();
+		const mealie = {
+			...SPANISH.mealie,
+			tags: { ...SPANISH.mealie.tags, fish: 'pescado', 'oily-fish': 'pescado' }
+		};
+		expect(saveSettings(d, { ...SPANISH, mealie })).toEqual({
+			ok: false,
+			errors: { 'mealie.oily-fish': 'Etiqueta repetida: ya se usa para «Pescado»' }
 		});
 	});
 

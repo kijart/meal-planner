@@ -94,6 +94,7 @@ export const en: Messages = {
 		clearTargets: { weeks: 'weeks', freezer: 'freezer', config: 'settings' }
 	},
 	errors: {
+		duplicateMealieTag: (name) => `Tag already used for ‘${name}’`,
 		duplicateTag: 'The weekly plan repeats a type',
 		duplicateSlot: 'Repeated meal',
 		noMeals: 'Tick at least one meal',
