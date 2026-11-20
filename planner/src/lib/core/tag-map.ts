@@ -36,16 +36,25 @@ const PROPOSALS: Record<TagConcept | 'mainCategory', string[]> = {
 	'low-salt': ['low-salt', 'bajo-en-sal']
 };
 
-function resolve(chosen: string | null, options: Organizer[], names: string[]): string | null {
+function resolve(
+	chosen: string | null,
+	options: Organizer[],
+	names: string[],
+	taken: Set<string> = new Set()
+): string | null {
 	if (chosen && options.some((o) => o.id === chosen)) return chosen;
-	return options.find((o) => names.includes(o.slug))?.id ?? null;
+	// A tag another concept has chosen is not proposed again, or one recipe would count twice.
+	return options.find((o) => names.includes(o.slug) && !taken.has(o.id))?.id ?? null;
 }
 
 export function resolveTagMap(map: MealieTagMap, organizers: Organizers): ResolvedTags {
+	const taken = new Set(
+		TAG_CONCEPTS.map((c) => map.tags[c]).filter((id): id is string => id !== null)
+	);
 	return {
 		mainCategory: resolve(map.mainCategory, organizers.categories, PROPOSALS.mainCategory),
 		tags: Object.fromEntries(
-			TAG_CONCEPTS.map((c) => [c, resolve(map.tags[c], organizers.tags, PROPOSALS[c])])
+			TAG_CONCEPTS.map((c) => [c, resolve(map.tags[c], organizers.tags, PROPOSALS[c], taken)])
 		) as Record<TagConcept, string | null>
 	};
 }

@@ -884,3 +884,16 @@ test('a concept without a Mealie tag shows what to choose in Settings', async ({
 		page.getByRole('link', { name: 'Ajustes → Etiquetas de Mealie' }).first()
 	).toHaveAttribute('href', '/settings#mealie-tags');
 });
+
+test('without a main-dish category the short quotas are not blamed on missing recipes', async ({
+	page,
+	request
+}) => {
+	await seedPlan(request, CURRENT_WEEK);
+	await request.post(`${MOCK}/__hide`, { data: { slugs: ['plato-principal'] } });
+	await open(page);
+	await expect(
+		page.getByText('Falta la categoría de Mealie de los platos principales')
+	).toBeVisible();
+	await expect(page.getByText(/Faltan? \d+ recetas? de/)).toHaveCount(0);
+});

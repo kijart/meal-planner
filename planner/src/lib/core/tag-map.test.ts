@@ -35,6 +35,14 @@ describe('resolveTagMap', () => {
 		expect(r.mainCategory).toBe('c-dessert');
 	});
 
+	it('does not propose a tag another concept has chosen', () => {
+		const map = emptyMealieTagMap();
+		map.tags['oily-fish'] = 't-fish';
+		const r = resolveTagMap(map, ORGANIZERS);
+		expect(r.tags['oily-fish']).toBe('t-fish');
+		expect(r.tags.fish).toBeNull();
+	});
+
 	it('a chosen id that no longer exists in Mealie falls back to the proposal', () => {
 		const map = emptyMealieTagMap();
 		map.tags.legumes = 'gone';

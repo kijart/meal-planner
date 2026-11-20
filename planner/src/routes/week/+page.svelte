@@ -203,8 +203,8 @@
 		<a href="{resolve('/settings')}#mealie-tags">{t.m.week.tagsLink}</a>.
 	</p>
 {/each}
-<!-- A type without a Mealie tag is explained above, not as missing recipes. -->
-{#each (data.plan?.unmet ?? []).filter((u) => !data.unresolved.includes(u.tag)) as u (u.tag)}
+<!-- Types without a Mealie tag, or no main dishes at all, are explained above, not as missing recipes. -->
+{#each data.unresolved.includes('mainCategory') ? [] : (data.plan?.unmet ?? []).filter((u) => !data.unresolved.includes(u.tag)) as u (u.tag)}
 	<ErrorBanner message={t.l.unmetMessage(u)} />
 {/each}
 
