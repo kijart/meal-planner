@@ -57,6 +57,18 @@ describe('toMarkdown', () => {
 		expect(md).toContain('---\n\n## Ingredientes');
 	});
 
+	it('names the photo after the file and shows it under the front matter', () => {
+		const md = toMarkdown(raw('a', { image: 'k1' }), false);
+		expect(md).toContain('image: "a.webp"\nimage_version: "k1"\n---');
+		expect(md).toContain('---\n\n![Receta a](a.webp)\n\nUn guiso.');
+	});
+
+	it('mentions no photo when the recipe has none', () => {
+		const md = toMarkdown(raw('a', { image: null }), false);
+		expect(md).not.toContain('image');
+		expect(md).not.toContain('![');
+	});
+
 	it('escapes titles safely via JSON quoting', () => {
 		expect(toMarkdown(raw('c', { name: 'Sopa: "dura"\nlinea' }), false)).toContain(
 			'title: "Sopa: \\"dura\\"\\nlinea"'
@@ -71,6 +83,9 @@ describe('exportRecipes', () => {
 	});
 	afterEach(() => rm(dir, { recursive: true, force: true }));
 
+	const noPhoto = async (): Promise<Uint8Array> => {
+		throw new Error('these recipes have no photo');
+	};
 	const client = {
 		listAllRecipeSlugs: async () => ['a', 'b'],
 		getRecipeRaw: async (slug: string) => raw(slug),
@@ -82,7 +97,7 @@ describe('exportRecipes', () => {
 		await writeFile(path.join(dir, 'notes.md'), '# My notes\n');
 		await writeFile(path.join(dir, 'fake.md'), '---\ntitle: x\n---\nsource_app: "mealie-export"\n');
 		await writeFile(path.join(dir, 'keep.txt'), 'keep');
-		expect(await exportRecipes(client, dir)).toBe(2);
+		expect(await exportRecipes(client, dir, noPhoto)).toBe(2);
 		expect((await readdir(dir)).sort()).toEqual([
 			'a.md',
 			'b.md',
@@ -96,7 +111,52 @@ describe('exportRecipes', () => {
 
 	it('creates the output directory when missing', async () => {
 		const nested = path.join(dir, 'x', 'recipes');
-		expect(await exportRecipes(client, nested)).toBe(2);
+		expect(await exportRecipes(client, nested, noPhoto)).toBe(2);
 		expect((await readdir(nested)).sort()).toEqual(['a.md', 'b.md']);
+	});
+
+	describe('photos', () => {
+		let images: Record<string, string | null>;
+		let downloads: string[];
+		const photoClient = {
+			listAllRecipeSlugs: async () => Object.keys(images),
+			getRecipeRaw: async (slug: string) => raw(slug, { image: images[slug] }),
+			favoriteRecipeIds: async () => new Set<string>()
+		} as unknown as MealieClient;
+		const download = async (recipeId: string) => {
+			downloads.push(recipeId);
+			return new TextEncoder().encode(`photo of ${recipeId}`);
+		};
+		const run = () => exportRecipes(photoClient, dir, download);
+
+		beforeEach(() => {
+			images = { a: 'k1', b: null };
+			downloads = [];
+		});
+
+		it('saves the photo next to its file, only for recipes that have one', async () => {
+			await run();
+			expect((await readdir(dir)).sort()).toEqual(['a.md', 'a.webp', 'b.md']);
+			expect(await readFile(path.join(dir, 'a.webp'), 'utf8')).toBe('photo of id-a');
+		});
+
+		it('downloads a photo again only when it changed or is missing', async () => {
+			await run();
+			await run();
+			expect(downloads).toEqual(['id-a']);
+			images.a = 'k2';
+			await run();
+			await rm(path.join(dir, 'a.webp'));
+			await run();
+			expect(downloads).toEqual(['id-a', 'id-a', 'id-a']);
+		});
+
+		it('removes the photo of a recipe that is gone or lost its photo', async () => {
+			images = { a: 'k1', c: 'k1' };
+			await run();
+			images = { a: null };
+			await run();
+			expect((await readdir(dir)).sort()).toEqual(['a.md']);
+		});
 	});
 });

@@ -205,6 +205,6 @@ Conventions:
 
 ## Recipe tools
 
-**Export.** `npm run recipes:export` (from `planner/`) writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), handy for searching the library with an AI assistant. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` for another folder. Each written file carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only files with that marker.
+**Export.** `npm run recipes:export` (from `planner/`) writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), handy for searching the library with an AI assistant. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` for another folder. Each written file carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only files with that marker, and their photos. A recipe with a photo gets it next to its file, named like it with `.webp` (`lentejas.md` → `lentejas.webp`), listed in the front matter as `image` (with `image_version`, Mealie's photo version) and shown under the front matter. A photo is downloaded again only when it changed in Mealie or is missing.
 
 **Loader.** `tools/recipes/` loads normalised recipe batches into Mealie with the tags and extras the planner expects. See [tools/recipes/README.md](tools/recipes/README.md).
