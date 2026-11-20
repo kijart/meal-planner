@@ -9,8 +9,8 @@ export interface Slot {
 	day: Day;
 	meal: Meal;
 }
-export type ProteinTag =
-	'legumbre' | 'pescado' | 'pescado-azul' | 'huevo' | 'carne' | 'carne-blanca';
+export const PROTEIN_TAGS = ['legumes', 'fish', 'oily-fish', 'eggs', 'meat', 'white-meat'] as const;
+export type ProteinTag = (typeof PROTEIN_TAGS)[number];
 export interface Ingredient {
 	quantity: number | null;
 	unit: string | null;
@@ -19,9 +19,21 @@ export interface Ingredient {
 	unitPlural: string | null;
 	display: string;
 }
-export const REQUIREMENT_TAGS = ['apto-bebe', 'bajo-en-sal'] as const;
+export const REQUIREMENT_TAGS = ['baby-safe', 'low-salt'] as const;
 export type RequirementTag = (typeof REQUIREMENT_TAGS)[number];
-// Only main dishes (plato-principal) become a Recipe; household requirements filter them later.
+/** The planner's fixed concepts a household maps to its own Mealie tags. */
+export type TagConcept = ProteinTag | RequirementTag;
+export const TAG_CONCEPTS: readonly TagConcept[] = [...PROTEIN_TAGS, ...REQUIREMENT_TAGS];
+/** Mealie ids chosen per concept; null = not chosen (proposed by name). */
+export interface MealieTagMap {
+	mainCategory: string | null;
+	tags: Record<TagConcept, string | null>;
+}
+export const emptyMealieTagMap = (): MealieTagMap => ({
+	mainCategory: null,
+	tags: Object.fromEntries(TAG_CONCEPTS.map((c) => [c, null])) as Record<TagConcept, null>
+});
+// Only main dishes become a Recipe; household requirements filter them later.
 export interface Recipe {
 	id: string;
 	slug: string;
@@ -58,6 +70,7 @@ export type Language = (typeof LANGUAGES)[number];
 
 export interface HouseholdConfig {
 	language: Language;
+	mealie: MealieTagMap;
 	members: Member[];
 	quotas: Quota[];
 	plannedMeals: MealTime[];
@@ -109,13 +122,14 @@ const MEMBER_NAMES: Record<Language, string[]> = {
 
 export const defaultConfig = (language: Language): HouseholdConfig => ({
 	language,
+	mealie: emptyMealieTagMap(),
 	members: [1.0, 1.3, 0.5, 0.3].map((factor, i) => ({ name: MEMBER_NAMES[language][i], factor })),
 	quotas: [
-		{ tag: 'legumbre', count: 3 },
-		{ tag: 'pescado-azul', count: 1 },
-		{ tag: 'pescado', count: 1 },
-		{ tag: 'huevo', count: 2 },
-		{ tag: 'carne-blanca', count: 1 }
+		{ tag: 'legumes', count: 3 },
+		{ tag: 'oily-fish', count: 1 },
+		{ tag: 'fish', count: 1 },
+		{ tag: 'eggs', count: 2 },
+		{ tag: 'white-meat', count: 1 }
 	],
 	plannedMeals: [
 		{ weekday: 0, meal: 'lunch' },
@@ -132,7 +146,7 @@ export const defaultConfig = (language: Language): HouseholdConfig => ({
 	varietyWeeks: 3,
 	favoriteWeight: 2,
 	repeatWeight: 2,
-	requirements: ['apto-bebe']
+	requirements: ['baby-safe']
 });
 
 export const DEFAULT_CONFIG: HouseholdConfig = defaultConfig('en');

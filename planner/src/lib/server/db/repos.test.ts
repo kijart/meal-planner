@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { DEFAULT_CONFIG, defaultConfig } from '../../core/types';
 import type { PlannedSlot, WeekPlan } from '../../core/types';
@@ -14,7 +15,7 @@ const recipeSlot = (day: 0 | 1 | 2, recipeId: string): PlannedSlot => ({
 	slot: { day, meal: 'dinner' },
 	kind: 'recipe',
 	recipeId,
-	quotaTag: 'legumbre',
+	quotaTag: 'legumes',
 	pinned: false,
 	freezerItemId: null
 });
@@ -73,6 +74,70 @@ describe('language', () => {
 	});
 });
 
+describe('English internal names', () => {
+	it('renames the stored names and adds an empty Mealie map', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'planner-db-'));
+		try {
+			const path = join(dir, 'planner.db');
+			const old = new DatabaseSync(path);
+			for (const m of migrations.slice(0, 4)) old.exec(m);
+			old.exec('PRAGMA user_version = 4');
+			const config = {
+				...defaultConfig('es'),
+				quotas: [
+					{ tag: 'legumbre', count: 3 },
+					{ tag: 'pescado-azul', count: 1 },
+					{ tag: 'pescado', count: 1 },
+					{ tag: 'huevo', count: 2 },
+					{ tag: 'carne-blanca', count: 1 }
+				],
+				requirements: ['apto-bebe', 'bajo-en-sal']
+			};
+			delete (config as { mealie?: unknown }).mealie;
+			old.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(config));
+			const week = {
+				weekStart: '2026-11-15',
+				slots: [
+					{
+						slot: { day: 0, meal: 'lunch' },
+						kind: 'recipe',
+						recipeId: 'r1',
+						quotaTag: 'carne',
+						pinned: false,
+						freezerItemId: null
+					}
+				],
+				unmet: [{ tag: 'pescado-azul', missing: 1 }],
+				meals: [{ day: 0, meal: 'lunch' }],
+				secondSessionDay: 3
+			};
+			old
+				.prepare('INSERT INTO weeks (week_start, plan_json, cook_double_json) VALUES (?, ?, ?)')
+				.run('2026-11-15', JSON.stringify(week), '[]');
+			old.close();
+
+			const db = openDb(path);
+			const c = getConfig(db);
+			expect(c.quotas.map((q) => q.tag)).toEqual([
+				'legumes',
+				'oily-fish',
+				'fish',
+				'eggs',
+				'white-meat'
+			]);
+			expect(c.requirements).toEqual(['baby-safe', 'low-salt']);
+			expect(c.mealie.mainCategory).toBeNull();
+			expect(Object.values(c.mealie.tags).every((v) => v === null)).toBe(true);
+			const w = getWeek(db, '2026-11-15')!;
+			expect(w.plan.slots[0]).toMatchObject({ quotaTag: 'meat' });
+			expect(w.plan.unmet).toEqual([{ tag: 'oily-fish', missing: 1 }]);
+			db.close();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
 describe('config-repo', () => {
 	it('returns DEFAULT_CONFIG on an empty database', () => {
 		expect(getConfig(openDb(':memory:'))).toEqual(DEFAULT_CONFIG);
@@ -95,7 +160,7 @@ describe('config-repo', () => {
 		const bad = (requirements: unknown) =>
 			saveConfig(db, { ...DEFAULT_CONFIG, requirements } as typeof DEFAULT_CONFIG);
 		expect(() => bad(['sin-gluten'])).toThrow();
-		expect(() => bad(['apto-bebe', 'apto-bebe'])).toThrow();
+		expect(() => bad(['baby-safe', 'baby-safe'])).toThrow();
 	});
 
 	it('saves and reads back a valid config', () => {
@@ -132,9 +197,7 @@ describe('config-repo', () => {
 
 	it('rejects quotas that do not total the planned meals', () => {
 		const db = openDb(':memory:');
-		const quotas = DEFAULT_CONFIG.quotas.map((q) =>
-			q.tag === 'legumbre' ? { ...q, count: 1 } : q
-		);
+		const quotas = DEFAULT_CONFIG.quotas.map((q) => (q.tag === 'legumes' ? { ...q, count: 1 } : q));
 		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas })).toThrow();
 		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);
 	});
@@ -152,9 +215,9 @@ describe('config-repo', () => {
 	it('rejects duplicate quota tags', () => {
 		const db = openDb(':memory:');
 		const quotas = [
-			...DEFAULT_CONFIG.quotas.filter((q) => q.tag !== 'huevo'),
-			{ tag: 'huevo' as const, count: 1 },
-			{ tag: 'huevo' as const, count: 1 }
+			...DEFAULT_CONFIG.quotas.filter((q) => q.tag !== 'eggs'),
+			{ tag: 'eggs' as const, count: 1 },
+			{ tag: 'eggs' as const, count: 1 }
 		];
 		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, quotas })).toThrow();
 		expect(getConfig(db)).toEqual(DEFAULT_CONFIG);

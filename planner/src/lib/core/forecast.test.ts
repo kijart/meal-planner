@@ -13,7 +13,7 @@ const recipe = (id: string, ingredients: Ingredient[]): Recipe => ({
 	freezable: true,
 	freezerMonths: 3,
 	toddlerNotes: null,
-	requirements: ['apto-bebe'],
+	requirements: ['baby-safe'],
 	favorite: false,
 	ingredients,
 	baseRecipeIds: [],

@@ -1,6 +1,12 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { DEFAULT_CONFIG, LANGUAGES, REQUIREMENT_TAGS } from '../../core/types';
+import {
+	DEFAULT_CONFIG,
+	LANGUAGES,
+	PROTEIN_TAGS,
+	REQUIREMENT_TAGS,
+	TAG_CONCEPTS
+} from '../../core/types';
 import type { HouseholdConfig } from '../../core/types';
 
 const allDistinct = (keys: string[]) => new Set(keys).size === keys.length;
@@ -12,6 +18,15 @@ export const NO_MEALS = 'noMeals';
 export const householdConfigSchema = z
 	.object({
 		language: z.enum(LANGUAGES),
+		mealie: z.object({
+			mainCategory: z.string().nullable(),
+			tags: z.object(
+				Object.fromEntries(TAG_CONCEPTS.map((c) => [c, z.string().nullable()])) as Record<
+					(typeof TAG_CONCEPTS)[number],
+					z.ZodNullable<z.ZodString>
+				>
+			)
+		}),
 		members: z
 			.array(z.object({ name: z.string().trim().min(1), factor: z.number().positive() }))
 			.min(1),
@@ -19,7 +34,7 @@ export const householdConfigSchema = z
 		quotas: z
 			.array(
 				z.object({
-					tag: z.enum(['legumbre', 'pescado', 'pescado-azul', 'huevo', 'carne', 'carne-blanca']),
+					tag: z.enum(PROTEIN_TAGS),
 					count: z.number().int().min(0)
 				})
 			)

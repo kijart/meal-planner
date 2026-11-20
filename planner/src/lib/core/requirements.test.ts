@@ -3,16 +3,13 @@ import { meetsRequirements } from './requirements';
 
 describe('meetsRequirements', () => {
 	it('meets requirements only with every required tag', () => {
-		expect(meetsRequirements({ requirements: ['apto-bebe'] }, [])).toBe(true);
-		expect(meetsRequirements({ requirements: [] }, ['apto-bebe'])).toBe(false);
-		expect(meetsRequirements({ requirements: ['apto-bebe'] }, ['apto-bebe', 'bajo-en-sal'])).toBe(
+		expect(meetsRequirements({ requirements: ['baby-safe'] }, [])).toBe(true);
+		expect(meetsRequirements({ requirements: [] }, ['baby-safe'])).toBe(false);
+		expect(meetsRequirements({ requirements: ['baby-safe'] }, ['baby-safe', 'low-salt'])).toBe(
 			false
 		);
 		expect(
-			meetsRequirements({ requirements: ['bajo-en-sal', 'apto-bebe'] }, [
-				'apto-bebe',
-				'bajo-en-sal'
-			])
+			meetsRequirements({ requirements: ['low-salt', 'baby-safe'] }, ['baby-safe', 'low-salt'])
 		).toBe(true);
 	});
 });

@@ -13,7 +13,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	freezable: true,
 	freezerMonths: 3,
 	toddlerNotes: null,
-	requirements: ['apto-bebe'],
+	requirements: ['baby-safe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],
@@ -30,7 +30,7 @@ const slot = (
 	slot: { day, meal },
 	kind: 'recipe',
 	recipeId,
-	quotaTag: 'legumbre',
+	quotaTag: 'legumes',
 	pinned: false,
 	freezerItemId
 });

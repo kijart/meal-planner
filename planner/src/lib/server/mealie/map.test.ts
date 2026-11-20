@@ -56,12 +56,12 @@ describe('mapRecipe', () => {
 				slug: 'lentejas',
 				name: 'Lentejas',
 				servings: 4,
-				tags: ['legumbre'],
+				tags: ['legumes'],
 				fridgeDays: 3,
 				freezable: true,
 				freezerMonths: 2,
 				toddlerNotes: 'Triturar',
-				requirements: ['apto-bebe'],
+				requirements: ['baby-safe'],
 				favorite: true,
 				ingredients: [
 					{
@@ -120,7 +120,7 @@ describe('mapRecipe', () => {
 			issue: {
 				slug: 'lentejas',
 				name: 'Lentejas',
-				requirements: ['apto-bebe'],
+				requirements: ['baby-safe'],
 				problems: ['fridgeDays', 'freezable', 'servings', 'proteinTag']
 			}
 		});
@@ -143,13 +143,13 @@ describe('mapRecipe', () => {
 	it('records requirement tags in a fixed order', () => {
 		const tags = [{ slug: 'bajo-en-sal' }, { slug: 'legumbre' }, { slug: 'apto-bebe' }];
 		expect(mapRecipe(raw({ tags }), new Set())).toMatchObject({
-			recipe: { requirements: ['apto-bebe', 'bajo-en-sal'] }
+			recipe: { requirements: ['baby-safe', 'low-salt'] }
 		});
 	});
 
 	it('an incomplete recipe carries its requirements too', () => {
 		expect(mapRecipe(raw({ extras: {} }), new Set())).toMatchObject({
-			issue: { requirements: ['apto-bebe'] }
+			issue: { requirements: ['baby-safe'] }
 		});
 	});
 

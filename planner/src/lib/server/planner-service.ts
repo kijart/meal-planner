@@ -202,7 +202,7 @@ export interface WeekView {
 	babyNotes: boolean;
 }
 
-const babyNotes = (config: HouseholdConfig) => config.requirements.includes('apto-bebe');
+const babyNotes = (config: HouseholdConfig) => config.requirements.includes('baby-safe');
 
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
 	const week = getWeek(deps.db, weekStart);

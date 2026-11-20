@@ -29,7 +29,7 @@ type Rng = () => number;
 
 const MAX_ATTEMPTS = 50;
 // Hard sub-quotas are filled first so the broader tags can't use up their recipes or slots.
-const HARD_TAGS: ProteinTag[] = ['pescado-azul', 'carne-blanca'];
+const HARD_TAGS: ProteinTag[] = ['oily-fish', 'white-meat'];
 
 const sortSlots = (slots: PlannedSlot[]) =>
 	[...slots].sort((a, b) => slotOrder(a.slot) - slotOrder(b.slot));

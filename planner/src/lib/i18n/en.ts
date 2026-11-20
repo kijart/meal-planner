@@ -29,14 +29,14 @@ export const en: Messages = {
 	],
 	meals: { lunch: 'Lunch', dinner: 'Dinner' },
 	tags: {
-		legumbre: 'Legumes',
-		pescado: 'Fish',
-		'pescado-azul': 'Oily fish',
-		huevo: 'Eggs',
-		carne: 'Meat',
-		'carne-blanca': 'White meat'
+		legumes: 'Legumes',
+		fish: 'Fish',
+		'oily-fish': 'Oily fish',
+		eggs: 'Eggs',
+		meat: 'Meat',
+		'white-meat': 'White meat'
 	},
-	requirements: { 'apto-bebe': 'Suitable for babies', 'bajo-en-sal': 'Low in salt' },
+	requirements: { 'baby-safe': 'Suitable for babies', 'low-salt': 'Low in salt' },
 	labels: {
 		weekHeading: (fromDay, fromMonth, toDay, toMonth) =>
 			fromMonth === toMonth

@@ -50,5 +50,20 @@ export const migrations: string[] = [
 	CREATE INDEX freezer_items_created_by_week ON freezer_items (created_by_week);
 	`,
 	// Gave the language to configs of the Spanish-only planner; applied, kept so positions stay put.
-	`SELECT 1;`
+	`SELECT 1;`,
+	// Internal names became English; the Mealie tags are chosen per household from now on.
+	`
+	UPDATE config SET json = json_set(
+		replace(replace(replace(replace(replace(replace(replace(replace(json,
+			'"pescado-azul"', '"oily-fish"'), '"carne-blanca"', '"white-meat"'),
+			'"apto-bebe"', '"baby-safe"'), '"bajo-en-sal"', '"low-salt"'),
+			'"legumbre"', '"legumes"'), '"pescado"', '"fish"'), '"huevo"', '"eggs"'), '"carne"', '"meat"'),
+		'$.mealie',
+		json('{"mainCategory":null,"tags":{"legumes":null,"fish":null,"oily-fish":null,"eggs":null,"meat":null,"white-meat":null,"baby-safe":null,"low-salt":null}}')
+	);
+	UPDATE weeks SET plan_json =
+		replace(replace(replace(replace(replace(replace(plan_json,
+			'"pescado-azul"', '"oily-fish"'), '"carne-blanca"', '"white-meat"'),
+			'"legumbre"', '"legumes"'), '"pescado"', '"fish"'), '"huevo"', '"eggs"'), '"carne"', '"meat"');
+	`
 ];

@@ -57,7 +57,7 @@ describe('MealieClient', () => {
 		const client = createMealieClient({ baseUrl: 'http://m/', token: 'tok', fetch });
 		const res = await client.listRecipes();
 		expect(res.recipes.map((r) => r.slug)).toEqual(['a', 'd']);
-		expect(res.recipes.map((r) => r.requirements)).toEqual([['apto-bebe'], []]);
+		expect(res.recipes.map((r) => r.requirements)).toEqual([['baby-safe'], []]);
 		expect(res.recipes[0].favorite).toBe(true);
 		expect(res.issues).toMatchObject([{ slug: 'b', problems: ['fridgeDays', 'freezable'] }]);
 		const paths = fetch.mock.calls.map((c) => new URL(String(c[0])).pathname);

@@ -1,5 +1,5 @@
-import { REQUIREMENT_TAGS } from '../../core/types';
-import type { Ingredient, ProteinTag, Recipe, RecipeIssue, RecipeProblem } from '../../core/types';
+import { PROTEIN_TAGS, REQUIREMENT_TAGS, type TagConcept } from '../../core/types';
+import type { Ingredient, Recipe, RecipeIssue, RecipeProblem } from '../../core/types';
 
 interface Slugged {
 	slug: string;
@@ -32,14 +32,17 @@ export interface MealieRecipeOut extends MealieRecipeSummary {
 	recipeInstructions?: { text?: string | null }[] | null;
 }
 
-const PROTEIN_TAGS: readonly ProteinTag[] = [
-	'legumbre',
-	'pescado',
-	'pescado-azul',
-	'huevo',
-	'carne',
-	'carne-blanca'
-];
+// The household's Mealie tags for each concept (replaced by the per-household map).
+const MEALIE_SLUGS: Record<TagConcept, string> = {
+	legumes: 'legumbre',
+	fish: 'pescado',
+	'oily-fish': 'pescado-azul',
+	eggs: 'huevo',
+	meat: 'carne',
+	'white-meat': 'carne-blanca',
+	'baby-safe': 'apto-bebe',
+	'low-salt': 'bajo-en-sal'
+};
 
 export const MAIN_CATEGORY = 'plato-principal';
 
@@ -95,8 +98,8 @@ export function mapRecipe(
 	const freezable = parseBool(extras.freezable);
 	const servings = recipeServingsOf(raw);
 	const slugs = new Set(raw.tags.map((t) => t.slug));
-	const tags = PROTEIN_TAGS.filter((t) => slugs.has(t));
-	const requirements = REQUIREMENT_TAGS.filter((t) => slugs.has(t));
+	const tags = PROTEIN_TAGS.filter((t) => slugs.has(MEALIE_SLUGS[t]));
+	const requirements = REQUIREMENT_TAGS.filter((t) => slugs.has(MEALIE_SLUGS[t]));
 
 	const problems: RecipeProblem[] = [];
 	if (fridgeDays === null) problems.push('fridgeDays');

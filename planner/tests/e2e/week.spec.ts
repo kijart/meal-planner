@@ -57,7 +57,7 @@ async function seedPlan(
 				slot: { day: Number(day), meal },
 				kind: 'recipe',
 				recipeId: recipeIds[i % recipeIds.length],
-				quotaTag: 'legumbre',
+				quotaTag: 'legumes',
 				pinned: false,
 				freezerItemId: null
 			}
@@ -70,7 +70,7 @@ async function seedPlan(
 	const plan = {
 		weekStart,
 		slots,
-		unmet: [{ tag: 'huevo', missing: 1 }],
+		unmet: [{ tag: 'eggs', missing: 1 }],
 		meals,
 		secondSessionDay: 3
 	};
@@ -510,7 +510,7 @@ test('a Saturday week shows Saturday first and weekday lunches', async ({ page, 
 		mainSessionDay: 6,
 		secondSessionDay: 2,
 		plannedMeals: [...SPANISH.plannedMeals, { weekday: 1, meal: 'lunch' }],
-		quotas: SPANISH.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: q.count + 1 } : q))
+		quotas: SPANISH.quotas.map((q) => (q.tag === 'legumes' ? { ...q, count: q.count + 1 } : q))
 	});
 	try {
 		await page.goto(`/week?week=${weekStart}`, { waitUntil: 'networkidle' });

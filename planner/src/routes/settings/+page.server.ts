@@ -18,14 +18,7 @@ import { baseCookieOptions } from '#lib/server/cookies.ts';
 import { parseTheme, THEME_COOKIE, THEMES } from '#lib/ui/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-const TAGS: ProteinTag[] = [
-	'legumbre',
-	'pescado',
-	'pescado-azul',
-	'huevo',
-	'carne',
-	'carne-blanca'
-];
+const TAGS: ProteinTag[] = ['legumes', 'fish', 'oily-fish', 'eggs', 'meat', 'white-meat'];
 
 function num(raw: string): number {
 	const text = raw.trim().replace(',', '.');
@@ -76,6 +69,7 @@ function readValues(data: FormData): SettingsValues {
 function toConfig(v: SettingsValues): HouseholdConfig {
 	return {
 		language: v.language as HouseholdConfig['language'],
+		mealie: getConfig(plannerDeps().db).mealie,
 		members: v.members.map((m) => ({ name: m.name, factor: num(m.factor) })),
 		quotas: TAGS.map((tag) => ({ tag, count: num(v.quotas[tag]) })),
 		plannedMeals: v.plannedMeals.map((m) => {

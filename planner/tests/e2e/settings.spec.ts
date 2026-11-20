@@ -97,7 +97,7 @@ test('unticked meals leave the total and zero quotas are dropped', async ({ page
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 	const config = JSON.parse(await exported(request));
-	expect(config.quotas.map((q: { tag: string }) => q.tag)).not.toContain('huevo');
+	expect(config.quotas.map((q: { tag: string }) => q.tag)).not.toContain('eggs');
 	expect(config.plannedMeals).toHaveLength(6);
 });
 
@@ -139,12 +139,12 @@ test('a settings form posted without the Recetas card keeps the requirements', a
 	const form = new URLSearchParams({
 		'members.0.name': 'Adulto',
 		'members.0.factor': '1',
-		'quota.legumbre': '3',
-		'quota.pescado': '1',
-		'quota.pescado-azul': '1',
-		'quota.huevo': '2',
-		'quota.carne': '0',
-		'quota.carne-blanca': '1',
+		'quota.legumes': '3',
+		'quota.fish': '1',
+		'quota.oily-fish': '1',
+		'quota.eggs': '2',
+		'quota.meat': '0',
+		'quota.white-meat': '1',
 		varietyWeeks: '3',
 		favoriteWeight: '2',
 		repeatWeight: '2',
@@ -165,7 +165,7 @@ test('a settings form posted without the Recetas card keeps the requirements', a
 	expect(res.status()).toBe(200);
 	const config = JSON.parse(await exported(request));
 	expect(config.members).toEqual([{ name: 'Adulto', factor: 1 }]);
-	expect(config.requirements).toEqual(['apto-bebe']);
+	expect(config.requirements).toEqual(['baby-safe']);
 });
 
 test('sections start closed and show a summary', async ({ page }) => {
@@ -364,7 +364,7 @@ test('"Aptas para bebé" is checked by default and the choice persists', async (
 	await openSection(page, 'Recetas');
 	await expect(baby).toBeChecked();
 	await expect(salt).toBeChecked();
-	expect(JSON.parse(await exported(request)).requirements).toEqual(['apto-bebe', 'bajo-en-sal']);
+	expect(JSON.parse(await exported(request)).requirements).toEqual(['baby-safe', 'low-salt']);
 });
 
 test('importing invalid JSON shows an error', async ({ page, request }) => {

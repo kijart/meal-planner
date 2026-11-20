@@ -12,7 +12,7 @@ const base: Recipe = {
 	freezable: false,
 	freezerMonths: null,
 	toddlerNotes: null,
-	requirements: ['apto-bebe'],
+	requirements: ['baby-safe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],

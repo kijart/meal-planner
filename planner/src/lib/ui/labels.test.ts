@@ -73,20 +73,20 @@ describe('labels', () => {
 
 	it('labels every protein tag in Spanish', () => {
 		expect(TAG_LABELS).toEqual({
-			legumbre: 'Legumbre',
-			pescado: 'Pescado',
-			'pescado-azul': 'Pescado azul',
-			huevo: 'Huevo',
-			carne: 'Carne',
-			'carne-blanca': 'Carne blanca'
+			legumes: 'Legumbre',
+			fish: 'Pescado',
+			'oily-fish': 'Pescado azul',
+			eggs: 'Huevo',
+			meat: 'Carne',
+			'white-meat': 'Carne blanca'
 		});
 	});
 
 	it('explains an unmet quota', () => {
-		expect(unmetMessage({ tag: 'pescado-azul', missing: 2 })).toBe(
+		expect(unmetMessage({ tag: 'oily-fish', missing: 2 })).toBe(
 			'Faltan 2 recetas de pescado azul: añade más recetas en Mealie o revisa Recetas en Ajustes'
 		);
-		expect(unmetMessage({ tag: 'huevo', missing: 1 })).toBe(
+		expect(unmetMessage({ tag: 'eggs', missing: 1 })).toBe(
 			'Falta 1 receta de huevo: añade más recetas en Mealie o revisa Recetas en Ajustes'
 		);
 	});
@@ -216,9 +216,7 @@ describe('dish detail texts', () => {
 		expect(varietySummary(1, NaN, 2)).toBe('No repetir en 1 semana · repetir en la semana ×2');
 		expect(cookingDaysSummary(0, 3)).toBe('Domingo · segunda el miércoles');
 		expect(cookingDaysSummary(0, null)).toBe('Domingo · sin segunda sesión');
-		expect(requirementsSummary(['apto-bebe', 'bajo-en-sal'])).toBe(
-			'Aptas para bebé · Bajas en sal'
-		);
+		expect(requirementsSummary(['baby-safe', 'low-salt'])).toBe('Aptas para bebé · Bajas en sal');
 		expect(requirementsSummary([])).toBe('Todas las recetas');
 	});
 });
@@ -262,7 +260,7 @@ describe('labels in English', () => {
 		expect(en.weekHeading('2026-11-29')).toBe('Week of 29 November – 5 December');
 		expect(en.portionsText(1.5)).toBe('1.5 portions');
 		expect(en.portionsText(1)).toBe('1 portion');
-		expect(en.unmetMessage({ tag: 'pescado', missing: 1 })).toBe(
+		expect(en.unmetMessage({ tag: 'fish', missing: 1 })).toBe(
 			'1 recipe short of fish: add more recipes in Mealie or check Recipes in Settings'
 		);
 		expect(en.familySummary([{ factor: 1 }, { factor: 1.3 }])).toBe(

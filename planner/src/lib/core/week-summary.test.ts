@@ -15,7 +15,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	freezable: true,
 	freezerMonths: 3,
 	toddlerNotes: null,
-	requirements: ['apto-bebe'],
+	requirements: ['baby-safe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],
@@ -27,7 +27,7 @@ const slot = (
 	day: Day,
 	recipeId: string,
 	freezerItemId: number | null = null,
-	quotaTag: ProteinTag = 'legumbre',
+	quotaTag: ProteinTag = 'legumes',
 	meal: Meal = 'dinner'
 ): PlannedSlot => ({
 	slot: { day, meal },
@@ -57,19 +57,19 @@ const sessionsOf = (plan: WeekPlan, ids: string[]) =>
 describe('quotaSummary', () => {
 	it('counts planned recipe slots per quota, in quota order', () => {
 		const plan = planOf(
-			slot(0, 'a', null, 'legumbre'),
-			slot(1, 'b', null, 'legumbre'),
-			slot(2, 'c', null, 'pescado'),
-			slot(3, 'd', null, 'pescado')
+			slot(0, 'a', null, 'legumes'),
+			slot(1, 'b', null, 'legumes'),
+			slot(2, 'c', null, 'fish'),
+			slot(3, 'd', null, 'fish')
 		);
 		expect(
 			quotaSummary(plan, [
-				{ tag: 'legumbre', count: 3 },
-				{ tag: 'pescado', count: 2 }
+				{ tag: 'legumes', count: 3 },
+				{ tag: 'fish', count: 2 }
 			])
 		).toEqual([
-			{ tag: 'legumbre', planned: 2, target: 3 },
-			{ tag: 'pescado', planned: 2, target: 2 }
+			{ tag: 'legumes', planned: 2, target: 3 },
+			{ tag: 'fish', planned: 2, target: 2 }
 		]);
 	});
 });

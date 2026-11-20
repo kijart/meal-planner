@@ -28,14 +28,14 @@ export const es = {
 	],
 	meals: { lunch: 'Comida', dinner: 'Cena' },
 	tags: {
-		legumbre: 'Legumbre',
-		pescado: 'Pescado',
-		'pescado-azul': 'Pescado azul',
-		huevo: 'Huevo',
-		carne: 'Carne',
-		'carne-blanca': 'Carne blanca'
+		legumes: 'Legumbre',
+		fish: 'Pescado',
+		'oily-fish': 'Pescado azul',
+		eggs: 'Huevo',
+		meat: 'Carne',
+		'white-meat': 'Carne blanca'
 	},
-	requirements: { 'apto-bebe': 'Aptas para bebé', 'bajo-en-sal': 'Bajas en sal' },
+	requirements: { 'baby-safe': 'Aptas para bebé', 'low-salt': 'Bajas en sal' },
 	labels: {
 		weekHeading: (fromDay: number, fromMonth: string, toDay: number, toMonth: string) =>
 			fromMonth === toMonth

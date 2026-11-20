@@ -42,12 +42,12 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 	slug: id,
 	name: `Receta ${id}`,
 	servings: 2,
-	tags: ['legumbre'],
+	tags: ['legumes'],
 	fridgeDays: 3,
 	freezable: true,
 	freezerMonths: 3,
 	toddlerNotes: null,
-	requirements: ['apto-bebe'],
+	requirements: ['baby-safe'],
 	favorite: false,
 	ingredients: [],
 	baseRecipeIds: [],
@@ -69,7 +69,7 @@ const rs = (day: Day, meal: Meal, recipeId: string, freezerItemId: number | null
 		slot: { day, meal },
 		kind: 'recipe',
 		recipeId,
-		quotaTag: 'legumbre',
+		quotaTag: 'legumes',
 		pinned: false,
 		freezerItemId
 	}) satisfies PlannedSlot;
@@ -132,7 +132,7 @@ function fakeClient(opts: FakeOptions = {}) {
 					{
 						slug: 'rota',
 						name: 'Receta rota',
-						requirements: ['apto-bebe'],
+						requirements: ['baby-safe'],
 						problems: ['fridgeDays']
 					}
 				]
@@ -504,12 +504,12 @@ describe('week page service', () => {
 		const salty = {
 			...LIBRARY[0],
 			id: 'salty',
-			requirements: ['apto-bebe', 'bajo-en-sal'] as const
+			requirements: ['baby-safe', 'low-salt'] as const
 		};
 		const saltDeps = libraryDeps({
 			recipes: [...LIBRARY, { ...salty, requirements: [...salty.requirements] }]
 		});
-		setRequirements(saltDeps, ['bajo-en-sal']);
+		setRequirements(saltDeps, ['low-salt']);
 		const salted = await generateDraft(saltDeps, WEEK, 7);
 		expect(recipeSlots(salted.plan).every((s) => s.recipeId === 'salty')).toBe(true);
 		expect(salted.plan.unmet).not.toEqual([]);
@@ -526,7 +526,7 @@ describe('week page service', () => {
 	it('loadWeek filters issues by the requirements', async () => {
 		const issues: RecipeIssue[] = [
 			{ slug: 'a', name: 'A', requirements: [], problems: ['freezable'] },
-			{ slug: 'b', name: 'B', requirements: ['apto-bebe'], problems: ['freezable'] }
+			{ slug: 'b', name: 'B', requirements: ['baby-safe'], problems: ['freezable'] }
 		];
 		const deps = libraryDeps({ issues });
 		expect((await loadWeek(deps, WEEK)).issues.map((i) => i.slug)).toEqual(['b']);
@@ -543,7 +543,7 @@ describe('week page service', () => {
 		const deps = libraryDeps();
 		expect((await loadWeek(deps, WEEK)).babyNotes).toBe(true);
 		expect((await loadSessions(deps, WEEK)).babyNotes).toBe(true);
-		setRequirements(deps, ['bajo-en-sal']);
+		setRequirements(deps, ['low-salt']);
 		expect((await loadWeek(deps, WEEK)).babyNotes).toBe(false);
 		expect((await loadSessions(deps, WEEK)).babyNotes).toBe(false);
 	});
@@ -578,7 +578,7 @@ describe('week page service', () => {
 
 	it('generateDraft avoids recipes from recent confirmed weeks', async () => {
 		const deps = libraryDeps();
-		const legumbres = LIBRARY.filter((r) => r.tags.includes('legumbre')).map((r) => r.id);
+		const legumbres = LIBRARY.filter((r) => r.tags.includes('legumes')).map((r) => r.id);
 		const recent = legumbres.slice(1);
 		const prev = '2026-11-08';
 		saveDraft(deps.db, {
@@ -984,13 +984,13 @@ describe('settings', () => {
 		const d = deps();
 		const dupTags = config({
 			quotas: [
-				...SPANISH.quotas.filter((q) => q.tag !== 'huevo'),
-				{ tag: 'huevo', count: 1 },
-				{ tag: 'huevo', count: 1 }
+				...SPANISH.quotas.filter((q) => q.tag !== 'eggs'),
+				{ tag: 'eggs', count: 1 },
+				{ tag: 'eggs', count: 1 }
 			]
 		});
 		const dupSlots = config({
-			quotas: SPANISH.quotas.map((q) => (q.tag === 'legumbre' ? { ...q, count: 4 } : q)),
+			quotas: SPANISH.quotas.map((q) => (q.tag === 'legumes' ? { ...q, count: 4 } : q)),
 			plannedMeals: [...SPANISH.plannedMeals, { weekday: 1, meal: 'dinner' }]
 		});
 		expect(importSettings(d, JSON.stringify(dupTags)).ok).toBe(false);
@@ -1051,15 +1051,15 @@ describe('settings', () => {
 		const d = deps();
 		const c = config({
 			quotas: [
-				{ tag: 'legumbre', count: 4 },
-				{ tag: 'carne', count: 0 },
-				{ tag: 'huevo', count: 4 }
+				{ tag: 'legumes', count: 4 },
+				{ tag: 'meat', count: 0 },
+				{ tag: 'eggs', count: 4 }
 			]
 		});
 		expect(saveSettings(d, c)).toEqual({ ok: true });
 		expect(getConfig(d.db).quotas).toEqual([
-			{ tag: 'legumbre', count: 4 },
-			{ tag: 'huevo', count: 4 }
+			{ tag: 'legumes', count: 4 },
+			{ tag: 'eggs', count: 4 }
 		]);
 	});
 
@@ -1089,7 +1089,7 @@ describe('settings', () => {
 				'favoriteWeight',
 				'members.0.factor',
 				'members.0.name',
-				'quota.pescado-azul',
+				'quota.oily-fish',
 				'total',
 				'varietyWeeks'
 			].sort()

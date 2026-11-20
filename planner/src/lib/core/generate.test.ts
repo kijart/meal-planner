@@ -79,11 +79,11 @@ describe('generateWeek', () => {
 	});
 
 	it('meets the quota counts per slot and leaves Saturday dinner out', () => {
-		expect(countBy(plan, 'legumbre')).toBe(3);
-		expect(countBy(plan, 'pescado') + countBy(plan, 'pescado-azul')).toBe(2);
-		expect(countBy(plan, 'pescado-azul')).toBeGreaterThanOrEqual(1);
-		expect(countBy(plan, 'huevo')).toBe(2);
-		expect(countBy(plan, 'carne-blanca')).toBe(1);
+		expect(countBy(plan, 'legumes')).toBe(3);
+		expect(countBy(plan, 'fish') + countBy(plan, 'oily-fish')).toBe(2);
+		expect(countBy(plan, 'oily-fish')).toBeGreaterThanOrEqual(1);
+		expect(countBy(plan, 'eggs')).toBe(2);
+		expect(countBy(plan, 'white-meat')).toBe(1);
 		expect(plan.slots.find((s) => s.slot.day === 6 && s.slot.meal === 'dinner')).toBeUndefined();
 	});
 
@@ -96,7 +96,7 @@ describe('generateWeek', () => {
 		expect(frozen).toHaveLength(1);
 		expect(frozen[0]).toMatchObject({
 			recipeId: 'tortilla-patata',
-			quotaTag: 'huevo',
+			quotaTag: 'eggs',
 			freezerItemId: 7
 		});
 	});
@@ -106,7 +106,7 @@ describe('generateWeek', () => {
 			slot: { day: 2, meal: 'dinner' },
 			kind: 'recipe',
 			recipeId: 'lentejas',
-			quotaTag: 'legumbre',
+			quotaTag: 'legumes',
 			pinned: true,
 			freezerItemId: null
 		};
@@ -114,7 +114,7 @@ describe('generateWeek', () => {
 		const pinnedPlan = generateWeek(pinnedInput, createRng(42));
 		expect(pinnedPlan.slots.find((s) => s.slot.day === 2 && s.slot.meal === 'dinner')).toEqual(pin);
 		const generatedLegumbre = recipeSlots(pinnedPlan).filter(
-			(s) => s.quotaTag === 'legumbre' && !s.pinned
+			(s) => s.quotaTag === 'legumes' && !s.pinned
 		);
 		expect(generatedLegumbre).toHaveLength(2);
 		expect(pinnedPlan.unmet).toEqual([]);
@@ -137,10 +137,10 @@ describe('generateWeek', () => {
 	});
 
 	it('reports an unmet quota instead of breaking a rule', () => {
-		const recipes = [...LIBRARY.filter((r) => !r.tags.includes('legumbre')), LONE_LEGUMBRE];
+		const recipes = [...LIBRARY.filter((r) => !r.tags.includes('legumes')), LONE_LEGUMBRE];
 		const smallInput = baseInput({ recipes });
 		const smallPlan = generateWeek(smallInput, createRng(42));
-		const unmet = smallPlan.unmet.find((u) => u.tag === 'legumbre');
+		const unmet = smallPlan.unmet.find((u) => u.tag === 'legumes');
 		expect(unmet).toBeDefined();
 		expect(unmet!.missing).toBeGreaterThanOrEqual(1);
 		expectRulesHold(smallPlan, smallInput);
@@ -152,12 +152,12 @@ describe('generateWeek', () => {
 			config: {
 				...DEFAULT_CONFIG,
 				quotas: [
-					{ tag: 'legumbre', count: 4 },
-					{ tag: 'pescado-azul', count: 2 },
-					{ tag: 'pescado', count: 2 },
-					{ tag: 'huevo', count: 3 },
-					{ tag: 'carne-blanca', count: 2 },
-					{ tag: 'carne', count: 1 }
+					{ tag: 'legumes', count: 4 },
+					{ tag: 'oily-fish', count: 2 },
+					{ tag: 'fish', count: 2 },
+					{ tag: 'eggs', count: 3 },
+					{ tag: 'white-meat', count: 2 },
+					{ tag: 'meat', count: 1 }
 				]
 			}
 		});
@@ -172,7 +172,7 @@ describe('generateWeek', () => {
 			slot: { day: 1, meal: 'lunch' },
 			kind: 'recipe',
 			recipeId: 'lentejas',
-			quotaTag: 'legumbre',
+			quotaTag: 'legumes',
 			pinned: true,
 			freezerItemId: null
 		};
@@ -181,7 +181,7 @@ describe('generateWeek', () => {
 	});
 
 	it('without a second session never places short-keeping non-freezable dishes late', () => {
-		const short: Recipe[] = LIBRARY.filter((r) => r.tags.includes('legumbre')).map((r) => ({
+		const short: Recipe[] = LIBRARY.filter((r) => r.tags.includes('legumes')).map((r) => ({
 			...r,
 			freezable: false,
 			fridgeDays: 2
@@ -193,7 +193,7 @@ describe('generateWeek', () => {
 				recentRecipeIds: new Set(),
 				meals: WEEK_SLOTS.filter((s) => s.meal === 'dinner'),
 				secondSessionDay: null,
-				config: { ...DEFAULT_CONFIG, quotas: [{ tag: 'legumbre', count: 7 }] }
+				config: { ...DEFAULT_CONFIG, quotas: [{ tag: 'legumes', count: 7 }] }
 			}),
 			createRng(42)
 		);

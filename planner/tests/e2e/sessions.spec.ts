@@ -29,7 +29,7 @@ async function seedWeek(request: APIRequestContext, weeks = true) {
 		slot: { day, meal },
 		kind: 'recipe',
 		recipeId,
-		quotaTag: 'legumbre',
+		quotaTag: 'legumes',
 		pinned: false,
 		freezerItemId: null
 	});
