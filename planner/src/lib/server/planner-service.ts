@@ -18,6 +18,7 @@ import { plannedSlots, secondDay } from '../core/week-days';
 import { TAG_CONCEPTS, defaultConfig } from '../core/types';
 import { messagesFor, type Messages } from '../i18n';
 import type {
+	CookingMode,
 	FreezerItem,
 	HouseholdConfig,
 	Quota,
@@ -216,15 +217,15 @@ const babyNotes = (config: HouseholdConfig) => config.requirements.includes('bab
 
 /**
  * Recipes as the household tags them in Mealie, with the tags that were resolved. `recipes` has
- * every usable one, for weeks planned in either mode; `plannable` and `issues` follow the
- * household's cooking mode.
+ * every usable one, for weeks planned in either mode; `issues` follow the household's cooking
+ * mode, and `list` is what `recipesForMode` splits for a given mode.
  */
 async function householdRecipes(deps: PlannerDeps) {
 	const config = getConfig(deps.db);
 	const resolved = resolveTagMap(config.mealie, await deps.client.listOrganizers());
 	const list = await deps.client.listRecipes(resolved);
-	const forMode = recipesForMode(list, config.cookingMode);
-	return { recipes: list.recipes, plannable: forMode.recipes, issues: forMode.issues, resolved };
+	const { issues } = recipesForMode(list, config.cookingMode);
+	return { list, recipes: list.recipes, issues, resolved };
 }
 
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
@@ -276,13 +277,16 @@ function saveAndGet(
 	return getWeek(deps.db, weekStart)!;
 }
 
+// `mode` is the week's when swapping one of its dishes, the household's when generating.
 async function generateInput(
 	deps: PlannerDeps,
 	weekStart: string,
-	pinned: WeekPlan['slots']
+	pinned: WeekPlan['slots'],
+	mode: CookingMode = getConfig(deps.db).cookingMode
 ): Promise<GenerateInput> {
 	const config = getConfig(deps.db);
-	const recipes = (await householdRecipes(deps)).plannable.filter((r) =>
+	const { list } = await householdRecipes(deps);
+	const recipes = recipesForMode(list, mode).recipes.filter((r) =>
 		meetsRequirements(r, config.requirements)
 	);
 	const pinnedItems = new Set(
@@ -300,7 +304,7 @@ async function generateInput(
 			(i.reservedFor === null || i.reservedFor.weekStart === weekStart) &&
 			!pinnedItems.has(i.id)
 	);
-	const daily = config.cookingMode === 'daily';
+	const daily = mode === 'daily';
 	return {
 		weekStart,
 		recipes,
@@ -310,7 +314,7 @@ async function generateInput(
 		pinned,
 		meals: plannedSlots(config),
 		secondSessionDay: daily ? null : secondDay(config),
-		mode: config.cookingMode
+		mode
 	};
 }
 
@@ -342,7 +346,7 @@ export async function swapDraftSlot(
 ): Promise<{ week: StoredWeek; swapped: boolean }> {
 	const week = requireWeek(deps, weekStart);
 	requireCurrentStart(deps, weekStart);
-	const input = await generateInput(deps, weekStart, []);
+	const input = await generateInput(deps, weekStart, [], week.plan.mode);
 	const plan = swapSlot(week.plan, slot, input, createRng(seed));
 	if (plan === week.plan) return { week, swapped: false };
 	return { week: saveAndGet(deps, weekStart, plan, week.cookDouble), swapped: true };

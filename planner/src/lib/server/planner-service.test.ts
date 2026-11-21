@@ -1501,6 +1501,31 @@ describe('day-to-day cooking', () => {
 		expect(plan.slots.map((s) => s.recipeId)).toContain('bare');
 	});
 
+	it('swapping a dish follows the mode the week was planned in', async () => {
+		const db = spanishDb();
+		saveDraft(db, {
+			weekStart: WEEK,
+			plan: {
+				weekStart: WEEK,
+				slots: [rs(1, 'dinner', 'r1')],
+				unmet: [],
+				meals: MEALS,
+				secondSessionDay: null,
+				mode: 'daily'
+			},
+			cookDouble: []
+		});
+		const client = fakeClient({ recipes: [recipe('r1'), bare], issues: [] }).client;
+		const { week, swapped } = await swapDraftSlot(
+			{ db, client, today: TODAY },
+			WEEK,
+			{ day: 1, meal: 'dinner' },
+			1
+		);
+		expect(swapped).toBe(true);
+		expect(week.plan.slots.map((s) => s.recipeId)).toEqual(['bare']);
+	});
+
 	it('confirming makes one shopping list for the week and freezes nothing', async () => {
 		const db = spanishDb();
 		daily(db);
