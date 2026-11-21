@@ -22,14 +22,18 @@ export function createPending({ blockPage = false, status, after }: Options = {}
 		const text = typeof status === 'function' ? status() : status;
 		if (text) announce(text);
 		if (blockPage) pageBusy.active = true;
+		const from = location.href;
 		return async ({ result, update }) => {
+			// Left the page meanwhile: its result must not land on the one now shown.
+			const left = location.href !== from;
 			try {
-				await update();
+				if (!left) await update();
 			} finally {
 				if (text && liveStatus.text === text) liveStatus.text = '';
 				active = false;
 				if (blockPage) pageBusy.active = false;
 			}
+			if (left) return;
 			// The page is inert while busy: let it settle so `after` can move focus.
 			await tick();
 			await after?.(result);

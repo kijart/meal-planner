@@ -695,6 +695,29 @@ test.describe('without JavaScript', () => {
 		await page.getByRole('button', { name: 'Confirmar semana' }).click();
 		await expect(page.getByRole('status')).toHaveText('Semana guardada en Mealie');
 	});
+
+	test('generating shows the toast', async ({ page }) => {
+		await page.goto('/week');
+		await page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }).click();
+		await expect(page.locator('[data-toast]')).toHaveText('Semana generada');
+		await expect(page.getByRole('status')).toHaveText('Semana generada');
+	});
+});
+
+test('a week generated after leaving the page shows no toast on the new page', async ({ page }) => {
+	await open(page);
+	await page.route(/\/week\?.*\/generate/, async (route) => {
+		await new Promise((r) => setTimeout(r, 1500));
+		await route.continue();
+	});
+	const generated = page.waitForResponse(/\/generate/);
+	await page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }).click();
+	await page.getByRole('link', { name: 'Ajustes' }).click();
+	await expect(page).toHaveURL(/\/settings$/);
+	await generated;
+	await page.waitForTimeout(500);
+	await expect(page.locator('[data-toast]')).toHaveCount(0);
+	await expect(page.getByRole('status')).not.toHaveText('Semana generada');
 });
 
 test.describe('dish detail', () => {

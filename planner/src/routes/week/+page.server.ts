@@ -102,7 +102,8 @@ export const load: PageServerLoad = async ({ url }) => {
 export const actions: Actions = {
 	generate: async ({ url }) => {
 		const ctx = context(url);
-		return run(ctx, () => generateDraft(ctx.deps, ctx.weekStart, randomSeed()));
+		const failed = await run(ctx, () => generateDraft(ctx.deps, ctx.weekStart, randomSeed()));
+		return failed ?? { generated: true };
 	},
 	swap: async ({ request, url }) => {
 		const slot = await slotFrom(request);

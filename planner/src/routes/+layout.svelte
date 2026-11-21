@@ -66,14 +66,14 @@
 {#if busy}
 	<ProgressBar />
 {/if}
-<main id="main" tabindex="-1" inert={busy} aria-busy={busy ? 'true' : undefined}>
-	{@render children()}
-</main>
 {#if toast}
 	{#key toast}
 		<Toast {toast} ondismiss={dismissToast} />
 	{/key}
 {/if}
+<main id="main" tabindex="-1" inert={busy} aria-busy={busy ? 'true' : undefined}>
+	{@render children()}
+</main>
 
 <style>
 	header {

@@ -931,6 +931,23 @@ test.describe('toast', () => {
 		await expect(toast(page)).toHaveText('Configuración guardada');
 	});
 
+	test('Escape dismisses the toast, and its ✕ comes before the page content', async ({ page }) => {
+		await open(page);
+		await save(page);
+		const dismiss = page.getByRole('button', { name: 'Cerrar aviso' });
+		expect(
+			await dismiss.evaluate(
+				(el) =>
+					!!(
+						el.compareDocumentPosition(document.getElementById('main')!) &
+						Node.DOCUMENT_POSITION_FOLLOWING
+					)
+			)
+		).toBe(true);
+		await page.keyboard.press('Escape');
+		await expect(toast(page)).toHaveCount(0);
+	});
+
 	test('the toast passes axe in light and dark mode', async ({ page }) => {
 		for (const colorScheme of ['light', 'dark'] as const) {
 			await page.emulateMedia({ colorScheme });

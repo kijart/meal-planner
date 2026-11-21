@@ -19,15 +19,20 @@
 		return () => clearTimeout(timer);
 	});
 
+	let node = $state<HTMLDivElement>();
 	function dismiss() {
+		const hadFocus = node?.contains(document.activeElement);
 		ondismiss();
-		// The button goes with the toast: keep focus in the page, not lost on <body>.
-		document.getElementById('main')?.focus();
+		// Focus inside goes with the toast: keep it in the page, not lost on <body>.
+		if (hadFocus) document.getElementById('main')?.focus();
 	}
 </script>
 
+<svelte:window onkeydown={(e) => e.key === 'Escape' && dismiss()} />
+
 <!-- The layout's status line announces the text: this is the visual copy, not a live region. -->
 <div
+	bind:this={node}
 	class="toast {toast.kind}"
 	data-toast
 	role="presentation"

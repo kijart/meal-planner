@@ -44,6 +44,7 @@ function createLabels(language: Language) {
 		if (typeof form !== 'object' || form === null) return '';
 		const f = form as {
 			confirmed?: unknown;
+			generated?: unknown;
 			noAlternative?: unknown;
 			saved?: unknown;
 			action?: unknown;
@@ -51,6 +52,7 @@ function createLabels(language: Language) {
 			cleared?: ClearTarget[];
 		};
 		if (f.confirmed) return l.weekConfirmed;
+		if (f.generated) return m.week.generated;
 		if (f.noAlternative) return l.noAlternative;
 		if (f.saved) return f.action === 'import' ? l.settingsImported : l.settingsSaved;
 		if (f.themeSaved) return l.themeSaved;
