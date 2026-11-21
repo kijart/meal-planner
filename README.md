@@ -221,7 +221,7 @@ Conventions:
 - Test first: unit tests for `src/lib`, Playwright for screens.
 - Every form works without JavaScript; accessibility target WCAG 2.2 AA.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), on one line.
-- UI copy lives in `src/lib/i18n/es.ts` (the reference) and `en.ts`; every new text goes in both, and `npm run check` fails if one is missing. Code, comments and documentation are in English, without "you" or "your".
+- UI copy lives in `src/lib/i18n/es.ts` (the reference) and `en.ts`; every new text goes in both, and `npm run check` fails if one is missing. [Adding a language](docs/adding-a-language.md) lists the steps for a new one. Code, comments and documentation are in English, without "you" or "your".
 
 ## Recipe tools
 
