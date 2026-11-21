@@ -52,5 +52,10 @@ export const migrations: string[] = [
 	// Gave the language to configs of the Spanish-only planner; applied, kept so positions stay put.
 	`SELECT 1;`,
 	// Renamed internal names to English and added the Mealie map; applied, kept so positions stay put.
-	`SELECT 1;`
+	`SELECT 1;`,
+	// The household planned before cooking modes existed batch-cooks, and so do its weeks.
+	`
+	UPDATE config SET json = json_set(json, '$.cookingMode', 'batch');
+	UPDATE weeks SET plan_json = json_set(plan_json, '$.mode', 'batch');
+	`
 ];

@@ -68,8 +68,12 @@ export interface Quota {
 export const LANGUAGES = ['en', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+export const COOKING_MODES = ['daily', 'batch'] as const;
+export type CookingMode = (typeof COOKING_MODES)[number];
+
 export interface HouseholdConfig {
 	language: Language;
+	cookingMode: CookingMode;
 	mealie: MealieTagMap;
 	members: Member[];
 	quotas: Quota[];
@@ -108,6 +112,7 @@ export interface WeekPlan {
 	unmet: UnmetQuota[];
 	meals: Slot[]; // the meals it was generated for, in week order
 	secondSessionDay: Day | null;
+	mode: CookingMode; // the household's mode when generated: switching never changes a planned week
 }
 
 export const WEEK_SLOTS: Slot[] = ([0, 1, 2, 3, 4, 5, 6] as Day[]).flatMap((day) => [
@@ -122,6 +127,7 @@ const MEMBER_NAMES: Record<Language, string[]> = {
 
 export const defaultConfig = (language: Language): HouseholdConfig => ({
 	language,
+	cookingMode: 'daily',
 	mealie: emptyMealieTagMap(),
 	members: [1.0, 1.3, 0.5, 0.3].map((factor, i) => ({ name: MEMBER_NAMES[language][i], factor })),
 	quotas: [

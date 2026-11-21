@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import {
+	COOKING_MODES,
 	DEFAULT_CONFIG,
 	LANGUAGES,
 	PROTEIN_TAGS,
@@ -18,6 +19,7 @@ export const NO_MEALS = 'noMeals';
 export const householdConfigSchema = z
 	.object({
 		language: z.enum(LANGUAGES),
+		cookingMode: z.enum(COOKING_MODES),
 		mealie: z.object({
 			mainCategory: z.string().nullable(),
 			tags: z.object(
@@ -57,7 +59,8 @@ export const householdConfigSchema = z
 		repeatWeight: z.number().positive(),
 		requirements: z.array(z.enum(REQUIREMENT_TAGS)).refine(allDistinct)
 	})
-	.refine((c) => c.secondSessionDay !== c.mainSessionDay, {
+	// Day to day hides the second session day and keeps it as stored, whatever the first day is.
+	.refine((c) => c.cookingMode === 'daily' || c.secondSessionDay !== c.mainSessionDay, {
 		message: 'sameSessionDay',
 		path: ['secondSessionDay']
 	})

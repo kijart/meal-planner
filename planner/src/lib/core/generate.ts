@@ -49,7 +49,8 @@ export function generateWeek(input: GenerateInput, rng: Rng): WeekPlan {
 		slots: sortSlots(best!.slots),
 		unmet: best!.unmet,
 		meals: input.meals,
-		secondSessionDay: input.secondSessionDay
+		secondSessionDay: input.secondSessionDay,
+		mode: input.config.cookingMode
 	};
 }
 

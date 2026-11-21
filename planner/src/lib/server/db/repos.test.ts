@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { DEFAULT_CONFIG, defaultConfig } from '../../core/types';
-import type { PlannedSlot, WeekPlan } from '../../core/types';
+import type { HouseholdConfig, PlannedSlot, WeekPlan } from '../../core/types';
 import { openDb } from './db';
 import { migrations } from './migrations';
 import { getConfig, saveConfig } from './config-repo';
@@ -23,7 +24,8 @@ const plan = (weekStart: string, ...ids: string[]): WeekPlan => ({
 	slots: ids.map((id, i) => recipeSlot(i as 0 | 1 | 2, id)),
 	unmet: [],
 	meals: ids.map((_, i) => ({ day: i as 0 | 1 | 2, meal: 'dinner' as const })),
-	secondSessionDay: 3
+	secondSessionDay: 3,
+	mode: 'batch'
 });
 
 const item = {
@@ -73,6 +75,50 @@ describe('language', () => {
 	});
 });
 
+describe('cooking mode', () => {
+	it('a new install cooks day to day', () => {
+		expect(getConfig(openDb(':memory:')).cookingMode).toBe('daily');
+	});
+
+	it('the migration keeps an existing household and its weeks in batch cooking', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'planner-db-'));
+		try {
+			const path = join(dir, 'planner.db');
+			const old = new DatabaseSync(path);
+			const before = migrations.length - 1;
+			for (const m of migrations.slice(0, before)) old.exec(m);
+			old.exec(`PRAGMA user_version = ${before}`);
+			const config: Partial<HouseholdConfig> = { ...defaultConfig('es') };
+			delete config.cookingMode;
+			old.prepare('INSERT INTO config (id, json) VALUES (1, ?)').run(JSON.stringify(config));
+			const week: Partial<WeekPlan> = plan('2026-11-15', 'r1');
+			delete week.mode;
+			old
+				.prepare('INSERT INTO weeks (week_start, plan_json, cook_double_json) VALUES (?, ?, ?)')
+				.run('2026-11-15', JSON.stringify(week), '[]');
+			old.close();
+
+			const db = openDb(path);
+			expect(getConfig(db).cookingMode).toBe('batch');
+			expect(getWeek(db, '2026-11-15')!.plan.mode).toBe('batch');
+			db.close();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it('the second session day may match the first only in day-to-day cooking', () => {
+		const db = openDb(':memory:');
+		const same = { mainSessionDay: 0, secondSessionDay: 0 } as const;
+		expect(() =>
+			saveConfig(db, { ...DEFAULT_CONFIG, ...same, cookingMode: 'daily' })
+		).not.toThrow();
+		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, ...same, cookingMode: 'batch' })).toThrow(
+			/sameSessionDay/
+		);
+	});
+});
+
 describe('config-repo', () => {
 	it('returns DEFAULT_CONFIG on an empty database', () => {
 		expect(getConfig(openDb(':memory:'))).toEqual(DEFAULT_CONFIG);
@@ -112,7 +158,9 @@ describe('config-repo', () => {
 
 	it('rejects a second session on the main day', () => {
 		const db = openDb(':memory:');
-		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, mainSessionDay: 3 })).toThrow();
+		expect(() =>
+			saveConfig(db, { ...DEFAULT_CONFIG, cookingMode: 'batch', mainSessionDay: 3 })
+		).toThrow();
 	});
 
 	it('requires quotas to sum the planned meals', () => {

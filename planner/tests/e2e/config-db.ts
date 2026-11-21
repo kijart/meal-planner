@@ -5,7 +5,7 @@ import { openDb } from '../../src/lib/server/db/db';
 import { saveConfig } from '../../src/lib/server/db/config-repo';
 
 // The suite asserts Spanish text, so its household is Spanish unless a test says otherwise.
-export const SPANISH: HouseholdConfig = defaultConfig('es');
+export const SPANISH: HouseholdConfig = { ...defaultConfig('es'), cookingMode: 'batch' };
 
 /** Replaces the stored config; the default is the Spanish household. */
 export function storeConfig(db: DatabaseSync, config: HouseholdConfig = SPANISH): void {

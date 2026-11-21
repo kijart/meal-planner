@@ -43,7 +43,8 @@ const planOf = (...slots: PlannedSlot[]): WeekPlan => ({
 	slots,
 	unmet: [],
 	meals: slots.map((s) => s.slot),
-	secondSessionDay: 3
+	secondSessionDay: 3,
+	mode: 'batch'
 });
 
 const sessionsOf = (plan: WeekPlan, ids: string[]) =>

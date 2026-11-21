@@ -35,6 +35,7 @@ function num(raw: string): number {
 
 export interface SettingsValues {
 	language: string;
+	cookingMode: string;
 	members: { name: string; factor: string }[];
 	quotas: Record<string, string>;
 	plannedMeals: string[]; // "weekday-meal", e.g. "1-lunch"
@@ -65,6 +66,9 @@ function readValues(data: FormData): SettingsValues {
 	return {
 		// A form without the selector (a tab opened before it existed) keeps the stored language.
 		language: data.has('language') ? text('language') : getConfig(plannerDeps().db).language,
+		cookingMode: data.has('cookingMode')
+			? text('cookingMode')
+			: getConfig(plannerDeps().db).cookingMode,
 		members: indexes.map((i) => ({
 			name: text(`members.${i}.name`),
 			factor: text(`members.${i}.factor`)
@@ -96,6 +100,7 @@ function readValues(data: FormData): SettingsValues {
 function toConfig(v: SettingsValues): HouseholdConfig {
 	return {
 		language: v.language as HouseholdConfig['language'],
+		cookingMode: v.cookingMode as HouseholdConfig['cookingMode'],
 		mealie: {
 			mainCategory: v.mealie.mainCategory || null,
 			tags: Object.fromEntries(TAG_CONCEPTS.map((c) => [c, v.mealie.tags[c] || null])) as Record<

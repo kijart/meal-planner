@@ -33,7 +33,7 @@ import {
 import { resolveWeek } from './week-context';
 import { resolveTagMap, type Organizers } from '../core/tag-map';
 
-const SPANISH = defaultConfig('es');
+const SPANISH: HouseholdConfig = { ...defaultConfig('es'), cookingMode: 'batch' };
 const WEEK = '2026-11-15';
 const TODAY = '2026-11-14';
 const FACTOR = 3.1;
@@ -101,7 +101,8 @@ function weekPlan(freezerItemId: number): WeekPlan {
 		],
 		unmet: [],
 		meals: MEALS,
-		secondSessionDay: 3
+		secondSessionDay: 3,
+		mode: 'batch'
 	};
 }
 
@@ -198,7 +199,7 @@ function fakeClient(opts: FakeOptions = {}) {
 // The household is Spanish, so texts match the original Spanish-only planner.
 function spanishDb() {
 	const db = openDb(':memory:');
-	saveConfig(db, defaultConfig('es'));
+	saveConfig(db, SPANISH);
 	return db;
 }
 
@@ -391,7 +392,8 @@ describe('confirmWeek', () => {
 				slots: [rs(1, 'dinner', 'r2', extra.id)],
 				unmet: [],
 				meals: MEALS,
-				secondSessionDay: 3
+				secondSessionDay: 3,
+				mode: 'batch'
 			},
 			cookDouble: []
 		});
@@ -618,7 +620,8 @@ describe('week page service', () => {
 				slots: recent.map((id, i) => rs(i as Day, 'dinner', id)),
 				unmet: [],
 				meals: MEALS,
-				secondSessionDay: 3
+				secondSessionDay: 3,
+				mode: 'batch'
 			},
 			cookDouble: []
 		});
@@ -650,7 +653,8 @@ describe('week page service', () => {
 				slots: [{ ...rs(2, 'dinner', 'alubias-blancas', pinnedItem), pinned: true }],
 				unmet: [],
 				meals: MEALS,
-				secondSessionDay: 3
+				secondSessionDay: 3,
+				mode: 'batch'
 			},
 			cookDouble: []
 		});
@@ -752,7 +756,8 @@ describe('week page service', () => {
 			slots: [rs(1, 'dinner', 'r1')],
 			unmet: [],
 			meals: [{ day: 1, meal: 'dinner' }],
-			secondSessionDay: 3
+			secondSessionDay: 3,
+			mode: 'batch'
 		};
 		saveDraft(deps.db, { weekStart: WEEK, plan, cookDouble: [] });
 		const before = getWeek(deps.db, WEEK)!;
@@ -1263,7 +1268,8 @@ describe('flexible week', () => {
 				slots: [{ ...rs(6, 'lunch', 'lentejas', id), pinned: true }],
 				unmet: [],
 				meals: MEALS,
-				secondSessionDay: 3
+				secondSessionDay: 3,
+				mode: 'batch'
 			},
 			cookDouble: []
 		});
@@ -1300,7 +1306,8 @@ describe('flexible week', () => {
 					{ day: 0, meal: 'dinner' },
 					{ day: 5, meal: 'dinner' }
 				],
-				secondSessionDay: 3
+				secondSessionDay: 3,
+				mode: 'batch'
 			},
 			cookDouble: []
 		});
@@ -1457,7 +1464,7 @@ describe('clearData', () => {
 		const { db, client } = await confirmed();
 		saveConfig(db, { ...SPANISH, varietyWeeks: 5 });
 		await clearData({ db, client, today: TODAY }, ['config']);
-		expect(getConfig(db)).toEqual(SPANISH);
+		expect(getConfig(db)).toEqual(defaultConfig('es'));
 		expect(getWeek(db, WEEK)).not.toBeNull();
 	});
 });
