@@ -197,31 +197,13 @@ data/               runtime data (git-ignored)
 ## Development
 
 ```sh
-docker compose up -d mealie
 cd planner
 npm install
-set -a; . ../.env; set +a   # MEALIE_URL, MEALIE_TOKEN, ... from the root .env
-npm run dev
+npx tsx scripts/mock-mealie.ts &   # a mock Mealie with sample recipes
+MEALIE_URL=http://localhost:9926 MEALIE_TOKEN=test-token npm run dev
 ```
 
-The development database goes to `planner/data/planner.db` (`DATA_DIR`, git-ignored).
-
-Checks:
-
-```sh
-npm run check      # types (svelte-check)
-npm run lint       # Prettier and ESLint
-npm test           # unit tests (Vitest)
-npm run test:e2e   # browser tests (Playwright) against a mock Mealie
-```
-
-Conventions:
-
-- SvelteKit 2 and Svelte 5, TypeScript, SQLite through `node:sqlite`, zod for validation.
-- Test first: unit tests for `src/lib`, Playwright for screens.
-- Every form works without JavaScript; accessibility target WCAG 2.2 AA.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org), on one line.
-- UI copy lives in `src/lib/i18n/es.ts` (the reference) and `en.ts`; every new text goes in both, and `npm run check` fails if one is missing. [Adding a language](docs/adding-a-language.md) lists the steps for a new one. Code, comments and documentation are in English, without "you" or "your".
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the setup with a real Mealie, the checks every change passes and the code conventions.
 
 ## Recipe tools
 
