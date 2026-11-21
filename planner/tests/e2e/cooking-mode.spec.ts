@@ -122,6 +122,24 @@ test.describe('Settings', () => {
 		await expect(navLinks(page)).toHaveText(['Semana', 'Sesiones', 'Congelador', 'Ajustes']);
 	});
 
+	test('back in batch cooking, a second day on the first day shows the field error', async ({
+		page
+	}) => {
+		withDb((db) => storeConfig(db, { ...DAILY, mainSessionDay: 0, secondSessionDay: 0 }));
+		await page.goto('/settings', { waitUntil: 'networkidle' });
+		await cooking(page).locator('summary').click();
+		await cooking(page).getByLabel('Forma de cocinar').selectOption('batch');
+		await expect(cooking(page).getByLabel('Segunda sesión')).toHaveValue('0');
+		await page.getByRole('button', { name: 'Guardar configuración' }).click();
+		await expect(
+			cooking(page).getByText('Elige otro día o «Ninguna»', { exact: true })
+		).toBeVisible();
+		withDb((db) => {
+			const c = JSON.parse((db.prepare('SELECT json FROM config').get() as { json: string }).json);
+			expect(c.cookingMode).toBe('daily');
+		});
+	});
+
 	test.describe('without JavaScript', () => {
 		test.use({ javaScriptEnabled: false });
 

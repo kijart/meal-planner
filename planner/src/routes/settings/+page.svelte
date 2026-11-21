@@ -304,7 +304,10 @@
 	const mainDay = $derived((Number(mainSessionDay) || 0) as Weekday);
 	// The grid follows the week as the planner shows it: from the main session day on.
 	const weekColumns = $derived(Array.from({ length: 7 }, (_, i) => ((mainDay + i) % 7) as Weekday));
-	const secondOptions = $derived(MONDAY_FIRST.filter((d) => d !== mainDay));
+	// A clash kept from day to day stays selectable, so saving shows its error instead of dropping it.
+	const secondOptions = $derived(
+		MONDAY_FIRST.filter((d) => d !== mainDay || String(d) === secondSessionDay)
+	);
 	function changeMainDay() {
 		// Day to day keeps the hidden second day as stored.
 		if (!daily && secondSessionDay === mainSessionDay) secondSessionDay = '';
