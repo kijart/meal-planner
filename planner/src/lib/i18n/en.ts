@@ -331,7 +331,8 @@ export const en: Messages = {
 		noDish: 'No dish',
 		recipeUnavailable: 'Recipe not available',
 		thaw: (name) => `Thaw: ${name}`,
-		shoppingList: (weekday, dm) => `Shopping ${day(weekday)} ${dm}`
+		shoppingList: (weekday, dm) => `Shopping ${day(weekday)} ${dm}`,
+		weekShoppingList: (dm) => `Shopping week ${dm}`
 	},
 	recipeProblems: {
 		fridgeDays: 'Days in the fridge',

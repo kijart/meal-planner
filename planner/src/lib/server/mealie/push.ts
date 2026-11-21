@@ -44,9 +44,11 @@ function planEntries(
 	return entries;
 }
 
-function listName(weekStart: string, s: Session, m: Messages): string {
-	const [, mm, dd] = addDays(weekStart, s.day).split('-');
-	return m.mealie.shoppingList(weekdayOfDay(weekStart, s.day), `${dd}/${mm}`);
+function listName(w: StoredWeek, s: Session, m: Messages): string {
+	const [, mm, dd] = addDays(w.weekStart, s.day).split('-');
+	// Day to day shops once for the whole week, not for a cooking session.
+	if (w.plan.mode === 'daily') return m.mealie.weekShoppingList(`${dd}/${mm}`);
+	return m.mealie.shoppingList(weekdayOfDay(w.weekStart, s.day), `${dd}/${mm}`);
 }
 
 // On failure, deletes what this call created (best effort) and rethrows the original error.
@@ -66,9 +68,7 @@ export async function pushWeek(
 		for (const s of [sessions.main, sessions.second]) {
 			if (!s || s.items.length === 0) continue;
 			const items = s.items.map((i) => ({ recipeId: i.recipeId, scale: i.scale }));
-			refs.shoppingListIds.push(
-				await client.createShoppingList(listName(w.weekStart, s, m), items)
-			);
+			refs.shoppingListIds.push(await client.createShoppingList(listName(w, s, m), items));
 		}
 		return refs;
 	} catch (e) {

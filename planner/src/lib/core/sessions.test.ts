@@ -46,6 +46,22 @@ const planOf = (...slots: PlannedSlot[]): WeekPlan => ({
 
 const byId = (...rs: Recipe[]) => new Map(rs.map((r) => [r.id, r]));
 
+describe('buildSessions for day-to-day cooking', () => {
+	it('lists every fresh dish once, with nothing frozen, and thaws only freezer dishes', () => {
+		const plan = { ...planOf(slot(1, 'a'), slot(5, 'a'), slot(2, 'b', 7)), mode: 'daily' as const };
+		const s = buildSessions(plan, byId(recipe('a'), recipe('b')), DEFAULT_CONFIG, new Set(['a']));
+		expect(s.second).toBeNull();
+		expect(s.main.items).toHaveLength(1);
+		expect(s.main.items[0]).toMatchObject({
+			recipeId: 'a',
+			freezeSlots: [],
+			extraFrozenPortions: 0,
+			mayNotKeep: false
+		});
+		expect(s.thawReminders.map((t) => t.recipeId)).toEqual(['b']);
+	});
+});
+
 describe('buildSessions', () => {
 	it('cooks a freezable dish on Sunday, freezes the late slot and adds a thaw reminder', () => {
 		const s = buildSessions(

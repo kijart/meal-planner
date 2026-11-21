@@ -300,15 +300,17 @@ async function generateInput(
 			(i.reservedFor === null || i.reservedFor.weekStart === weekStart) &&
 			!pinnedItems.has(i.id)
 	);
+	const daily = config.cookingMode === 'daily';
 	return {
 		weekStart,
 		recipes,
 		config,
 		recentRecipeIds: recentRecipeIds(deps.db, weekStart, config.varietyWeeks),
-		freezer,
+		freezer: daily ? [] : freezer,
 		pinned,
 		meals: plannedSlots(config),
-		secondSessionDay: secondDay(config)
+		secondSessionDay: daily ? null : secondDay(config),
+		mode: config.cookingMode
 	};
 }
 

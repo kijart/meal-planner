@@ -3,6 +3,7 @@ import { weightedPick } from './random';
 import { sameSlot } from './slot-key';
 import { slotOrder } from './week-days';
 import type {
+	CookingMode,
 	Day,
 	FreezerItem,
 	HouseholdConfig,
@@ -23,6 +24,7 @@ export interface GenerateInput {
 	pinned: PlannedSlot[];
 	meals: Slot[];
 	secondSessionDay: Day | null;
+	mode: CookingMode;
 }
 
 type Rng = () => number;
@@ -50,7 +52,7 @@ export function generateWeek(input: GenerateInput, rng: Rng): WeekPlan {
 		unmet: best!.unmet,
 		meals: input.meals,
 		secondSessionDay: input.secondSessionDay,
-		mode: input.config.cookingMode
+		mode: input.mode
 	};
 }
 
@@ -59,7 +61,7 @@ export function swapSlot(plan: WeekPlan, slot: Slot, input: GenerateInput, rng: 
 	const target = plan.slots.find((s) => sameSlot(s.slot, slot));
 	if (!target || target.pinned) return plan;
 	const others = plan.slots.filter((s) => s !== target);
-	const planInput = { ...input, secondSessionDay: plan.secondSessionDay };
+	const planInput = { ...input, secondSessionDay: plan.secondSessionDay, mode: plan.mode };
 	const choice = pickRecipe(target.quotaTag, slot, others, planInput, rng, target.recipeId);
 	if (!choice) return plan;
 	const replacement: PlannedSlot = {
@@ -154,19 +156,21 @@ function pickRecipe(
 	excludeId?: string
 ): Recipe | undefined {
 	const { favoriteWeight, repeatWeight } = input.config;
-	const second = input.secondSessionDay;
+	// Day to day cooks each dish the day it is eaten: how long it keeps doesn't matter.
+	const serves = (recipe: Recipe, days: Day[]) =>
+		input.mode === 'daily' || canServe(recipe, days, input.secondSessionDay);
 	const candidates: { recipe: Recipe; weight: number }[] = [];
 	for (const recipe of input.recipes) {
 		if (recipe.id === excludeId || !recipe.tags.includes(tag)) continue;
 		if (input.recentRecipeIds.has(recipe.id)) continue;
 		const uses = placed.filter((s) => s.recipeId === recipe.id);
 		if (uses.length === 0) {
-			if (canServe(recipe, [slot.day], second)) {
+			if (serves(recipe, [slot.day])) {
 				candidates.push({ recipe, weight: recipe.favorite ? favoriteWeight : 1 });
 			}
 		} else if (uses.length === 1 && uses[0].freezerItemId === null) {
 			const otherDay = uses[0].slot.day;
-			if (Math.abs(slot.day - otherDay) >= 2 && canServe(recipe, [slot.day, otherDay], second)) {
+			if (Math.abs(slot.day - otherDay) >= 2 && serves(recipe, [slot.day, otherDay])) {
 				candidates.push({ recipe, weight: repeatWeight });
 			}
 		}

@@ -1497,4 +1497,52 @@ describe('day-to-day cooking', () => {
 		expect(plan.mode).toBe('daily');
 		expect(plan.slots.map((s) => s.recipeId)).toContain('bare');
 	});
+
+	it('confirming makes one shopping list for the week and freezes nothing', async () => {
+		const db = spanishDb();
+		daily(db);
+		const fake = fakeClient();
+		const deps = { db, client: fake.client, today: TODAY };
+		const plan = (await generateDraft(deps, WEEK, 1)).plan;
+		await confirmWeek(deps, WEEK);
+		expect(fake.lists.map((l) => l.name)).toEqual(['Compra semana 15/11']);
+		expect(new Set(fake.lists[0].items.map((i) => i.recipeId))).toEqual(
+			new Set(plan.slots.map((s) => s.recipeId))
+		);
+		expect(listFreezer(db, TODAY, FACTOR)).toEqual([]);
+	});
+
+	it('keeps a pinned freezer dish, reserved and thawed', async () => {
+		const db = spanishDb();
+		const frozen = addFreezerItem(db, {
+			recipeId: 'r7',
+			recipeName: 'Receta r7',
+			portions: 3.1,
+			frozenOn: '2026-10-01',
+			bestBefore: '2027-01-01',
+			reservedFor: null
+		});
+		saveDraft(db, {
+			weekStart: WEEK,
+			plan: {
+				weekStart: WEEK,
+				slots: [{ ...rs(2, 'dinner', 'r7', frozen), pinned: true }],
+				unmet: [],
+				meals: MEALS,
+				secondSessionDay: 3,
+				mode: 'batch'
+			},
+			cookDouble: []
+		});
+		daily(db);
+		const fake = fakeClient();
+		const deps = { db, client: fake.client, today: TODAY };
+		const plan = (await generateDraft(deps, WEEK, 1)).plan;
+		expect(plan.slots.find((s) => s.recipeId === 'r7')?.freezerItemId).toBe(frozen);
+		await confirmWeek(deps, WEEK);
+		expect(listFreezer(db, TODAY, FACTOR).map((i) => i.reservedFor)).toEqual([
+			{ weekStart: WEEK, slot: { day: 2, meal: 'dinner' } }
+		]);
+		expect(fake.entries.map((e) => e.title)).toContain('Descongelar: Receta r7');
+	});
 });

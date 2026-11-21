@@ -41,6 +41,7 @@ export function buildSessions(
 ): WeekSessions {
 	const factor = householdFactor(config.members);
 	const secondDay = plan.secondSessionDay;
+	const daily = plan.mode === 'daily';
 	const eatSlotsById = new Map<string, Slot[]>();
 	const thawSlots: { slot: Slot; recipeId: string }[] = [];
 
@@ -61,14 +62,17 @@ export function buildSessions(
 		const recipe = recipesById.get(recipeId)!;
 		const eatSlots = [...slots].sort((a, b) => slotOrder(a) - slotOrder(b));
 		const eatDays = eatSlots.map((s) => s.day);
+		// Day to day has no sessions: every dish is fresh and its list goes on the week's shopping.
 		// Null only for a user-pinned slot: cook on the latest feasible session, no freezing.
-		const feasible = cookingDayFor(recipe, eatDays, secondDay);
+		const feasible = daily
+			? { cookDay: 0 as Day, frozenDays: [] }
+			: cookingDayFor(recipe, eatDays, secondDay);
 		const cp = feasible ?? {
 			cookDay: (secondDay !== null && eatDays.every((d) => d >= secondDay) ? secondDay : 0) as Day,
 			frozenDays: []
 		};
 		const freezeSlots = eatSlots.filter((s) => cp.frozenDays.includes(s.day));
-		const extraFrozenPortions = cookDouble.has(recipeId) && recipe.freezable ? factor : 0;
+		const extraFrozenPortions = !daily && cookDouble.has(recipeId) && recipe.freezable ? factor : 0;
 		const portions = round2(factor * eatSlots.length + extraFrozenPortions);
 		for (const s of freezeSlots) thawSlots.push({ slot: s, recipeId });
 		const item: CookItem = {

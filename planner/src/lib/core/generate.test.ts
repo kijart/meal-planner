@@ -35,6 +35,7 @@ const baseInput = (overrides: Partial<GenerateInput> = {}): GenerateInput => ({
 	pinned: [],
 	meals: plannedSlots(DEFAULT_CONFIG),
 	secondSessionDay: 3,
+	mode: 'batch',
 	...overrides
 });
 
@@ -208,6 +209,35 @@ describe('generateWeek', () => {
 	it('sorts slots by day, lunch before dinner', () => {
 		const order = plan.slots.map((s) => s.slot.day * 2 + (s.slot.meal === 'dinner' ? 1 : 0));
 		expect(order).toEqual([...order].sort((a, b) => a - b));
+	});
+});
+
+describe('day-to-day cooking', () => {
+	// Lentils that keep two days and can't be frozen, eaten on the last day of the week.
+	const lateLentils = (mode: 'daily' | 'batch') =>
+		baseInput({
+			recipes: [LONE_LEGUMBRE],
+			recentRecipeIds: new Set(),
+			freezer: [],
+			config: { ...DEFAULT_CONFIG, quotas: [{ tag: 'legumes', count: 1 }] },
+			meals: [{ day: 6, meal: 'dinner' }],
+			secondSessionDay: null,
+			mode
+		});
+
+	it('ignores how long a dish keeps', () => {
+		expect(generateWeek(lateLentils('batch'), createRng(1)).slots).toEqual([]);
+		const plan = generateWeek(lateLentils('daily'), createRng(1));
+		expect(plan.mode).toBe('daily');
+		expect(plan.slots.map((s) => s.recipeId)).toEqual(['lentejas-unicas']);
+	});
+
+	it('swapping a slot keeps the mode the week was planned in', () => {
+		const plan = generateWeek(lateLentils('daily'), createRng(1));
+		const other = { ...LONE_LEGUMBRE, id: 'otras', slug: 'otras', name: 'otras' };
+		const input = { ...lateLentils('batch'), recipes: [LONE_LEGUMBRE, other] };
+		const swapped = swapSlot(plan, { day: 6, meal: 'dinner' }, input, createRng(1));
+		expect(swapped.slots.map((s) => s.recipeId)).toEqual(['otras']);
 	});
 });
 

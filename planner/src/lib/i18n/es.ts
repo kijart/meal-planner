@@ -340,7 +340,8 @@ export const es = {
 		noDish: 'Sin plato',
 		recipeUnavailable: 'Receta no disponible',
 		thaw: (name: string) => `Descongelar: ${name}`,
-		shoppingList: (weekday: number, dm: string) => `Compra ${day(weekday)} ${dm}`
+		shoppingList: (weekday: number, dm: string) => `Compra ${day(weekday)} ${dm}`,
+		weekShoppingList: (dm: string) => `Compra semana ${dm}`
 	},
 	recipeProblems: {
 		fridgeDays: 'Días en nevera',
