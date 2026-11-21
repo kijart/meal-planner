@@ -584,6 +584,8 @@ function settingsIssue(
 			return ['plannedMeals', 'invalidMeal'];
 		case 'language':
 			return ['language', 'pickLanguage'];
+		case 'cookingMode':
+			return ['cookingMode', 'pickCookingMode'];
 		case 'mainSessionDay':
 			return ['mainSessionDay', 'pickDay'];
 		case 'secondSessionDay':

@@ -64,7 +64,12 @@
 	<ErrorBanner message={form.error} />
 {/if}
 
-{#if data.hasWeek && !data.confirmed}
+{#if data.daily}
+	<p class="notice">
+		{t.m.sessions.dailyWeek}
+		<a href={resolve('/settings')}>{t.m.nav.settings}</a>
+	</p>
+{:else if data.hasWeek && !data.confirmed}
 	<p class="notice">
 		{t.m.sessions.draftNotice}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->

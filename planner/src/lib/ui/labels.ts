@@ -123,6 +123,7 @@ function createLabels(language: Language) {
 			return l.variety(weeks, factor(favoriteWeight), factor(repeatWeight));
 		},
 		cookingDaysSummary: (main: Weekday, second: Weekday | null) => l.cookingDays(main, second),
+		dailyCookingSummary: (first: Weekday) => l.dailyCooking(first),
 		requirementsSummary: (tags: RequirementTag[]) =>
 			tags.length === 0 ? l.allRecipes : tags.map((t) => m.requirements[t]).join(' · '),
 		clearLines: (s: {

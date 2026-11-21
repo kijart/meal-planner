@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import BusyLabel from '#lib/ui/BusyLabel.svelte';
 	import ErrorBanner from '#lib/ui/ErrorBanner.svelte';
 	import FreezerRow from '#lib/ui/FreezerRow.svelte';
@@ -35,6 +36,13 @@
 </svelte:head>
 
 <h1>{t.m.freezer.title}</h1>
+
+{#if !data.nav.freezer}
+	<p class="notice">
+		{t.m.freezer.dailyNotice}
+		<a href={resolve('/settings')}>{t.m.nav.settings}</a>
+	</p>
+{/if}
 
 {#if data.mealieError}
 	<ErrorBanner message={data.mealieError} />
@@ -127,6 +135,13 @@
 {/if}
 
 <style>
+	.notice {
+		margin: 0 0 var(--space);
+		padding: 0.5rem var(--space);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+	}
+
 	.summary {
 		margin: 0 0 var(--space);
 		color: var(--muted);

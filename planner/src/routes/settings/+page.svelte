@@ -3,7 +3,13 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { LANGUAGES, PROTEIN_TAGS, REQUIREMENT_TAGS, TAG_CONCEPTS } from '#lib/core/types.ts';
+	import {
+		COOKING_MODES,
+		LANGUAGES,
+		PROTEIN_TAGS,
+		REQUIREMENT_TAGS,
+		TAG_CONCEPTS
+	} from '#lib/core/types.ts';
 	import type {
 		HouseholdConfig,
 		ProteinTag,
@@ -32,6 +38,7 @@
 
 	interface Initial {
 		language: string;
+		cookingMode: string;
 		members: { name: string; factor: string }[];
 		quotas: Record<string, string>;
 		plannedMeals: string[];
@@ -48,6 +55,7 @@
 		const map = resolved ?? c.mealie;
 		return {
 			language: c.language,
+			cookingMode: c.cookingMode,
 			members: c.members.map((m) => ({ name: m.name, factor: String(m.factor) })),
 			quotas: Object.fromEntries(
 				TAGS.map((t) => [t, String(c.quotas.find((q) => q.tag === t)?.count ?? 0)])
@@ -129,6 +137,8 @@
 	);
 	let nextKey = 0;
 	let language = $state(initial.language);
+	let cookingMode = $state(initial.cookingMode);
+	const daily = $derived(cookingMode === 'daily');
 	let members = $state(initial.members.map((m) => ({ ...m, key: nextKey++ })));
 	let quotas = $state(initial.quotas);
 	let plannedMeals = $state(initial.plannedMeals);
@@ -147,6 +157,7 @@
 		seen = data.config;
 		const c = fromConfig(data.config, data.resolved);
 		language = c.language;
+		cookingMode = c.cookingMode;
 		members = c.members.map((m) => ({ ...m, key: nextKey++ }));
 		quotas = c.quotas;
 		plannedMeals = c.plannedMeals;
@@ -182,7 +193,7 @@
 		[errors[key] ? errId(key) : null, extra].filter(Boolean).join(' ') || undefined;
 	const invalid = (key: string) => (errors[key] ? 'true' : undefined);
 	const VARIETY_KEYS = ['varietyWeeks', 'favoriteWeight', 'repeatWeight'];
-	const COOKING_KEYS = ['mainSessionDay', 'secondSessionDay'];
+	const COOKING_KEYS = ['cookingMode', 'mainSessionDay', 'secondSessionDay'];
 	// Following a same-page link scrolls but does not move focus to a field.
 	function focusTarget(event: MouseEvent) {
 		const id = (event.currentTarget as HTMLAnchorElement).hash.slice(1);
@@ -295,7 +306,8 @@
 	const weekColumns = $derived(Array.from({ length: 7 }, (_, i) => ((mainDay + i) % 7) as Weekday));
 	const secondOptions = $derived(MONDAY_FIRST.filter((d) => d !== mainDay));
 	function changeMainDay() {
-		if (secondSessionDay === mainSessionDay) secondSessionDay = '';
+		// Day to day keeps the hidden second day as stored.
+		if (!daily && secondSessionDay === mainSessionDay) secondSessionDay = '';
 	}
 
 	let addButton: HTMLButtonElement | undefined;
@@ -557,24 +569,48 @@
 
 		<SettingsSection
 			title={t.m.settings.cookingDays}
-			summary={t.l.cookingDaysSummary(
-				mainDay,
-				secondSessionDay === '' ? null : (Number(secondSessionDay) as Weekday)
-			)}
+			summary={daily
+				? t.l.dailyCookingSummary(mainDay)
+				: t.l.cookingDaysSummary(
+						mainDay,
+						secondSessionDay === '' ? null : (Number(secondSessionDay) as Weekday)
+					)}
 			bind:open={opened.cooking}
 		>
 			<fieldset>
 				<legend class="visually-hidden">{t.m.settings.cookingDays}</legend>
 				<div class="field">
-					<label for="mainSessionDay">{t.m.settings.mainSession}</label>
-					<p class="hint" id="mainSessionDay-hint">{t.m.settings.mainSessionHint}</p>
+					<label for="cookingMode">{t.m.settings.cookingMode}</label>
+					<p class="hint" id="cookingMode-hint">{t.m.settings.cookingModeHint}</p>
+					<select
+						id="cookingMode"
+						name="cookingMode"
+						bind:value={cookingMode}
+						aria-invalid={invalid('cookingMode')}
+						aria-describedby={describedBy('cookingMode', 'cookingMode-hint')}
+					>
+						{#each COOKING_MODES as value (value)}
+							<option {value}>{t.m.settings.cookingModes[value]}</option>
+						{/each}
+					</select>
+					{#if errors.cookingMode}
+						<p class="error" id={errId('cookingMode')}>{errors.cookingMode}</p>
+					{/if}
+				</div>
+				<div class="field">
+					<label for="mainSessionDay"
+						>{daily ? t.m.settings.weekStart : t.m.settings.mainSession}</label
+					>
+					{#if !daily}
+						<p class="hint" id="mainSessionDay-hint">{t.m.settings.mainSessionHint}</p>
+					{/if}
 					<select
 						id="mainSessionDay"
 						name="mainSessionDay"
 						bind:value={mainSessionDay}
 						onchange={changeMainDay}
 						aria-invalid={invalid('mainSessionDay')}
-						aria-describedby={describedBy('mainSessionDay', 'mainSessionDay-hint')}
+						aria-describedby={describedBy('mainSessionDay', daily ? null : 'mainSessionDay-hint')}
 					>
 						{#each MONDAY_FIRST as d (d)}
 							<option value={String(d)}>{t.l.dayName(d)}</option>
@@ -584,24 +620,28 @@
 						<p class="error" id={errId('mainSessionDay')}>{errors.mainSessionDay}</p>
 					{/if}
 				</div>
-				<div class="field">
-					<label for="secondSessionDay">{t.m.settings.secondSession}</label>
-					<select
-						id="secondSessionDay"
-						name="secondSessionDay"
-						bind:value={secondSessionDay}
-						aria-invalid={invalid('secondSessionDay')}
-						aria-describedby={describedBy('secondSessionDay')}
-					>
-						<option value="">{t.m.settings.none}</option>
-						{#each secondOptions as d (d)}
-							<option value={String(d)}>{t.l.dayName(d)}</option>
-						{/each}
-					</select>
-					{#if errors.secondSessionDay}
-						<p class="error" id={errId('secondSessionDay')}>{errors.secondSessionDay}</p>
-					{/if}
-				</div>
+				{#if daily}
+					<input type="hidden" name="secondSessionDay" value={secondSessionDay} />
+				{:else}
+					<div class="field">
+						<label for="secondSessionDay">{t.m.settings.secondSession}</label>
+						<select
+							id="secondSessionDay"
+							name="secondSessionDay"
+							bind:value={secondSessionDay}
+							aria-invalid={invalid('secondSessionDay')}
+							aria-describedby={describedBy('secondSessionDay')}
+						>
+							<option value="">{t.m.settings.none}</option>
+							{#each secondOptions as d (d)}
+								<option value={String(d)}>{t.l.dayName(d)}</option>
+							{/each}
+						</select>
+						{#if errors.secondSessionDay}
+							<p class="error" id={errId('secondSessionDay')}>{errors.secondSessionDay}</p>
+						{/if}
+					</div>
+				{/if}
 			</fieldset>
 		</SettingsSection>
 

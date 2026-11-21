@@ -86,6 +86,7 @@ export const es = {
 				.join(' · '),
 		cookingDays: (main: number, second: number | null) =>
 			`${DAYS[main]} · ${second === null ? 'sin segunda sesión' : `segunda el ${day(second)}`}`,
+		dailyCooking: (first: number) => `Día a día · la semana empieza el ${day(first)}`,
 		allRecipes: 'Todas las recetas',
 		clearWeeks: (weeks: number, confirmed: number) => {
 			const text = `${weeks} ${plural(weeks, 'semana', 'semanas')}`;
@@ -119,6 +120,7 @@ export const es = {
 		invalidMeal: 'Comida no válida',
 		pickDay: 'Elige un día',
 		pickLanguage: 'Elige un idioma',
+		pickCookingMode: 'Elige una forma de cocinar',
 		pickOtherDay: 'Elige otro día o «Ninguna»',
 		invalidRequirement: 'Requisito no válido',
 		invalidFile: 'Archivo de configuración no válido',
@@ -175,6 +177,8 @@ export const es = {
 	sessions: {
 		title: 'Sesiones de cocina',
 		draftNotice: 'Borrador sin confirmar: confirma la semana en',
+		dailyWeek:
+			'Esta semana se planificó para cocinar día a día: no tiene sesiones de cocina. La forma de cocinar se cambia en',
 		goToWeek: 'Ir a Semana',
 		show: 'Mostrar',
 		whatToCook: 'Qué cocinar',
@@ -184,6 +188,8 @@ export const es = {
 	},
 	freezer: {
 		title: 'Congelador',
+		dailyNotice:
+			'Cocinando día a día, la planificación no usa el congelador. La forma de cocinar se cambia en',
 		empty: 'El congelador está vacío',
 		total: (n: number, portions: string) => `${n} ${plural(n, 'plato', 'platos')} · ${portions}`,
 		addTitle: 'Añadir al congelador',
@@ -257,6 +263,11 @@ export const es = {
 		mainSession: 'Sesión principal',
 		mainSessionHint: 'La semana del planificador empieza este día.',
 		secondSession: 'Segunda sesión',
+		cookingMode: 'Forma de cocinar',
+		cookingModes: { daily: 'Día a día', batch: 'Batch cooking' },
+		cookingModeHint:
+			'Día a día: cada plato se cocina el día que se come. Batch cooking: se cocina en una o dos sesiones y se guarda en nevera o congelador.',
+		weekStart: 'La semana empieza el',
 		none: 'Ninguna',
 		variety: 'Variedad',
 		varietyWeeks: 'No repetir un plato durante (semanas)',

@@ -16,8 +16,10 @@ function context(url: URL) {
 export const load: PageServerLoad = async ({ url }) => {
 	const { deps, weekStart, prevWeek, nextWeek, history } = context(url);
 	const view = await loadSessions(deps, weekStart);
-	const failed = view.mealieError !== null;
+	const daily = view.week?.plan.mode === 'daily';
+	const failed = view.mealieError !== null || daily;
 	return {
+		daily,
 		weekStart,
 		prevWeek,
 		nextWeek,

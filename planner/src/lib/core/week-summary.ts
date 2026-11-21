@@ -40,7 +40,8 @@ export function slotCooking(
 			for (const item of session?.items ?? []) {
 				if (item.recipeId !== p.recipeId || !item.eatSlots.some((s) => sameSlot(s, p.slot)))
 					continue;
-				cookDay = session!.day;
+				// Day to day cooks each dish the day it is eaten: there is no session day to show.
+				if (plan.mode === 'batch') cookDay = session!.day;
 				if (item.freezeSlots.some((s) => sameSlot(s, p.slot))) frozen = true;
 			}
 		}

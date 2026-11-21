@@ -81,6 +81,7 @@ export const en: Messages = {
 				.join(' · '),
 		cookingDays: (main, second) =>
 			`${DAYS[main]} · ${second === null ? 'no second session' : `second on ${day(second)}`}`,
+		dailyCooking: (first) => `Day to day · the week starts on ${day(first)}`,
 		allRecipes: 'All recipes',
 		clearWeeks: (weeks, confirmed) => {
 			const text = `${weeks} ${plural(weeks, 'week', 'weeks')}`;
@@ -113,6 +114,7 @@ export const en: Messages = {
 		invalidMeal: 'Invalid meal',
 		pickDay: 'Choose a day',
 		pickLanguage: 'Choose a language',
+		pickCookingMode: 'Choose how you cook',
 		pickOtherDay: 'Choose another day or ‘None’',
 		invalidRequirement: 'Invalid requirement',
 		invalidFile: 'Invalid settings file',
@@ -167,6 +169,8 @@ export const en: Messages = {
 	sessions: {
 		title: 'Cooking sessions',
 		draftNotice: 'Unconfirmed draft. To confirm it, go to',
+		dailyWeek:
+			'This week was planned for cooking day to day: it has no cooking sessions. How you cook is set in',
 		goToWeek: 'Go to Week',
 		show: 'Show',
 		whatToCook: 'What to cook',
@@ -176,6 +180,7 @@ export const en: Messages = {
 	},
 	freezer: {
 		title: 'Freezer',
+		dailyNotice: "Cooking day to day, planning doesn't use the freezer. How you cook is set in",
 		empty: 'The freezer is empty',
 		total: (n, portions) => `${n} ${plural(n, 'dish', 'dishes')} · ${portions}`,
 		addTitle: 'Add to the freezer',
@@ -248,6 +253,11 @@ export const en: Messages = {
 		mainSession: 'Main session',
 		mainSessionHint: "The planner's week starts on this day.",
 		secondSession: 'Second session',
+		cookingMode: 'How you cook',
+		cookingModes: { daily: 'Day to day', batch: 'Batch cooking' },
+		cookingModeHint:
+			'Day to day: each dish is cooked on the day it is eaten. Batch cooking: cook in one or two sessions and keep dishes in the fridge or freezer.',
+		weekStart: 'Week starts on',
 		none: 'None',
 		variety: 'Variety',
 		varietyWeeks: 'Do not repeat a dish for (weeks)',

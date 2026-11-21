@@ -71,7 +71,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		noWeek: householdLabels().noWeekText(weekStart, deps.today),
 		plan,
 		quotaSummary: plan && quotaSummary(plan, view.quotas),
-		sessionCounts: plan && view.sessions && sessionCounts(plan, view.sessions),
+		sessionCounts:
+			plan?.mode === 'batch' && view.sessions ? sessionCounts(plan, view.sessions) : null,
 		slotCooking: plan && view.sessions && slotCooking(plan, view.sessions),
 		recipesById: Object.fromEntries(
 			view.recipes.map((r) => [

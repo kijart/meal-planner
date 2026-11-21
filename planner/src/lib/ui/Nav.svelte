@@ -6,7 +6,7 @@
 
 	const t = i18n();
 
-	const links: {
+	const all: {
 		href: '/week' | '/sessions' | '/freezer' | '/settings';
 		label: 'week' | 'sessions' | 'freezer' | 'settings';
 		icon: IconName;
@@ -16,6 +16,12 @@
 		{ href: '/freezer', label: 'freezer', icon: 'freezer' },
 		{ href: '/settings', label: 'settings', icon: 'settings' }
 	];
+	// Sesiones and Congelador belong to batch cooking.
+	const links = $derived(
+		all.filter(
+			({ label }) => (label !== 'sessions' && label !== 'freezer') || page.data.nav?.[label]
+		)
+	);
 
 	const current = (href: string) => (page.url.pathname === href ? 'page' : undefined);
 </script>

@@ -96,6 +96,13 @@ describe('sessionCounts', () => {
 });
 
 describe('slotCooking', () => {
+	it('gives no cook day when cooking day to day', () => {
+		const plan = { ...planOf(slot(1, 'a')), mode: 'daily' as const };
+		expect(slotCooking(plan, sessionsOf(plan, ['a']))[slotKey({ day: 1, meal: 'dinner' })]).toEqual(
+			{ cookDay: null, fromFreezer: false, thawOn: null }
+		);
+	});
+
 	it('gives the cook day of a session-cooked slot', () => {
 		const plan = planOf(slot(1, 'a'));
 		expect(slotCooking(plan, sessionsOf(plan, ['a']))[slotKey({ day: 1, meal: 'dinner' })]).toEqual(

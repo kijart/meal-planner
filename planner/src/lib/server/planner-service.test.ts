@@ -1181,6 +1181,9 @@ describe('settings', () => {
 		expect(
 			saveSettings(deps(), config({ language: 'fr' } as unknown as Partial<HouseholdConfig>))
 		).toMatchObject({ ok: false, errors: { language: 'Elige un idioma' } });
+		expect(
+			saveSettings(deps(), config({ cookingMode: 'x' } as unknown as Partial<HouseholdConfig>))
+		).toMatchObject({ ok: false, errors: { cookingMode: 'Elige una forma de cocinar' } });
 	});
 
 	it('importSettings stores a valid file and rejects invalid JSON or schema', () => {
