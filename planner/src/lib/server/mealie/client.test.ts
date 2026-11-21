@@ -98,14 +98,14 @@ describe('MealieClient', () => {
 		await expect(client.ping()).rejects.toMatchObject({ status: null });
 	});
 
-	it('a failed household favourites query fails the listing, with no fallback', async () => {
+	it('a favourites query failing for another reason fails the listing', async () => {
 		const bad = router({
 			...listRoutes,
 			'GET /api/recipes': (url: URL) =>
-				url.searchParams.has('queryFilter') ? json({}, 400) : listRoutes['GET /api/recipes'](url)
+				url.searchParams.has('queryFilter') ? json({}, 500) : listRoutes['GET /api/recipes'](url)
 		});
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch: bad });
-		await expect(client.listRecipes(RESOLVED)).rejects.toMatchObject({ status: 400 });
+		await expect(client.listRecipes(RESOLVED)).rejects.toMatchObject({ status: 500 });
 	});
 
 	it('caches listRecipes within the TTL and not when TTL is 0', async () => {
@@ -232,6 +232,32 @@ describe('MealieClient', () => {
 		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
 		expect((await client.getRecipeRaw('a')).slug).toBe('a');
 		await expect(client.getRecipeRaw('gone')).rejects.toMatchObject({ status: 404 });
+	});
+
+	it('lists the recipes without favourites when Mealie rejects their query', async () => {
+		const fetch = router({
+			...listRoutes,
+			'GET /api/recipes': (url: URL) =>
+				url.searchParams.has('queryFilter')
+					? json({ detail: 'invalid attribute string' }, 400)
+					: listRoutes['GET /api/recipes'](url)
+		});
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch });
+		const res = await client.listRecipes(RESOLVED);
+		expect(res.recipes.map((r) => [r.slug, r.favorite])).toEqual([
+			['a', false],
+			['d', false]
+		]);
+		expect(res.favoritesFailed).toBe(true);
+		expect(
+			(
+				await createMealieClient({
+					baseUrl: 'http://m',
+					token: 't',
+					fetch: router(listRoutes)
+				}).listRecipes(RESOLVED)
+			).favoritesFailed
+		).toBe(false);
 	});
 
 	it('favoriteRecipeIds returns the recipes favourited by anyone in the household', async () => {

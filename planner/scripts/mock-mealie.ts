@@ -2,8 +2,9 @@
  * Minimal Mealie API stand-in for e2e tests. Run with `tsx scripts/mock-mealie.ts`.
  *
  * Serves the recipe fixtures and records every POST/DELETE under /api. Test control endpoints:
- * - POST /__mode {"mode":"ok"|"unauthorized"|"reject"}: in "unauthorized" every /api call returns
- *   401; in "reject" creating a meal plan entry returns 422 (as for a deleted recipe)
+ * - POST /__mode {"mode":"ok"|"unauthorized"|"reject"|"no-favorites"}: in "unauthorized" every /api
+ *   call returns 401; in "reject" creating a meal plan entry returns 422 (as for a deleted recipe);
+ *   in "no-favorites" the favourites filter returns 400 (as a Mealie that no longer accepts it)
  * - POST /__reset: back to the initial mode, clears recorded calls and generated ids
  * - GET /__calls: the recorded calls, oldest first
  * - POST /__hide {"slugs":[...]}: tags and categories with those slugs disappear until /__reset
@@ -12,7 +13,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
-type Mode = 'ok' | 'unauthorized' | 'reject';
+type Mode = 'ok' | 'unauthorized' | 'reject' | 'no-favorites';
 interface RecordedCall {
 	method: string;
 	path: string;
@@ -36,7 +37,7 @@ const GROUP_SLUG = 'casa';
 // Favourites of the whole household, as Mealie's recipe filter returns them.
 const FAVORITE_SLUGS = ['lentejas-estofadas', 'pollo-al-limon'];
 const HOUSEHOLD_ID = 'household-1';
-const MODES: Mode[] = ['ok', 'unauthorized', 'reject'];
+const MODES: Mode[] = ['ok', 'unauthorized', 'reject', 'no-favorites'];
 
 const recipes = JSON.parse(
 	readFileSync(new URL('./fixtures/recipes.json', import.meta.url), 'utf8')
@@ -109,7 +110,10 @@ function handleApi(
 			return send(res, 200, { page: 1, per_page: -1, total: items.length, total_pages: 1, items });
 		}
 		if (path === '/api/recipes' && query.has('queryFilter')) {
-			if (query.get('queryFilter') !== `favoritedBy.householdId = "${HOUSEHOLD_ID}"`)
+			if (
+				mode === 'no-favorites' ||
+				query.get('queryFilter') !== `favoritedBy.householdId = "${HOUSEHOLD_ID}"`
+			)
 				return send(res, 400, { detail: 'invalid query filter' });
 			const items = recipes.filter((r) => FAVORITE_SLUGS.includes(r.slug)).map(summary);
 			return send(res, 200, { page: 1, per_page: -1, total: items.length, total_pages: 1, items });

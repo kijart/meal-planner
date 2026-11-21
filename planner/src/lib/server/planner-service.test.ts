@@ -114,6 +114,7 @@ interface FakeOptions {
 	listError?: Error;
 	pingError?: Error;
 	organizers?: Organizers;
+	favoritesFailed?: boolean;
 }
 
 // Every concept found by name, as in a household tagged like the planner expects.
@@ -149,6 +150,7 @@ function fakeClient(opts: FakeOptions = {}) {
 		async listRecipes() {
 			if (opts.listError) throw opts.listError;
 			return {
+				favoritesFailed: opts.favoritesFailed ?? false,
 				recipes: opts.recipes ?? RECIPES,
 				issues: opts.issues ?? [
 					{
@@ -1469,6 +1471,18 @@ describe('clearData', () => {
 		await clearData({ db, client, today: TODAY }, ['config']);
 		expect(getConfig(db)).toEqual(defaultConfig('es'));
 		expect(getWeek(db, WEEK)).not.toBeNull();
+	});
+});
+
+describe('favourites', () => {
+	it('the week says when Mealie rejected the favourites query', async () => {
+		const deps = (favoritesFailed: boolean) => ({
+			db: spanishDb(),
+			client: fakeClient({ favoritesFailed }).client,
+			today: TODAY
+		});
+		expect((await loadWeek(deps(true), WEEK)).favoritesFailed).toBe(true);
+		expect((await loadWeek(deps(false), WEEK)).favoritesFailed).toBe(false);
 	});
 });
 

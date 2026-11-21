@@ -578,6 +578,17 @@ test('an action on a week that is no longer valid changes nothing', async ({ req
 	}
 });
 
+test('a Mealie that rejects the favourites query still plans, with a warning', async ({
+	page,
+	request
+}) => {
+	await request.post(`${MOCK}/__mode`, { data: { mode: 'no-favorites' } });
+	await freshWeek(page);
+	await expect(
+		page.getByText('Mealie no ha aceptado la consulta de favoritas', { exact: false })
+	).toBeVisible();
+});
+
 test('a swap with an unknown meal is rejected in plain words', async ({ request }) => {
 	await request.get('/week');
 	const res = await request.post(`/week?/swap&week=${CURRENT_WEEK}`, {

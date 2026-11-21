@@ -20,12 +20,19 @@ export interface PlanEntryInput {
 	recipeScale?: number;
 }
 
+export interface RecipeList {
+	recipes: Recipe[];
+	issues: RecipeIssue[];
+	/** Mealie rejected the favourites query: the recipes are listed as not favourite. */
+	favoritesFailed: boolean;
+}
+
 export interface MealieClient {
 	ping(): Promise<{ groupSlug: string }>;
 	/** `fresh` skips the cache, so Settings lists tags just created in Mealie. */
 	listOrganizers(opts?: { fresh?: boolean }): Promise<Organizers>;
 	/** Main dishes and their concepts follow the household's resolved tags. */
-	listRecipes(resolved: ResolvedTags): Promise<{ recipes: Recipe[]; issues: RecipeIssue[] }>;
+	listRecipes(resolved: ResolvedTags): Promise<RecipeList>;
 	listAllRecipeSlugs(): Promise<string[]>;
 	getRecipeRaw(slug: string): Promise<MealieRecipeOut>;
 	favoriteRecipeIds(): Promise<Set<string>>;
@@ -65,8 +72,7 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 	const base = opts.baseUrl.replace(/\/+$/, '');
 	const doFetch = opts.fetch ?? fetch;
 	const ttl = opts.cacheTtlMs ?? 60000;
-	let cache:
-		{ at: number; key: string; value: { recipes: Recipe[]; issues: RecipeIssue[] } } | undefined;
+	let cache: { at: number; key: string; value: RecipeList } | undefined;
 	let organizersCache: { at: number; value: Organizers } | undefined;
 
 	async function request<T>(method: string, path: string, body?: unknown): Promise<T | undefined> {
@@ -112,11 +118,22 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 		return new Set(r.items.map((i) => i.id));
 	}
 
-	async function fetchRecipes(resolved: ResolvedTags) {
+	// The favourites filter uses Mealie internals (tested on v3.31): a Mealie that rejects it must
+	// not stop planning, so the recipes are listed without favourites.
+	async function favoritesOrNull(): Promise<Set<string> | null> {
+		try {
+			return await favoriteIds();
+		} catch (e) {
+			if (e instanceof MealieError && e.status === 400) return null;
+			throw e;
+		}
+	}
+
+	async function fetchRecipes(resolved: ResolvedTags): Promise<RecipeList> {
 		const list = await required<{ items: MealieRecipeSummary[] }>('GET', '/api/recipes?perPage=-1');
 		const eligible = list.items.filter((r) => isEligible(r, resolved));
-		const [favorites, fulls] = await Promise.all([
-			favoriteIds(),
+		const [favoritesFound, fulls] = await Promise.all([
+			favoritesOrNull(),
 			mapLimit(eligible, FETCH_CONCURRENCY, (s) =>
 				required<MealieRecipeOut>('GET', `/api/recipes/${encodeURIComponent(s.slug)}`)
 			)
@@ -124,12 +141,12 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 		const recipes: Recipe[] = [];
 		const issues: RecipeIssue[] = [];
 		for (const raw of fulls) {
-			const m = mapRecipe(raw, favorites, resolved);
+			const m = mapRecipe(raw, favoritesFound ?? new Set(), resolved);
 			if (!m) continue;
 			if ('recipe' in m) recipes.push(m.recipe);
 			else issues.push(m.issue);
 		}
-		return { recipes, issues };
+		return { recipes, issues, favoritesFailed: favoritesFound === null };
 	}
 
 	return {

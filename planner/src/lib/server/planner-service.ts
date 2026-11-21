@@ -211,6 +211,8 @@ export interface WeekView {
 	babyNotes: boolean;
 	/** Concepts with no Mealie tag: the week cannot use them until Settings maps them. */
 	unresolved: (TagConcept | 'mainCategory')[];
+	/** Mealie rejected the favourites query: the week is planned without preferring them. */
+	favoritesFailed: boolean;
 }
 
 const babyNotes = (config: HouseholdConfig) => config.requirements.includes('baby-safe');
@@ -255,6 +257,7 @@ export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<We
 				: [],
 		babyNotes: babyNotes(config),
 		unresolved: list.status === 'fulfilled' ? unresolvedConcepts(list.value.resolved, config) : [],
+		favoritesFailed: list.status === 'fulfilled' && list.value.list.favoritesFailed,
 		groupSlug: ping.status === 'fulfilled' ? ping.value.groupSlug : null,
 		mealieError: list.status === 'rejected' ? (list.reason as MealieError) : null
 	};

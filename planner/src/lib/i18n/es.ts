@@ -137,6 +137,8 @@ export const es = {
 		unresolvedTag: (name: string) => `«${name}» no tiene etiqueta de Mealie: elígela en`,
 		unresolvedCategory: 'Falta la categoría de Mealie de los platos principales: elígela en',
 		tagsLink: 'Ajustes → Etiquetas de Mealie',
+		favoritesFailed:
+			'Mealie no ha aceptado la consulta de favoritas (puede que por una versión nueva de Mealie): la semana se planifica sin preferirlas.',
 		swapping: (where: string) => `Cambiando ${where}…`,
 		title: 'Semana',
 		summary: 'Resumen de la semana',

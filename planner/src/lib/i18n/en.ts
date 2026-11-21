@@ -130,6 +130,8 @@ export const en: Messages = {
 		unresolvedTag: (name) => `‘${name}’ has no Mealie tag: choose one in`,
 		unresolvedCategory: 'No Mealie category for main dishes: choose one in',
 		tagsLink: 'Settings → Mealie tags',
+		favoritesFailed:
+			"Mealie didn't accept the favourites query (perhaps a new Mealie version): the week is planned without preferring them.",
 		swapping: (where) => `Swapping ${where}…`,
 		title: 'Week',
 		summary: 'Week summary',
