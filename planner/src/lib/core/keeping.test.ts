@@ -21,6 +21,12 @@ const base: Recipe = {
 const r = (fridgeDays: number, freezable: boolean): Recipe => ({ ...base, fridgeDays, freezable });
 
 describe('cookingDayFor', () => {
+	it('treats a recipe without keeping data as eaten the day it is cooked', () => {
+		const bare = { ...base, fridgeDays: null, freezable: null };
+		expect(cookingDayFor(bare, [0], null)).toEqual({ cookDay: 0, frozenDays: [] });
+		expect(cookingDayFor(bare, [1], null)).toBeNull();
+	});
+
 	it('cooks on Sunday when every eat day is within fridgeDays', () => {
 		expect(cookingDayFor(r(4, false), [2], 3)).toEqual({ cookDay: 0, frozenDays: [] });
 	});

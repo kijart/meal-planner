@@ -58,7 +58,8 @@ const listRoutes = {
 					]
 				}),
 	'GET /api/recipes/a': () => json(full('a')),
-	'GET /api/recipes/b': () => json({ ...full('b'), extras: {} }),
+	'GET /api/recipes/b': () =>
+		json({ ...full('b'), extras: {}, recipeServings: 0, recipeYieldQuantity: 0 }),
 	'GET /api/recipes/d': () => json({ ...full('d'), tags: [{ id: 'legumbre', slug: 'legumbre' }] })
 };
 
@@ -70,7 +71,9 @@ describe('MealieClient', () => {
 		expect(res.recipes.map((r) => r.slug)).toEqual(['a', 'd']);
 		expect(res.recipes.map((r) => r.requirements)).toEqual([['baby-safe'], []]);
 		expect(res.recipes[0].favorite).toBe(true);
-		expect(res.issues).toMatchObject([{ slug: 'b', problems: ['fridgeDays', 'freezable'] }]);
+		expect(res.issues).toMatchObject([
+			{ slug: 'b', problems: ['fridgeDays', 'freezable', 'servings'] }
+		]);
 		const paths = fetch.mock.calls.map((c) => new URL(String(c[0])).pathname);
 		expect(paths).not.toContain('/api/recipes/c');
 		for (const [, init] of fetch.mock.calls) {

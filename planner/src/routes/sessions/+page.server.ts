@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ url }) => {
 					toddlerNotes: view.babyNotes ? r.toddlerNotes : null
 				}
 			])
-		) as Record<string, { name: string; freezable: boolean; toddlerNotes: string | null }>,
+		) as Record<string, { name: string; freezable: boolean | null; toddlerNotes: string | null }>,
 		mealieError: view.mealieError && householdLabels().mealieErrorText(view.mealieError.status)
 	};
 };

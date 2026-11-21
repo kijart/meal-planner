@@ -42,7 +42,8 @@ async function seedWeek(request: APIRequestContext, weeks = true) {
 			...[0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, meal: 'dinner' })),
 			{ day: 6, meal: 'lunch' }
 		],
-		secondSessionDay: 3
+		secondSessionDay: 3,
+		mode: 'batch'
 	};
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	db.prepare('DELETE FROM weeks').run();

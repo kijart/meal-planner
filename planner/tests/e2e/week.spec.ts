@@ -72,7 +72,8 @@ async function seedPlan(
 		slots,
 		unmet: [{ tag: 'eggs', missing: 1 }],
 		meals,
-		secondSessionDay: 3
+		secondSessionDay: 3,
+		mode: 'batch'
 	};
 	const db = new DatabaseSync(join(process.env.PLANNER_E2E_DATA_DIR!, 'planner.db'));
 	db.prepare('DELETE FROM weeks WHERE week_start = ?').run(weekStart);

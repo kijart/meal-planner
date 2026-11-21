@@ -40,8 +40,8 @@ export interface Recipe {
 	name: string;
 	servings: number; // standard adult portions, > 0
 	tags: ProteinTag[];
-	fridgeDays: number;
-	freezable: boolean;
+	fridgeDays: number | null; // null: not set in Mealie, which only batch cooking needs
+	freezable: boolean | null;
 	freezerMonths: number | null;
 	toddlerNotes: string | null;
 	requirements: RequirementTag[];

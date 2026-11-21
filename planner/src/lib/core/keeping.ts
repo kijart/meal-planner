@@ -11,12 +11,13 @@ export function cookingDayFor(
 	eatDays: Day[],
 	secondDay: Day | null
 ): CookingPlan | null {
-	const beyondFridge = eatDays.filter((d) => d > recipe.fridgeDays);
+	const fridgeDays = recipe.fridgeDays ?? 0;
+	const beyondFridge = eatDays.filter((d) => d > fridgeDays);
 	if (beyondFridge.length === 0) return { cookDay: 0, frozenDays: [] };
 	if (recipe.freezable) return { cookDay: 0, frozenDays: beyondFridge };
 	if (
 		secondDay !== null &&
-		eatDays.every((d) => d >= secondDay && d - secondDay <= recipe.fridgeDays)
+		eatDays.every((d) => d >= secondDay && d - secondDay <= fridgeDays)
 	) {
 		return { cookDay: secondDay, frozenDays: [] };
 	}

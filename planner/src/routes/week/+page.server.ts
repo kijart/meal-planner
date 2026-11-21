@@ -20,8 +20,8 @@ import type { Actions, PageServerLoad } from './$types';
 interface RecipeCard {
 	name: string;
 	slug: string;
-	fridgeDays: number;
-	freezable: boolean;
+	fridgeDays: number | null;
+	freezable: boolean | null;
 	toddlerNotes: string | null;
 	imageUrl: string | null;
 }

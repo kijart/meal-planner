@@ -710,7 +710,14 @@ test.describe('clearing data', () => {
 		const db = dataDb();
 		db.prepare('DELETE FROM weeks').run();
 		db.prepare('DELETE FROM freezer_items').run();
-		const plan = { weekStart: WEEK, slots: [], unmet: [], meals: [], secondSessionDay: null };
+		const plan = {
+			weekStart: WEEK,
+			slots: [],
+			unmet: [],
+			meals: [],
+			secondSessionDay: null,
+			mode: 'batch'
+		};
 		db.prepare(
 			`INSERT INTO weeks (week_start, plan_json, cook_double_json, mealie_json, confirmed_at)
 			 VALUES (?, ?, '[]', ?, '2026-11-14T10:00:00Z')`

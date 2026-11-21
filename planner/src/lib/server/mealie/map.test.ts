@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyMealieTagMap } from '../../core/types';
 import { resolveTagMap } from '../../core/tag-map';
-import { mapRecipe, type MealieRecipeOut } from './map';
+import { mapRecipe, recipesForMode, type MealieRecipeOut } from './map';
 
 // Mealie ids equal the slugs here, so the name proposals resolve every concept.
 const RESOLVED = resolveTagMap(emptyMealieTagMap(), {
@@ -205,7 +205,7 @@ describe('mapRecipe', () => {
 	});
 
 	it('an incomplete recipe carries its requirements too', () => {
-		expect(mapRecipe(raw({ extras: {} }), new Set(), RESOLVED)).toMatchObject({
+		expect(mapRecipe(raw({ extras: {}, recipeServings: 0 }), new Set(), RESOLVED)).toMatchObject({
 			issue: { requirements: ['baby-safe'] }
 		});
 	});
@@ -229,7 +229,46 @@ describe('mapRecipe', () => {
 			new Set(),
 			RESOLVED
 		);
-		expect(r).toMatchObject({ issue: { problems: ['fridgeDays'] } });
+		expect(r).toMatchObject({ recipe: { fridgeDays: null, freezable: true } });
+	});
+
+	it('maps a recipe without keeping data, which only batch cooking needs', () => {
+		expect(mapRecipe(raw({ extras: {} }), new Set(), RESOLVED)).toMatchObject({
+			recipe: { fridgeDays: null, freezable: null }
+		});
+	});
+});
+
+describe('recipesForMode', () => {
+	const mapped = (over: Partial<MealieRecipeOut>) => {
+		const r = mapRecipe(raw(over), new Set(), RESOLVED)!;
+		return 'recipe' in r ? { recipes: [r.recipe], issues: [] } : { recipes: [], issues: [r.issue] };
+	};
+
+	it('batch cooking lists a recipe without keeping data as an issue', () => {
+		const list = mapped({ extras: { freezable: 'true' } });
+		expect(recipesForMode(list, 'batch')).toEqual({
+			recipes: [],
+			issues: [
+				{
+					slug: 'lentejas',
+					name: 'Lentejas',
+					requirements: ['baby-safe'],
+					problems: ['fridgeDays']
+				}
+			]
+		});
+		expect(recipesForMode(list, 'daily')).toEqual(list);
+	});
+
+	it('day-to-day cooking does not report missing keeping data', () => {
+		const list = mapped({ extras: {}, recipeServings: 0 });
+		expect(recipesForMode(list, 'daily').issues[0].problems).toEqual(['servings']);
+		expect(recipesForMode(list, 'batch').issues[0].problems).toEqual([
+			'fridgeDays',
+			'freezable',
+			'servings'
+		]);
 	});
 
 	it('falls back to recipeYieldQuantity for servings', () => {

@@ -62,6 +62,7 @@ import {
 } from './db/weeks-repo';
 import { MealieError, type MealieClient } from './mealie/client';
 import { pushWeek } from './mealie/push';
+import { recipesForMode } from './mealie/map';
 
 export interface PlannerDeps {
 	db: DatabaseSync;
@@ -213,10 +214,17 @@ export interface WeekView {
 
 const babyNotes = (config: HouseholdConfig) => config.requirements.includes('baby-safe');
 
-/** Recipes as the household tags them in Mealie, with the tags that were resolved. */
+/**
+ * Recipes as the household tags them in Mealie, with the tags that were resolved. `recipes` has
+ * every usable one, for weeks planned in either mode; `plannable` and `issues` follow the
+ * household's cooking mode.
+ */
 async function householdRecipes(deps: PlannerDeps) {
-	const resolved = resolveTagMap(getConfig(deps.db).mealie, await deps.client.listOrganizers());
-	return { ...(await deps.client.listRecipes(resolved)), resolved };
+	const config = getConfig(deps.db);
+	const resolved = resolveTagMap(config.mealie, await deps.client.listOrganizers());
+	const list = await deps.client.listRecipes(resolved);
+	const forMode = recipesForMode(list, config.cookingMode);
+	return { recipes: list.recipes, plannable: forMode.recipes, issues: forMode.issues, resolved };
 }
 
 export async function loadWeek(deps: PlannerDeps, weekStart: string): Promise<WeekView> {
@@ -274,7 +282,7 @@ async function generateInput(
 	pinned: WeekPlan['slots']
 ): Promise<GenerateInput> {
 	const config = getConfig(deps.db);
-	const recipes = (await householdRecipes(deps)).recipes.filter((r) =>
+	const recipes = (await householdRecipes(deps)).plannable.filter((r) =>
 		meetsRequirements(r, config.requirements)
 	);
 	const pinnedItems = new Set(

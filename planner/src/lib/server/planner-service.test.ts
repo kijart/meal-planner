@@ -1468,3 +1468,33 @@ describe('clearData', () => {
 		expect(getWeek(db, WEEK)).not.toBeNull();
 	});
 });
+
+describe('day-to-day cooking', () => {
+	const bare = recipe('bare', { fridgeDays: null, freezable: null });
+	const daily = (db: DatabaseSync) => saveConfig(db, { ...SPANISH, cookingMode: 'daily' });
+
+	it('only batch cooking reports a recipe without keeping data', async () => {
+		const db = spanishDb();
+		const deps = { db, client: fakeClient({ recipes: [bare], issues: [] }).client, today: TODAY };
+		expect((await loadWeek(deps, WEEK)).issues).toEqual([
+			{
+				slug: 'bare',
+				name: 'Receta bare',
+				requirements: ['baby-safe'],
+				problems: ['fridgeDays', 'freezable']
+			}
+		]);
+		daily(db);
+		expect((await loadWeek(deps, WEEK)).issues).toEqual([]);
+	});
+
+	it('plans a recipe without keeping data only when cooking day to day', async () => {
+		const db = spanishDb();
+		const deps = { db, client: fakeClient({ recipes: [bare], issues: [] }).client, today: TODAY };
+		expect((await generateDraft(deps, WEEK, 1)).plan.slots).toEqual([]);
+		daily(db);
+		const plan = (await generateDraft(deps, WEEK, 1)).plan;
+		expect(plan.mode).toBe('daily');
+		expect(plan.slots.map((s) => s.recipeId)).toContain('bare');
+	});
+});

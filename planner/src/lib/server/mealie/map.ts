@@ -1,4 +1,9 @@
-import { PROTEIN_TAGS, REQUIREMENT_TAGS, type TagConcept } from '../../core/types';
+import {
+	PROTEIN_TAGS,
+	REQUIREMENT_TAGS,
+	type CookingMode,
+	type TagConcept
+} from '../../core/types';
 import type { ResolvedTags } from '../../core/tag-map';
 import type { Ingredient, Recipe, RecipeIssue, RecipeProblem } from '../../core/types';
 
@@ -79,6 +84,41 @@ export function recipeServingsOf(
 	);
 }
 
+const KEEPING_PROBLEMS: RecipeProblem[] = ['fridgeDays', 'freezable'];
+
+/** Batch cooking can't plan a recipe without keeping data; day to day doesn't need it. */
+export function recipesForMode(
+	list: { recipes: Recipe[]; issues: RecipeIssue[] },
+	mode: CookingMode
+): { recipes: Recipe[]; issues: RecipeIssue[] } {
+	if (mode === 'daily')
+		return {
+			recipes: list.recipes,
+			issues: list.issues.map((i) => ({
+				...i,
+				problems: i.problems.filter((p) => !KEEPING_PROBLEMS.includes(p))
+			}))
+		};
+	const missing = (r: Recipe): RecipeProblem[] => [
+		...(r.fridgeDays === null ? (['fridgeDays'] as const) : []),
+		...(r.freezable === null ? (['freezable'] as const) : [])
+	];
+	return {
+		recipes: list.recipes.filter((r) => missing(r).length === 0),
+		issues: [
+			...list.issues,
+			...list.recipes
+				.filter((r) => missing(r).length > 0)
+				.map((r) => ({
+					slug: r.slug,
+					name: r.name,
+					requirements: r.requirements,
+					problems: missing(r)
+				}))
+		]
+	};
+}
+
 export function mapRecipe(
 	raw: MealieRecipeOut,
 	favoriteIds: Set<string>,
@@ -102,7 +142,8 @@ export function mapRecipe(
 	// With no type tagged in Settings, Semana already warns; flagging every recipe would bury it.
 	if (tags.length === 0 && PROTEIN_TAGS.some((c) => resolved.tags[c] !== null))
 		problems.push('proteinTag');
-	if (problems.length > 0 || fridgeDays === null || freezable === null || servings === null) {
+	// Keeping data is listed with the other problems, but alone it only matters to batch cooking.
+	if (servings === null || problems.includes('proteinTag')) {
 		return { issue: { slug: raw.slug, name: raw.name, requirements, problems } };
 	}
 

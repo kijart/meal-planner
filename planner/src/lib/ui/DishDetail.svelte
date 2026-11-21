@@ -13,8 +13,8 @@
 		recipe: {
 			name: string;
 			slug: string;
-			fridgeDays: number;
-			freezable: boolean;
+			fridgeDays: number | null;
+			freezable: boolean | null;
 			toddlerNotes: string | null;
 			imageUrl: string | null;
 		};
@@ -96,7 +96,9 @@
 		{:else if cooking?.cookDay != null}
 			<li>{t.l.cookingText(weekStart, cooking.cookDay)}</li>
 		{/if}
-		<li>{t.l.keepingText(recipe.freezable, recipe.fridgeDays)}</li>
+		{#if recipe.freezable !== null && recipe.fridgeDays !== null}
+			<li>{t.l.keepingText(recipe.freezable, recipe.fridgeDays)}</li>
+		{/if}
 		{#if recipe.toddlerNotes}
 			<li>{t.m.slot.forBaby}: {recipe.toddlerNotes}</li>
 		{/if}
