@@ -890,3 +890,66 @@ test('the page language follows the household language', async ({ page }) => {
 		db.close();
 	}
 });
+
+test.describe('toast', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+	const toast = (page: Page) => page.locator('[data-toast]');
+
+	test('saving shows the outcome as a toast in view that hides after its time', async ({
+		page
+	}) => {
+		await page.clock.install();
+		await open(page);
+		await save(page);
+		await expect(toast(page)).toHaveText('Configuración guardada');
+		await expect(toast(page)).toBeInViewport();
+		await page.clock.runFor(6500);
+		await expect(toast(page)).toHaveCount(0);
+		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
+	});
+
+	test('the toast waits while the pointer is over it', async ({ page }) => {
+		await page.clock.install();
+		await open(page);
+		await save(page);
+		await toast(page).hover();
+		await page.clock.runFor(10000);
+		await expect(toast(page)).toBeVisible();
+		await page.mouse.move(0, 0);
+		await page.clock.runFor(6500);
+		await expect(toast(page)).toHaveCount(0);
+	});
+
+	test('✕ dismisses the toast and saving again shows it again', async ({ page }) => {
+		await open(page);
+		await save(page);
+		await page.getByRole('button', { name: 'Cerrar aviso' }).click();
+		await expect(toast(page)).toHaveCount(0);
+		await save(page);
+		await expect(toast(page)).toHaveText('Configuración guardada');
+	});
+
+	test('the toast passes axe in light and dark mode', async ({ page }) => {
+		for (const colorScheme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme });
+			await open(page);
+			await save(page);
+			await expect(toast(page)).toBeVisible();
+			const results = await new AxeBuilder({ page })
+				.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+				.analyze();
+			expect(results.violations, colorScheme).toEqual([]);
+		}
+	});
+
+	test.describe('without JavaScript', () => {
+		test.use({ javaScriptEnabled: false });
+
+		test('the toast shows after saving, without the dismiss button', async ({ page }) => {
+			await page.goto('/settings');
+			await save(page);
+			await expect(toast(page)).toHaveText('Configuración guardada');
+			await expect(page.getByRole('button', { name: 'Cerrar aviso' })).toHaveCount(0);
+		});
+	});
+});

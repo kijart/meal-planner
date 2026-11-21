@@ -10,7 +10,9 @@
 		| 'prev'
 		| 'next'
 		| 'close'
-		| 'external';
+		| 'external'
+		| 'check'
+		| 'info';
 
 	const paths: Record<IconName, string> = {
 		week: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v3M16 3v3',
@@ -23,7 +25,9 @@
 		prev: 'm15 5-7 7 7 7',
 		next: 'm9 5 7 7-7 7',
 		close: 'M6 6l12 12M18 6 6 18',
-		external: 'M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4'
+		external: 'M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4',
+		check: 'M5 12.5l4.5 4.5L19 7',
+		info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01'
 	};
 </script>
 

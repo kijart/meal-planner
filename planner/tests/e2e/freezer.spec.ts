@@ -105,6 +105,7 @@ test('the new portions are announced after − and ＋', async ({ page, request 
 	const row = item(page, 'Crema');
 	await row.getByRole('button', { name: 'Añadir una ración de Crema' }).click();
 	await expect(page.getByRole('status')).toHaveText('Crema: 3 raciones');
+	await expect(page.locator('[data-toast]')).toHaveCount(0);
 	await row.getByRole('button', { name: 'Quitar una ración de Crema' }).click();
 	await row.getByRole('button', { name: 'Quitar una ración de Crema' }).click();
 	await expect(page.getByRole('status')).toHaveText('Crema: 1 ración');
@@ -123,6 +124,7 @@ test('when − removes an item, focus moves to the next one and the removal is a
 	await page.keyboard.press('Enter');
 	await expect(item(page, 'Sopa')).toHaveCount(0);
 	await expect(page.getByRole('status')).toHaveText('Sopa: ya no queda en el congelador');
+	await expect(page.locator('[data-toast]')).toHaveText('Sopa: ya no queda en el congelador');
 	await expect(
 		item(page, 'Guiso').getByRole('button', { name: 'Quitar una ración de Guiso' })
 	).toBeFocused();

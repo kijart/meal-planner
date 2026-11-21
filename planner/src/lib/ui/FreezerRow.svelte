@@ -7,6 +7,7 @@
 	import { expiresSoon } from '#lib/ui/labels.ts';
 	import { i18n } from '#lib/i18n/context.ts';
 	import { notify } from './live-status.svelte.ts';
+	import { showToast } from './toast.svelte.ts';
 	import { createPending } from './pending.svelte.ts';
 
 	const t = i18n();
@@ -38,6 +39,7 @@
 				return;
 			}
 			notify(t.m.freezer.gone(item.recipeName));
+			showToast(t.m.freezer.gone(item.recipeName));
 			fallbackFocus?.focus();
 		}
 	});

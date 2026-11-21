@@ -41,13 +41,18 @@
 }
 
 html {
-	scroll-padding-bottom: var(--sticky-extra, 0rem);
+	scroll-padding-bottom: calc(var(--sticky-extra, 0rem) + var(--toast-extra, 0rem));
+}
+
+html.toast-shown {
+	--toast-extra: 4.5rem;
 }
 
 @media (max-width: 47.99rem) {
 	html {
 		scroll-padding-bottom: calc(
-			var(--nav-height) + env(safe-area-inset-bottom) + var(--sticky-extra, 0rem)
+			var(--nav-height) + env(safe-area-inset-bottom) + var(--sticky-extra, 0rem) +
+				var(--toast-extra, 0rem)
 		);
 	}
 }

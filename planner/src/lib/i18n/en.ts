@@ -332,6 +332,7 @@ export const en: Messages = {
 		cancel: 'Cancel',
 		confirm: 'Confirm',
 		close: 'Close',
+		dismiss: 'Dismiss',
 		hide: 'Hide',
 		newTab: '(opens in a new tab)'
 	},

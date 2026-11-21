@@ -342,6 +342,7 @@ export const es = {
 		cancel: 'Cancelar',
 		confirm: 'Confirmar',
 		close: 'Cerrar',
+		dismiss: 'Cerrar aviso',
 		hide: 'Ocultar',
 		newTab: '(se abre en una pestaña nueva)'
 	},

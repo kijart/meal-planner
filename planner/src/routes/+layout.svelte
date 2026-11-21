@@ -1,11 +1,14 @@
 <script lang="ts">
 	import '../app.css';
 	import { asset, resolve } from '$app/paths';
+	import { afterNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import Nav from '#lib/ui/Nav.svelte';
 	import { liveStatus } from '#lib/ui/live-status.svelte.ts';
 	import { pageBusy } from '#lib/ui/page-busy.svelte.ts';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
+	import Toast from '#lib/ui/Toast.svelte';
+	import { clientToast, type ToastMessage } from '#lib/ui/toast.svelte.ts';
 	import { i18n, setI18n } from '#lib/i18n/context.ts';
 	import type { LayoutProps } from './$types';
 
@@ -29,6 +32,24 @@
 	});
 	const statusText = $derived(liveStatus.text || t.l.formStatusText(page.form));
 	const busy = $derived(pageBusy.active || slowNavigation);
+
+	// A form result shows until dismissed; each submit brings a new `page.form` object.
+	let dismissedForm: unknown = $state.raw(null);
+	const formToast = $derived.by((): ToastMessage | null => {
+		const text = page.form === dismissedForm ? '' : t.l.formStatusText(page.form);
+		if (!text) return null;
+		return { text, kind: (page.form as { noAlternative?: unknown }).noAlternative ? 'info' : 'ok' };
+	});
+	$effect(() => {
+		void page.form;
+		clientToast.current = null;
+	});
+	afterNavigate(() => (clientToast.current = null));
+	const toast = $derived(clientToast.current ?? formToast);
+	function dismissToast() {
+		if (clientToast.current) clientToast.current = null;
+		else dismissedForm = page.form;
+	}
 </script>
 
 <a class="skip-link" href="#main">{t.m.app.skipLink}</a>
@@ -41,26 +62,20 @@
 		<Nav />
 	{/if}
 </header>
-<p class="status" role="status">{statusText}</p>
+<p class="status visually-hidden" role="status">{statusText}</p>
 {#if busy}
 	<ProgressBar />
 {/if}
 <main id="main" tabindex="-1" inert={busy} aria-busy={busy ? 'true' : undefined}>
 	{@render children()}
 </main>
+{#if toast}
+	{#key toast}
+		<Toast {toast} ondismiss={dismissToast} />
+	{/key}
+{/if}
 
 <style>
-	.status {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: var(--space) var(--space) 0;
-		font-weight: 600;
-	}
-
-	.status:empty {
-		padding: 0;
-	}
-
 	header {
 		display: flex;
 		align-items: center;

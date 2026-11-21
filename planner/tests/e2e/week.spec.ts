@@ -291,9 +291,11 @@ test('the "Semana generada" status does not follow to another week', async ({ pa
 	await open(page);
 	await submit(page, page.getByRole('button', { name: /^Generar (semana|de nuevo)$/ }));
 	await expect(page.getByRole('status')).toHaveText('Semana generada');
+	await expect(page.locator('[data-toast]')).toHaveText('Semana generada');
 	await page.getByRole('link', { name: 'Semana siguiente' }).click();
 	await expect(page).toHaveURL(new RegExp(`week=${addDays(CURRENT_WEEK, 7)}$`));
 	await expect(page.getByRole('status')).not.toHaveText('Semana generada');
+	await expect(page.locator('[data-toast]')).toHaveCount(0);
 });
 
 test('an invalid week param falls back to the current week', async ({ page }) => {
@@ -373,6 +375,17 @@ test('phone keeps confirm in view above the tab bar and has no summary region', 
 		.boundingBox();
 	expect(confirm!.y).toBeGreaterThanOrEqual(0);
 	expect(confirm!.y + confirm!.height).toBeLessThanOrEqual(tabs!.y);
+});
+
+test('phone: the toast sits above the sticky confirm bar', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await freshWeek(page);
+	await page.getByRole('button', { name: 'Confirmar semana' }).click();
+	const toast = page.locator('[data-toast]');
+	await expect(toast).toHaveText('Semana guardada en Mealie');
+	const box = await toast.boundingBox();
+	const confirm = await page.getByRole('button', { name: 'Confirmar semana' }).boundingBox();
+	expect(box!.y + box!.height).toBeLessThanOrEqual(confirm!.y);
 });
 
 test('phone: a tabbed-to row is not covered by the sticky confirm bar', async ({ page }) => {

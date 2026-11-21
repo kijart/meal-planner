@@ -14,6 +14,7 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import { createPending } from '#lib/ui/pending.svelte.ts';
 	import { announce, liveStatus } from '#lib/ui/live-status.svelte.ts';
+	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { createSlotActions } from '#lib/ui/slot-actions.svelte.ts';
 	import SlotRow from '#lib/ui/SlotRow.svelte';
 	import WeekHeader from '#lib/ui/WeekHeader.svelte';
@@ -70,6 +71,7 @@
 			if (result.type !== 'success') return;
 			heading?.focus();
 			announce(t.m.week.generated);
+			showToast(t.m.week.generated);
 		}
 	});
 	const confirming = createPending({ status: () => t.m.week.confirmingStatus });
