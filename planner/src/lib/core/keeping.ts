@@ -15,10 +15,7 @@ export function cookingDayFor(
 	const beyondFridge = eatDays.filter((d) => d > fridgeDays);
 	if (beyondFridge.length === 0) return { cookDay: 0, frozenDays: [] };
 	if (recipe.freezable) return { cookDay: 0, frozenDays: beyondFridge };
-	if (
-		secondDay !== null &&
-		eatDays.every((d) => d >= secondDay && d - secondDay <= fridgeDays)
-	) {
+	if (secondDay !== null && eatDays.every((d) => d >= secondDay && d - secondDay <= fridgeDays)) {
 		return { cookDay: secondDay, frozenDays: [] };
 	}
 	return null;
