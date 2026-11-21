@@ -26,9 +26,9 @@ for (const { path, link } of pages) {
 test('help sections open and use the tab icons', async ({ page }) => {
 	await page.goto('/help', { waitUntil: 'networkidle' });
 	const sections = page.locator('details.card');
-	await expect(sections).toHaveCount(5);
+	await expect(sections).toHaveCount(6);
 	await expect(page.locator('details.card[open]')).toHaveCount(0);
-	await expect(sections.locator('summary svg')).toHaveCount(5);
+	await expect(sections.locator('summary svg')).toHaveCount(6);
 	// Same open/closed arrow as the sections in Ajustes, instead of the browser's triangle.
 	const arrow = await sections
 		.first()

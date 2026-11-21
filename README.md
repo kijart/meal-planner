@@ -114,20 +114,37 @@ The planner works with a fixed set of concepts: the main-dish category, six prot
 
 The choice is stored by Mealie id, so renaming a tag in Mealie keeps it. The planner never creates tags: create missing ones in Mealie, then choose them in Settings. Week warns about any concept the household needs that has no tag.
 
-The planner only uses recipes that:
+### What a recipe needs
 
-- are in the main-dish category;
-- have at least one protein-type tag;
-- have every requirement the household ticks under **Settings → Recipes** ("Suitable for babies" is ticked by default).
+| What                                                                             | Where in Mealie              | Needed                                                                 |
+| -------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| The main-dish category                                                           | Categories                   | always: other recipes are not planned                                  |
+| One protein-type tag (several if it fits more than one, e.g. fish and oily fish) | Tags                         | always                                                                 |
+| Servings                                                                         | Servings (or yield quantity) | always: portions are scaled from it                                    |
+| Each requirement the household ticks under **Settings → Recipes**                | Tags                         | only for those households ("Suitable for babies" is ticked by default) |
+| `fridge_days`, `freezable`                                                       | Recipe settings → extras     | batch cooking only                                                     |
+| `freezer_months`, `toddler_notes`                                                | Recipe settings → extras     | optional                                                               |
 
-Each recipe also needs a number of servings. Batch cooking also reads these **extras** (recipe settings → extras, key/value); day to day only uses `toddler_notes`:
+The extras are key/value pairs:
 
 | Key              | Value                                   | Required for batch cooking |
 | ---------------- | --------------------------------------- | -------------------------- |
 | `fridge_days`    | days it keeps in the fridge, e.g. `3`   | yes                        |
 | `freezable`      | `true` or `false`                       | yes                        |
-| `freezer_months` | months it keeps frozen, e.g. `3`        | no                         |
+| `freezer_months` | months it keeps frozen, e.g. `3`        | no (3 when missing)        |
 | `toddler_notes`  | free text shown for the youngest eaters | no                         |
+
+An example, for a household tagged in Spanish:
+
+- **Name:** Lentejas con verduras
+- **Category:** Plato principal
+- **Tags:** Legumbre, Apto bebé
+- **Servings:** 4
+- **Extras:** `fridge_days` = `3`, `freezable` = `true`, `freezer_months` = `3`, `toddler_notes` = `Sin sal; chafar las lentejas`
+
+Cooking day to day, the same recipe works without any extra.
+
+**When something is missing,** Week says "N recipes cannot be used" (in Spanish «N recetas no se pueden usar») with a list of what each one lacks (servings, protein type, and for batch cooking the days in the fridge or whether it freezes) and a link to fix it in Mealie. A recipe outside the main-dish category, or without a requirement the household ticks, is simply not planned and not listed. A concept with no Mealie tag at all shows its own warning, pointing to **Settings → Mealie tags**.
 
 `toddler_notes` is shown only while "Suitable for babies" is ticked. Recipes marked as favourites in Mealie by anyone in the household are picked more often. Mealie has no API for a household's favourites, so the planner asks for the recipes matching the query filter `favoritedBy.householdId`, which relies on Mealie internals; it is tested with Mealie v3.31. If a newer Mealie rejects that filter, the planner keeps planning without preferring favourites and **Week** says so.
 

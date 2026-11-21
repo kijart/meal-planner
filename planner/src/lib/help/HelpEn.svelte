@@ -93,6 +93,29 @@
 </details>
 
 <details class="card">
+	<summary><Icon name="external" size={20} /> Preparing a recipe in Mealie</summary>
+	<ul>
+		<li>
+			Always: the main-dish category, a type tag (legumes, fish…) and the servings. Which tags stand
+			for each one is chosen in Settings → Mealie tags.
+		</li>
+		<li>
+			If the household ticks requirements in Settings → Recipes (suitable for babies, low in salt),
+			the recipe needs those tags to be planned.
+		</li>
+		<li>
+			For batch cooking only, in the recipe's “extras”: <code>fridge_days</code> (days in the
+			fridge) and <code>freezable</code> (<code>true</code> or <code>false</code>). Optional:
+			<code>freezer_months</code> and <code>toddler_notes</code> (a note for the baby).
+		</li>
+		<li>
+			If a recipe is missing something, Week says “N recipes cannot be used” and what each one
+			lacks, with a link to complete it in Mealie.
+		</li>
+	</ul>
+</details>
+
+<details class="card">
 	<summary><Icon name="week" size={20} /> At the weekend: Week</summary>
 	<ol>
 		<li>

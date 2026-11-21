@@ -93,6 +93,29 @@
 </details>
 
 <details class="card">
+	<summary><Icon name="external" size={20} /> Preparar una receta en Mealie</summary>
+	<ul>
+		<li>
+			Siempre: la categoría de plato principal, una etiqueta de tipo (legumbre, pescado…) y las
+			raciones. Las etiquetas que valen para cada cosa se eligen en Ajustes → Etiquetas de Mealie.
+		</li>
+		<li>
+			Si la casa marca requisitos en Ajustes → Recetas (apta para bebé, baja en sal), la receta
+			necesita esas etiquetas para salir.
+		</li>
+		<li>
+			Solo para batch cooking, en los «extras» de la receta: <code>fridge_days</code> (días en
+			nevera) y <code>freezable</code> (<code>true</code> o <code>false</code>). Opcionales:
+			<code>freezer_months</code> y <code>toddler_notes</code> (nota para el bebé).
+		</li>
+		<li>
+			Si a una receta le falta algo, Semana avisa «N recetas no se pueden usar» y dice qué falta en
+			cada una, con un enlace para completarla en Mealie.
+		</li>
+	</ul>
+</details>
+
+<details class="card">
 	<summary><Icon name="week" size={20} /> El fin de semana: Semana</summary>
 	<ol>
 		<li>
