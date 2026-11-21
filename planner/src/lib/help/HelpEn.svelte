@@ -6,8 +6,8 @@
 <h1>How to use the planner</h1>
 
 <p>
-	The planner suggests the week's meals, organises batch cooking on cooking days and keeps track of
-	the freezer. Recipes, the meal calendar and the shopping list live in Mealie.
+	The planner suggests the week's meals and, for batch cooking, organises the cooking sessions and
+	keeps track of the freezer. Recipes, the meal calendar and the shopping list live in Mealie.
 </p>
 
 <details class="card">
@@ -15,7 +15,7 @@
 	<ul>
 		<li>
 			On a phone, the tabs are at the bottom: Week, Sessions, Freezer and Settings. On a computer
-			they form the bar at the top.
+			they form the bar at the top. Sessions and Freezer only show for batch cooking.
 		</li>
 		<li>The <strong>?</strong> button opens this help from any page.</li>
 		<li>
@@ -45,9 +45,21 @@
 			how many of each type, using − and ＋. The plan must add up to the meals ticked.
 		</li>
 		<li>
-			<strong>Cooking days:</strong> the day of the main session, which is when the planner's week starts,
-			and the day of the second session, or ‘None’. Whatever is eaten on a session day is cooked in that
-			session.
+			<strong>Cooking days:</strong> how you cook, and the days.
+			<ul>
+				<li>
+					<strong>Day to day</strong>: each dish is cooked on the day it is eaten. Only the day the
+					week starts is chosen. Recipes don't need to say how long they keep in the fridge or
+					whether they freeze.
+				</li>
+				<li>
+					<strong>Batch cooking</strong>: the day of the main session, which is when the planner's
+					week starts, and the day of the second session, or ‘None’. Whatever is eaten on a session
+					day is cooked in that session.
+				</li>
+			</ul>
+			It can be changed at any time: nothing is deleted and weeks already planned stay as they were. The
+			new way applies when the week is generated.
 		</li>
 		<li>
 			<strong>Variety:</strong> how many weeks before a dish can repeat, how strongly to prefer favourites
@@ -112,6 +124,7 @@
 
 <details class="card">
 	<summary><Icon name="sessions" size={20} /> Before cooking: Sessions</summary>
+	<p>Batch cooking only.</p>
 	<ul>
 		<li>
 			In <a href={resolve('/sessions')}>Sessions</a>, each session has two tabs on a phone:
@@ -135,6 +148,7 @@
 
 <details class="card">
 	<summary><Icon name="freezer" size={20} /> The freezer and day to day</summary>
+	<p>The freezer is for batch cooking: when cooking day to day, planning doesn't use it.</p>
 	<ul>
 		<li>
 			<a href={resolve('/freezer')}>Freezer</a> shows what expires soonest first. Change the

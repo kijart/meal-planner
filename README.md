@@ -2,27 +2,30 @@
 
 # Meal Planner
 
-A weekly meal planner for families who batch-cook, built as a companion to a self-hosted [Mealie](https://mealie.io).
+A weekly meal planner for families, built as a companion to a self-hosted [Mealie](https://mealie.io). It plans for cooking day to day or for batch cooking.
 
-Mealie keeps the recipes. The planner picks the dishes for the week, organises the cooking sessions around what keeps in the fridge or the freezer, and sends the meal plan and the shopping lists back to Mealie. It runs at home with Docker Compose, works on a phone, and needs no account anywhere.
+Mealie keeps the recipes. The planner picks the dishes for the week and sends the meal plan and the shopping list back to Mealie. For batch cooking it also organises the cooking sessions around what keeps in the fridge or the freezer. It runs at home with Docker Compose, works on a phone, and needs no account anywhere.
 
 The interface is available in English (default) and Spanish, chosen per household in **Settings**. Code and documentation are in English.
 
 ## Features
 
-- **Week:** generates the week from the household's planned meals and protein quotas (legumes, fish, oily fish, eggs, meat, white meat). Each dish can be swapped (**Swap**) or pinned (**Pin**) so it survives the next generation. **Confirm week** writes the meal plan and one shopping list per cooking session to Mealie.
-- **Sessions:** what to cook in each session, with portions scaled to the family, the days each dish is eaten, what to freeze and an ingredient checklist. A dish that freezes well can be cooked double to fill the freezer.
-- **Freezer:** what is frozen, how many portions are left and when it expires. Frozen dishes are offered in later weeks and their portions are taken off once eaten. Thaw reminders go to the Mealie calendar.
+- **Two ways of cooking**, chosen in **Settings → Cooking days** and changeable at any time without losing anything:
+  - **Day to day** (the default): each dish is cooked on the day it is eaten. The week is planned with quotas, variety and favourites, and one shopping list goes to Mealie. Recipes need no keeping data.
+  - **Batch cooking**: dishes are cooked in one or two sessions a week and kept in the fridge or the freezer. Adds **Sessions** and **Freezer**.
+- **Week:** generates the week from the household's planned meals and protein quotas (legumes, fish, oily fish, eggs, meat, white meat). Each dish can be swapped (**Swap**) or pinned (**Pin**) so it survives the next generation. **Confirm week** writes the meal plan to Mealie, with one shopping list for the week (day to day) or one per cooking session (batch cooking).
+- **Sessions** (batch cooking): what to cook in each session, with portions scaled to the family, the days each dish is eaten, what to freeze and an ingredient checklist. A dish that freezes well can be cooked double to fill the freezer.
+- **Freezer** (batch cooking): what is frozen, how many portions are left and when it expires. Frozen dishes are offered in later weeks and their portions are taken off once eaten. Thaw reminders go to the Mealie calendar.
 - **Settings:**
   - the language of the planner (English or Spanish), also used for the notes and shopping-list names it writes into Mealie;
   - the family and how much each person eats;
   - which meals of the week are planned (lunch and dinner, any day) and how many of each protein;
-  - the cooking days: a main session, which starts the planner's week, and an optional second one;
+  - how the household cooks and the cooking days: day to day with the day the week starts, or batch cooking with a main session, which starts the planner's week, and an optional second one;
   - variety (weeks without repeating a dish, preference for favourites, how often one dish covers two days of the same week);
   - recipe requirements (suitable for babies, low in salt);
   - which Mealie category and tags stand for main dishes, each protein type and each requirement (see [Recipe conventions in Mealie](#recipe-conventions-in-mealie)).
     Settings can be exported and imported as JSON. **Delete data** deletes the weeks, the freezer and/or the settings after a confirmation that shows what goes; deleting the weeks also deletes the meal-plan entries and shopping lists the planner created in Mealie.
-- **Keeping rules:** a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
+- **Keeping rules** (batch cooking): a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
 - **Each week keeps its settings:** changing **Settings** never alters a week already generated; **Generate again** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
 - **Help:** an in-app guide to the weekly routine.
 - Optional shared password, light and dark themes, works without JavaScript, built to WCAG 2.2 AA.
@@ -117,14 +120,14 @@ The planner only uses recipes that:
 - have at least one protein-type tag;
 - have every requirement the household ticks under **Settings → Recipes** ("Suitable for babies" is ticked by default).
 
-Each recipe also needs a number of servings and these **extras** (recipe settings → extras, key/value):
+Each recipe also needs a number of servings. Batch cooking also reads these **extras** (recipe settings → extras, key/value); day to day only uses `toddler_notes`:
 
-| Key              | Value                                   | Required |
-| ---------------- | --------------------------------------- | -------- |
-| `fridge_days`    | days it keeps in the fridge, e.g. `3`   | yes      |
-| `freezable`      | `true` or `false`                       | yes      |
-| `freezer_months` | months it keeps frozen, e.g. `3`        | no       |
-| `toddler_notes`  | free text shown for the youngest eaters | no       |
+| Key              | Value                                   | Required for batch cooking |
+| ---------------- | --------------------------------------- | -------------------------- |
+| `fridge_days`    | days it keeps in the fridge, e.g. `3`   | yes                        |
+| `freezable`      | `true` or `false`                       | yes                        |
+| `freezer_months` | months it keeps frozen, e.g. `3`        | no                         |
+| `toddler_notes`  | free text shown for the youngest eaters | no                         |
 
 `toddler_notes` is shown only while "Suitable for babies" is ticked. Recipes marked as favourites in Mealie by anyone in the household are picked more often.
 

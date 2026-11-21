@@ -6,8 +6,9 @@
 <h1>Cómo usar el planificador</h1>
 
 <p>
-	El planificador propone las comidas de la semana, organiza el batch cooking de los días de cocina
-	y lleva el congelador. Las recetas, el calendario y la lista de la compra viven en Mealie.
+	El planificador propone las comidas de la semana y, si se cocina en batch cooking, organiza las
+	sesiones de cocina y lleva el congelador. Las recetas, el calendario y la lista de la compra viven
+	en Mealie.
 </p>
 
 <details class="card">
@@ -15,7 +16,7 @@
 	<ul>
 		<li>
 			En el móvil, las pestañas están abajo: Semana, Sesiones, Congelador y Ajustes. En el ordenador
-			forman la barra de arriba.
+			forman la barra de arriba. Sesiones y Congelador solo aparecen con batch cooking.
 		</li>
 		<li>El botón <strong>?</strong> abre esta ayuda desde cualquier página.</li>
 		<li>
@@ -45,9 +46,21 @@
 			la semana, y cuántas de cada tipo, con − y ＋. El reparto debe sumar las comidas marcadas.
 		</li>
 		<li>
-			<strong>Días de cocina:</strong> el día de la sesión principal, que es cuando empieza la semana
-			en el planificador, y el de la segunda sesión, o «Ninguna». Lo que se come el día de una sesión
-			se cocina en esa sesión.
+			<strong>Días de cocina:</strong> la forma de cocinar y los días.
+			<ul>
+				<li>
+					<strong>Día a día</strong>: cada plato se cocina el día que se come. Solo se elige el día
+					en que empieza la semana. Las recetas no necesitan saber cuánto aguantan en nevera ni si
+					se congelan.
+				</li>
+				<li>
+					<strong>Batch cooking</strong>: el día de la sesión principal, que es cuando empieza la
+					semana en el planificador, y el de la segunda sesión, o «Ninguna». Lo que se come el día
+					de una sesión se cocina en esa sesión.
+				</li>
+			</ul>
+			Se puede cambiar cuando se quiera: no se borra nada y las semanas ya planificadas siguen como estaban.
+			La forma nueva se aplica al generar la semana.
 		</li>
 		<li>
 			<strong>Variedad:</strong> semanas sin repetir un plato, cuánto preferir las favoritas (las que
@@ -111,6 +124,7 @@
 
 <details class="card">
 	<summary><Icon name="sessions" size={20} /> Antes de cocinar: Sesiones</summary>
+	<p>Solo con batch cooking.</p>
 	<ul>
 		<li>
 			En <a href={resolve('/sessions')}>Sesiones</a>, cada sesión tiene dos pestañas en el móvil:
@@ -134,6 +148,7 @@
 
 <details class="card">
 	<summary><Icon name="freezer" size={20} /> Congelador y día a día</summary>
+	<p>El congelador es para batch cooking: cocinando día a día, la planificación no lo usa.</p>
 	<ul>
 		<li>
 			<a href={resolve('/freezer')}>Congelador</a> muestra primero lo que caduca antes. Cambia las
