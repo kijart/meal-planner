@@ -8,7 +8,13 @@ import type { HouseholdConfig, PlannedSlot, WeekPlan } from '../../core/types';
 import { openDb } from './db';
 import { migrations } from './migrations';
 import { getConfig, saveConfig } from './config-repo';
-import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './weeks-repo';
+import {
+	getWeek,
+	hasRecentBatchWeek,
+	markConfirmed,
+	recentRecipeIds,
+	saveDraft
+} from './weeks-repo';
 import { addFreezerItem, listFreezer, removeFreezerItem, updatePortions } from './freezer-repo';
 
 const recipeSlot = (day: 0 | 1 | 2, recipeId: string): PlannedSlot => ({
@@ -116,6 +122,20 @@ describe('cooking mode', () => {
 		expect(() => saveConfig(db, { ...DEFAULT_CONFIG, ...same, cookingMode: 'batch' })).toThrow(
 			/sameSessionDay/
 		);
+	});
+});
+
+describe('hasRecentBatchWeek', () => {
+	it('finds a batch week that started in the last seven days', () => {
+		const db = openDb(':memory:');
+		const save = (weekStart: string, mode: 'daily' | 'batch') =>
+			saveDraft(db, { weekStart, plan: { ...plan(weekStart), mode }, cookDouble: [] });
+		save('2026-11-08', 'batch');
+		save('2026-11-15', 'daily');
+		expect(hasRecentBatchWeek(db, '2026-11-17')).toBe(false);
+		save('2026-11-16', 'batch');
+		expect(hasRecentBatchWeek(db, '2026-11-17')).toBe(true);
+		expect(hasRecentBatchWeek(db, '2026-11-23')).toBe(false);
 	});
 });
 

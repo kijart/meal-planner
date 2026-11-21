@@ -43,6 +43,18 @@ export function listWeeks(db: DatabaseSync): StoredWeek[] {
 	return rows.map(toWeek);
 }
 
+/** A batch week that started in the last seven days: the week being cooked may still need it. */
+export function hasRecentBatchWeek(db: DatabaseSync, today: string): boolean {
+	return (
+		db
+			.prepare(
+				`SELECT 1 FROM weeks WHERE week_start > ? AND week_start <= ?
+				 AND json_extract(plan_json, '$.mode') = 'batch' LIMIT 1`
+			)
+			.get(addDays(today, -7), today) !== undefined
+	);
+}
+
 export function deleteAllWeeks(db: DatabaseSync): void {
 	db.prepare('DELETE FROM weeks').run();
 }
