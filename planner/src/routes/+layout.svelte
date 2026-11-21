@@ -47,8 +47,8 @@
 	afterNavigate(() => (clientToast.current = null));
 	const toast = $derived(clientToast.current ?? formToast);
 	function dismissToast() {
-		if (clientToast.current) clientToast.current = null;
-		else dismissedForm = page.form;
+		clientToast.current = null;
+		dismissedForm = page.form;
 	}
 </script>
 

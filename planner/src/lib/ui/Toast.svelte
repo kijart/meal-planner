@@ -19,11 +19,11 @@
 		return () => clearTimeout(timer);
 	});
 
-	// Focused controls scroll clear of the toast while it shows (WCAG 2.4.11).
-	$effect(() => {
-		document.documentElement.classList.add('toast-shown');
-		return () => document.documentElement.classList.remove('toast-shown');
-	});
+	function dismiss() {
+		ondismiss();
+		// The button goes with the toast: keep focus in the page, not lost on <body>.
+		document.getElementById('main')?.focus();
+	}
 </script>
 
 <!-- The layout's status line announces the text: this is the visual copy, not a live region. -->
@@ -39,7 +39,7 @@
 	<Icon name={toast.kind === 'ok' ? 'check' : 'info'} size={20} />
 	<p>{toast.text}</p>
 	{#if scripted}
-		<button type="button" class="dismiss" aria-label={t.m.common.dismiss} onclick={ondismiss}>
+		<button type="button" class="dismiss" aria-label={t.m.common.dismiss} onclick={dismiss}>
 			<Icon name="close" size={20} />
 		</button>
 	{/if}
@@ -69,11 +69,11 @@
 		animation: rise 0.2s ease-out;
 	}
 
-	.toast.ok :global(svg:first-child) {
+	.toast.ok > :global(svg) {
 		color: var(--ok-text);
 	}
 
-	.toast.info :global(svg:first-child) {
+	.toast.info > :global(svg) {
 		color: var(--info-text);
 	}
 

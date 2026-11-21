@@ -925,6 +925,8 @@ test.describe('toast', () => {
 		await save(page);
 		await page.getByRole('button', { name: 'Cerrar aviso' }).click();
 		await expect(toast(page)).toHaveCount(0);
+		await expect(page.locator('#main')).toBeFocused();
+		await expect(page.getByRole('status')).toHaveText('Configuración guardada');
 		await save(page);
 		await expect(toast(page)).toHaveText('Configuración guardada');
 	});
@@ -946,10 +948,15 @@ test.describe('toast', () => {
 		test.use({ javaScriptEnabled: false });
 
 		test('the toast shows after saving, without the dismiss button', async ({ page }) => {
+			// Wide enough for no bottom nav: the scroll padding is the toast's alone.
+			await page.setViewportSize({ width: 1280, height: 800 });
 			await page.goto('/settings');
 			await save(page);
 			await expect(toast(page)).toHaveText('Configuración guardada');
 			await expect(page.getByRole('button', { name: 'Cerrar aviso' })).toHaveCount(0);
+			expect(
+				await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom)
+			).not.toBe('0px');
 		});
 	});
 });

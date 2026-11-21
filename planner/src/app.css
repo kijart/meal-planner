@@ -44,8 +44,9 @@ html {
 	scroll-padding-bottom: calc(var(--sticky-extra, 0rem) + var(--toast-extra, 0rem));
 }
 
-html.toast-shown {
-	--toast-extra: 4.5rem;
+/* Focused controls scroll clear of the toast while it shows (WCAG 2.4.11). */
+html:has([data-toast]) {
+	--toast-extra: 6rem;
 }
 
 @media (max-width: 47.99rem) {
