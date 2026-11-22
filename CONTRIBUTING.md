@@ -52,7 +52,7 @@ The e2e tests build the app and run it against the mock Mealie, each on a fresh 
 
 **Code**
 
-- SvelteKit 2 and Svelte 5, TypeScript, SQLite through `node:sqlite`, zod for validation. A new dependency needs a good reason.
+- TypeScript, SvelteKit with Svelte 5 runes, SQLite through `node:sqlite`, zod for validation. A new dependency needs a good reason.
 - Test first: a unit test for logic in `src/lib`, a Playwright test for anything on screen. A bug fix starts with a test that reproduces it.
 - Keep it simple. Comments only for a non-obvious reason, never to restate the code.
 - Code, comments, documentation, URLs and paths are in English.

@@ -1,12 +1,69 @@
-<p align="center"><img src="planner/static/logo.svg" alt="" width="64" height="64"></p>
+<p align="center">
+  <img src="planner/static/logo.svg" alt="" width="96" height="96">
+</p>
 
-# Meal Planner
+<h1 align="center">Meal Planner</h1>
 
-A weekly meal planner for families, built as a companion to a self-hosted [Mealie](https://mealie.io). It plans for cooking day to day or for batch cooking.
+<p align="center">
+  The week's meals planned in one click, for families who keep their recipes in <a href="https://mealie.io">Mealie</a>. Cooking day to day or batch cooking.
+</p>
 
-Mealie keeps the recipes. The planner picks the dishes for the week and sends the meal plan and the shopping list back to Mealie. For batch cooking it also organises the cooking sessions around what keeps in the fridge or the freezer. It runs at home with Docker Compose, works on a phone, and needs no account anywhere.
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="Mealie v3.31" src="https://img.shields.io/badge/Mealie-v3.31-blue">
+  <img alt="Node 24+" src="https://img.shields.io/badge/Node-24%2B-brightgreen">
+  <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-orange">
+  <img alt="SvelteKit 3" src="https://img.shields.io/badge/SvelteKit-3-orange">
+  <img alt="WCAG 2.2 AA" src="https://img.shields.io/badge/WCAG-2.2%20AA-purple">
+</p>
 
-The interface is available in English (default) and Spanish, chosen per household in **Settings**. Code and documentation are in English.
+<p align="center">
+  <a href="#getting-started"><strong>Getting started</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#recipe-conventions-in-mealie"><strong>Recipes in Mealie</strong></a>
+  &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md"><strong>Contributing</strong></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/week-dark.png">
+  <img src="docs/images/week-light.png" alt="The Week screen: seven days of lunches and dinners, each dish tagged with its protein type, and the week's plan counted against the household's quotas" width="1280">
+</picture>
+
+## Contents <!-- omit in toc -->
+
+- [Why](#why)
+- [Features](#features)
+- [How it works with Mealie](#how-it-works-with-mealie)
+- [Requirements](#requirements)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+  - [Password](#password)
+- [Recipe conventions in Mealie](#recipe-conventions-in-mealie)
+  - [What a recipe needs](#what-a-recipe-needs)
+- [Data, backups and moving hosts](#data-backups-and-moving-hosts)
+- [Privacy](#privacy)
+- [Accessibility](#accessibility)
+- [Known limitations](#known-limitations)
+- [Project layout](#project-layout)
+- [Development](#development)
+- [Recipe tools](#recipe-tools)
+- [AI assistance](#ai-assistance)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Why
+
+[Mealie](https://mealie.io) is a great place to keep a family's recipes, and it has a meal-plan calendar and shopping lists. Filling that calendar every week is still a chore: picking dishes that balance legumes, fish and eggs, not repeating last week, matching what the family likes, and, for batch cooking, working out what to cook on Sunday so it still keeps on Thursday.
+
+Meal Planner does that part. It reads the recipes from Mealie, plans the week to the household's rules in one click, and writes the meal plan and the shopping list back into Mealie.
+
+**It is a companion to Mealie, not a replacement.** It needs a running Mealie, and Mealie stays the place for the recipes, the calendar and the shopping list. On top of Mealie it adds:
+
+- weekly quotas per protein type (e.g. 3 legumes, 1 oily fish, 2 eggs) and variety rules;
+- one-click generation, with single dishes swapped or pinned;
+- portions scaled to each member of the family;
+- for batch cooking: cooking sessions, fridge and freezer keeping rules, a freezer inventory and thaw reminders.
 
 ## Features
 
@@ -28,6 +85,7 @@ The interface is available in English (default) and Spanish, chosen per househol
 - **Keeping rules** (batch cooking): a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
 - **Each week keeps its settings:** changing **Settings** never alters a week already generated; **Generate again** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
 - **Help:** an in-app guide to the weekly routine.
+- **Works on a phone** and can be installed from the browser to the home screen, where it opens like an app.
 - Optional shared password, light and dark themes, works without JavaScript, built to WCAG 2.2 AA.
 
 ## How it works with Mealie
@@ -84,7 +142,7 @@ All settings go in `.env` at the repository root (git-ignored):
 | `PLANNER_PORT`       | Host port for the planner.                                                                                                     | `3000`                  |
 | `TZ`                 | Time zone, which decides what "today" and "this week" are.                                                                     | `Europe/Madrid`         |
 
-## Password
+### Password
 
 Set `PLANNER_PASSWORD` in `.env` and restart the planner (`docker compose up -d planner`). Leave it empty to turn the protection off.
 
@@ -178,6 +236,33 @@ Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of
 
 Database schema changes apply automatically when an updated planner first opens the database.
 
+## Privacy
+
+- Everything runs at home: Mealie and the planner, with their data in `data/`.
+- No accounts, no analytics, no telemetry and no calls to third-party services. The planner only talks to the household's Mealie.
+- The Mealie token and the optional password stay in `.env` on the server. The browser keeps at most two cookies: the theme, once one is chosen, and the session, when a password is set.
+
+## Accessibility
+
+The planner targets WCAG 2.2 AA:
+
+- every form works without JavaScript;
+- keyboard use throughout, with visible focus and a skip link;
+- results and progress are announced to screen readers;
+- light and dark themes, following the system or chosen in **Settings**;
+- no motion when the system asks for reduced motion.
+
+The browser tests run [axe](https://github.com/dequelabs/axe-core) on every screen at desktop and phone width, and on the main screens in dark mode.
+
+## Known limitations
+
+- **One household per installation**, with one optional shared password and no user accounts.
+- **Mealie is required.** The planner is tested with Mealie v3.31. Favourites rely on a Mealie query filter that is not part of its public API (see [What a recipe needs](#what-a-recipe-needs)).
+- **The planner owns the week.** Confirming a week again replaces the meal-plan entries and shopping lists it created in Mealie, so edits made to them in Mealie are lost.
+- **A fixed set of concepts:** one main-dish category, six protein types and two requirements. Only main dishes are planned (no breakfasts, starters or desserts).
+- **English and Spanish only.** [Adding a language](docs/adding-a-language.md) lists the steps.
+- **No offline mode:** the phone needs to reach the home server. To use it away from home, put it behind HTTPS, through a reverse proxy or a VPN.
+
 ## Project layout
 
 ```text
@@ -210,6 +295,14 @@ MEALIE_URL=http://localhost:9926 MEALIE_TOKEN=test-token npm run dev
 **Export.** `npm run recipes:export` (from `planner/`) writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), handy for searching the library with an AI assistant. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` for another folder. Each written file carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only files with that marker, and their photos. The front matter also carries `source_note`, the recipe's «Origen» note (variant or adaptation remarks), or `null`. A recipe with a photo gets it next to its file, named like it with `.webp` (`lentejas.md` → `lentejas.webp`), listed in the front matter as `image` (with `image_version`, Mealie's photo version) and shown under the front matter. A photo is downloaded again only when it changed in Mealie or is missing.
 
 **Loader.** `tools/recipes/` loads normalised recipe batches into Mealie with the tags and extras the planner expects. See [tools/recipes/README.md](tools/recipes/README.md).
+
+## AI assistance
+
+This project was developed with the help of AI coding assistants, used to generate and refactor code. All code has been manually reviewed and tested; the design, decisions and responsibility remain with the author.
+
+## Contributing
+
+Contributions are welcome, especially new languages. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks every change passes and the conventions, and [Adding a language](docs/adding-a-language.md) lists the steps for a new language.
 
 ## License
 
