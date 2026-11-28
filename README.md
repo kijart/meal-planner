@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  Made for the phone first, and installable on its home screen like an app.
+</p>
+
+<p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Mealie v3.31" src="https://img.shields.io/badge/Mealie-v3.31-blue">
   <img alt="Node 24+" src="https://img.shields.io/badge/Node-24%2B-brightgreen">
@@ -34,6 +38,7 @@
 
 - [Why](#why)
 - [Features](#features)
+- [On the phone](#on-the-phone)
 - [How it works with Mealie](#how-it-works-with-mealie)
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
@@ -85,8 +90,27 @@ Meal Planner does that part. It reads the recipes from Mealie, plans the week to
 - **Keeping rules** (batch cooking): a dish is only placed on a day it can reach fresh from a session, or frozen. Dishes eaten on a session day are cooked in that session.
 - **Each week keeps its settings:** changing **Settings** never alters a week already generated; **Generate again** applies the new settings. Weeks stored before a change of the main session day stay viewable as read-only history.
 - **Help:** an in-app guide to the weekly routine.
-- **Works on a phone** and can be installed from the browser to the home screen, where it opens like an app.
+- **Made for the phone first** and installable on the home screen (see [On the phone](#on-the-phone)).
 - Optional shared password, light and dark themes, works without JavaScript, built to WCAG 2.2 AA.
+
+## On the phone
+
+The planner is designed for the phone first: the navigation sits at the bottom within reach of the thumb, **Confirm week** stays in view while scrolling, and the buttons are large enough to tap (44 px). On a wide screen the same pages spread into columns.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/week-phone-dark.png">
+    <img src="docs/images/week-phone-light.png" alt="The Week screen on a phone: the days stacked one under another, Confirm week fixed above the bottom navigation" width="300">
+  </picture>
+</p>
+
+To install it on the home screen, open the planner in the browser and:
+
+- **iPhone and iPad (Safari):** Share → **Add to Home Screen**.
+- **Android (Chrome):** menu ⋮ → **Install app** (or **Add to home screen**).
+- **Android (Firefox):** menu ⋮ → **Install** (or **Add to Home screen**).
+
+It then opens full screen from its own icon, without the browser bar. On Android it only installs as an app over HTTPS (or at `localhost`); over plain HTTP on the home network the browser adds a shortcut that opens in a tab.
 
 ## How it works with Mealie
 
@@ -105,7 +129,10 @@ Meal Planner does that part. It reads the recipes from Mealie, plans the week to
 
    ```sh
    cp .env.example .env
+   chmod 600 .env
    ```
+
+   `.env` holds the Mealie token and the planner password, so only its owner should be able to read it.
 
 2. Start Mealie on its own:
 
