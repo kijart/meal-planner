@@ -30,6 +30,7 @@ export function verifySession(key: Buffer, token: string | undefined, now: numbe
 }
 
 // A cookie that came without "Remember me" lasts SESSION_MS at most and stays a browser-session cookie.
+// A remembered one with less than that left becomes one too: it expires within hours anyway.
 export function resignedCookie(
 	token: string | undefined,
 	oldKey: Buffer,
