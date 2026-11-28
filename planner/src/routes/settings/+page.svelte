@@ -246,11 +246,14 @@
 				done({ ...opts, update: () => opts.update({ invalidateAll: false, reset: false }) }))
 		);
 	};
+	const signingOut = createPending();
 	// Unsaved household changes must survive signing other devices out.
-	const keepFields: SubmitFunction =
-		() =>
-		({ update }) =>
-			update({ invalidateAll: false });
+	const signOutSubmit: SubmitFunction = async (input) => {
+		const done = await signingOut.submit(input);
+		return (
+			done && ((opts) => done({ ...opts, update: () => opts.update({ invalidateAll: false }) }))
+		);
+	};
 	function applyTheme() {
 		const root = document.documentElement;
 		if (theme === 'system') delete root.dataset.theme;
@@ -946,8 +949,8 @@
 			<form method="POST" action="/login?/logout">
 				<button type="submit">{t.m.settings.logout}</button>
 			</form>
-			<form method="POST" action="?/logoutOthers" use:enhance={keepFields} class="logout-others">
-				<button type="submit" aria-describedby="logout-others-hint"
+			<form method="POST" action="?/logoutOthers" use:enhance={signOutSubmit} class="logout-others">
+				<button type="submit" aria-describedby="logout-others-hint" disabled={signingOut.active}
 					>{t.m.settings.logoutOthers}</button
 				>
 				<p class="hint" id="logout-others-hint">{t.m.settings.logoutOthersHint}</p>
