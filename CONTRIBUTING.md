@@ -7,7 +7,6 @@ Meal Planner is a small companion app for a self-hosted [Mealie](https://mealie.
 Requirements: Node.js 24 or later, and Docker for a local Mealie (optional).
 
 ```sh
-cd planner
 npm install
 npx playwright install chromium   # browser for the e2e tests
 ```
@@ -26,18 +25,17 @@ MEALIE_URL=http://localhost:9926 MEALIE_TOKEN=test-token npm run dev
 ### With a real Mealie
 
 ```sh
-cp .env.example .env              # at the repository root; fill in the token
+cp .env.example .env              # fill in the token
 docker compose up -d mealie
-cd planner
-set -a; . ../.env; set +a
+set -a; . ./.env; set +a
 npm run dev
 ```
 
-The development database goes to `planner/data/planner.db` (`DATA_DIR`, git-ignored). Never commit `.env` or a Mealie token.
+The development database goes to `data/dev/planner.db` (`DATA_DIR`, git-ignored), apart from the home installation's `data/planner/`. Never commit `.env` or a Mealie token.
 
 ## Checks
 
-Every change passes all four, from `planner/`:
+Every change passes all four:
 
 ```sh
 npm run check      # types (svelte-check)

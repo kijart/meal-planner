@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="planner/static/logo.svg" alt="" width="96" height="96">
+  <img src="static/logo.svg" alt="" width="96" height="96">
 </p>
 
 <h1 align="center">Meal Planner</h1>
@@ -294,23 +294,24 @@ The browser tests run [axe](https://github.com/dequelabs/axe-core) on every scre
 ## Project layout
 
 ```text
-compose.yaml        Mealie and the planner
-planner/            the SvelteKit app (UI, server, tests, Dockerfile)
-  src/lib/core/     planning logic: generation, keeping rules, sessions, dates
-  src/lib/server/   database, Mealie client, planner service
-  src/lib/i18n/     English and Spanish dictionaries (typed)
-  src/lib/ui/       shared components and label builders
-  src/routes/       pages: week, sessions, freezer, settings, help, login
-  tests/e2e/        Playwright tests against a mock Mealie
-  scripts/          recipe export and the mock Mealie
+src/lib/core/       planning logic: generation, keeping rules, sessions, dates
+src/lib/server/     database, Mealie client, planner service
+src/lib/i18n/       English and Spanish dictionaries (typed)
+src/lib/ui/         shared components and label builders
+src/routes/         pages: week, sessions, freezer, settings, help, login
+static/             logo, icons and the web app manifest
+tests/e2e/          Playwright tests against a mock Mealie
+scripts/            recipe export and the mock Mealie
 tools/recipes/      optional loader for normalised recipe batches
+docs/               guides and screenshots
+compose.yaml        Mealie and the planner
+Dockerfile          the planner image
 data/               runtime data (git-ignored)
 ```
 
 ## Development
 
 ```sh
-cd planner
 npm install
 npx tsx scripts/mock-mealie.ts &   # a mock Mealie with sample recipes
 MEALIE_URL=http://localhost:9926 MEALIE_TOKEN=test-token npm run dev
@@ -320,7 +321,7 @@ MEALIE_URL=http://localhost:9926 MEALIE_TOKEN=test-token npm run dev
 
 ## Recipe tools
 
-**Export.** `npm run recipes:export` (from `planner/`) writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), handy for searching the library with an AI assistant. It reads `../.env`. Use `npm run recipes:export -- --out <dir>` for another folder. Each written file carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only files with that marker, and their photos. The front matter also carries `source_note`, the recipe's «Origen» note (variant or adaptation remarks), or `null`. A recipe with a photo gets it next to its file, named like it with `.webp` (`lentejas.md` → `lentejas.webp`), listed in the front matter as `image` (with `image_version`, Mealie's photo version) and shown under the front matter. A photo is downloaded again only when it changed in Mealie or is missing.
+**Export.** `npm run recipes:export` writes every Mealie recipe to a read-only Markdown mirror in `recipes/` (git-ignored), handy for searching the library with an AI assistant. It reads `.env`. Use `npm run recipes:export -- --out <dir>` for another folder. Each written file carries `source_app: "mealie-export"` in its front matter; when a recipe is gone from Mealie, the export deletes only files with that marker, and their photos. The front matter also carries `source_note`, the recipe's «Origen» note (variant or adaptation remarks), or `null`. A recipe with a photo gets it next to its file, named like it with `.webp` (`lentejas.md` → `lentejas.webp`), listed in the front matter as `image` (with `image_version`, Mealie's photo version) and shown under the front matter. A photo is downloaded again only when it changed in Mealie or is missing.
 
 **Loader.** `tools/recipes/` loads normalised recipe batches into Mealie with the tags and extras the planner expects. See [tools/recipes/README.md](tools/recipes/README.md).
 

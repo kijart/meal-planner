@@ -18,7 +18,7 @@ const schema = z.object({
 		.transform(stripSlashes),
 	MEALIE_PUBLIC_URL: z.string().min(1).transform(stripSlashes).optional(),
 	MEALIE_TOKEN: z.string({ error: 'MEALIE_TOKEN is required' }).min(1, 'MEALIE_TOKEN is required'),
-	DATA_DIR: z.string().min(1).default('./data'),
+	DATA_DIR: z.string().min(1).default('./data/dev'),
 	MEALIE_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000),
 	TZ: z.string().refine(isTimeZone, 'TZ must be an IANA time zone').default('Europe/Madrid'),
 	PLANNER_PASSWORD: z.string().optional()

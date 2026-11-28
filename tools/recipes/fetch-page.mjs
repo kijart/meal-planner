@@ -1,7 +1,7 @@
 // Usage: node tools/recipes/fetch-page.mjs <url> [variant-text]
 import { createRequire } from 'node:module';
 
-const require = createRequire(new URL('../../planner/package.json', import.meta.url));
+const require = createRequire(new URL('../../package.json', import.meta.url));
 const { chromium } = require('playwright');
 
 const [url, variant] = process.argv.slice(2);

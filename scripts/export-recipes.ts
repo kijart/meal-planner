@@ -139,7 +139,7 @@ function outDirFromArgs(args: string[]): string {
 		if (!value) throw new Error('--out requires a directory');
 		return path.resolve(value);
 	}
-	return path.resolve(import.meta.dirname, '..', '..', 'recipes');
+	return path.resolve(import.meta.dirname, '..', 'recipes');
 }
 
 async function main(): Promise<void> {

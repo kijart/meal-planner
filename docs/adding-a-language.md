@@ -1,13 +1,13 @@
 # Adding a language
 
-The planner speaks English and Spanish. Each language is a typed dictionary plus a version of the Help page; the household picks one under **Settings → Household settings → Language**. The steps below use French (`fr`) as the example. Paths are relative to `planner/`.
+The planner speaks English and Spanish. Each language is a typed dictionary plus a version of the Help page; the household picks one under **Settings → Household settings → Language**. The steps below use French (`fr`) as the example.
 
 ## 1. Register the code
 
 In `src/lib/core/types.ts`, add the code to `LANGUAGES`:
 
 ```ts
-export const LANGUAGES = ["en", "es", "fr"] as const;
+export const LANGUAGES = ['en', 'es', 'fr'] as const;
 ```
 
 `Language` follows from this list, so `npm run check` now points at every place that needs the new language. The steps below cover them all.

@@ -3,11 +3,11 @@ services:
     image: ghcr.io/mealie-recipes/mealie:v3.31.0
     restart: unless-stopped
     ports:
-      - "${MEALIE_PORT:-9925}:9000"
+      - '${MEALIE_PORT:-9925}:9000'
     volumes:
       - ./data/mealie:/app/data
     environment:
-      ALLOW_SIGNUP: "false"
+      ALLOW_SIGNUP: 'false'
       BASE_URL: ${MEALIE_PUBLIC_URL}
       TZ: ${TZ:-Europe/Madrid}
       DEFAULT_GROUP: home
@@ -16,10 +16,10 @@ services:
       # No spaces inside the Python snippet: podman re-splits exec-form healthcheck arguments.
       test:
         [
-          "CMD",
-          "python",
-          "-c",
-          "__import__('urllib.request').request.urlopen('http://localhost:9000/api/app/about')",
+          'CMD',
+          'python',
+          '-c',
+          "__import__('urllib.request').request.urlopen('http://localhost:9000/api/app/about')"
         ]
       interval: 10s
       timeout: 5s
@@ -27,13 +27,13 @@ services:
       start_period: 90s
 
   planner:
-    build: ./planner
+    build: .
     restart: unless-stopped
     depends_on:
       mealie:
         condition: service_healthy
     ports:
-      - "${PLANNER_PORT:-3000}:3000"
+      - '${PLANNER_PORT:-3000}:3000'
     volumes:
       - ./data/planner:/data
     environment:
@@ -48,5 +48,4 @@ services:
     tmpfs:
       - /tmp
     security_opt:
-      - "no-new-privileges:true"
-
+      - 'no-new-privileges:true'

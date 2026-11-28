@@ -7,3 +7,9 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Outside the app
+/tools/
+/_wip/
+/docs/superpowers/
+/.superpowers/

@@ -1,0 +1,9 @@
+# Allow-list: only what the image build needs, so local data and tools never reach it.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!vite.config.ts
+!tsconfig.json
+!src/
+!static/

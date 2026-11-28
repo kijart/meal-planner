@@ -10,7 +10,10 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// The root .env holds the home installation's secrets: dev, preview and the e2e servers must not
+			// pick them up on their own. Commands that need it load it explicitly.
+			env: { dir: 'no-dotenv' }
 		})
 	],
 	test: {

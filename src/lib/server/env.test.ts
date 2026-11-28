@@ -15,7 +15,7 @@ describe('parseEnv', () => {
 			MEALIE_URL: 'http://m:9000',
 			MEALIE_PUBLIC_URL: 'http://m:9000',
 			MEALIE_TOKEN: 't',
-			DATA_DIR: './data',
+			DATA_DIR: './data/dev',
 			MEALIE_CACHE_TTL_MS: 60000,
 			TZ: 'Europe/Madrid'
 		});
