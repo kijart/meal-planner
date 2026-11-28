@@ -4,9 +4,10 @@ export const SESSION_COOKIE = 'planner_session';
 export const REMEMBER_MS = 180 * 24 * 3600 * 1000;
 export const SESSION_MS = 12 * 3600 * 1000;
 
-// Derived from the password, so changing it signs every device out.
-export function sessionKey(password: string): Buffer {
-	return createHmac('sha256', password).update('meal-planner-session').digest();
+// The secret keeps a copied cookie from testing passwords offline; the password is part of the
+// key so changing it signs every device out.
+export function sessionKey(secret: Buffer, password: string): Buffer {
+	return createHmac('sha256', secret).update(password).digest();
 }
 
 const signature = (key: Buffer, expiresAt: string) =>
@@ -26,6 +27,21 @@ export function verifySession(key: Buffer, token: string | undefined, now: numbe
 		timingSafeEqual(actual, expected) &&
 		Number(expiresAt) > now
 	);
+}
+
+// A cookie that came without "Remember me" lasts SESSION_MS at most and stays a browser-session cookie.
+export function resignedCookie(
+	token: string | undefined,
+	oldKey: Buffer,
+	newKey: Buffer,
+	now: number
+): { value: string; maxAge?: number } | null {
+	if (!verifySession(oldKey, token, now)) return null;
+	const expiresAt = Number(token!.split('.')[0]);
+	const value = signSession(newKey, expiresAt);
+	return expiresAt - now > SESSION_MS
+		? { value, maxAge: Math.floor((expiresAt - now) / 1000) }
+		: { value };
 }
 
 const digest = (text: string) => createHash('sha256').update(text).digest();

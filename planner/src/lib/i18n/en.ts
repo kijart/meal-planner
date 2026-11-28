@@ -60,6 +60,7 @@ export const en: Messages = {
 		settingsSaved: 'Settings saved',
 		settingsImported: 'Settings imported',
 		themeSaved: 'Theme saved',
+		loggedOutOthers: 'Signed out on every other device',
 		cooking: (weekday) => `Cooked on ${day(weekday)}`,
 		staleWeek: 'This week is no longer in the planner. Open Week again.',
 		mayNotKeep: (weekday) => `⚠ May not keep until ${day(weekday)}`,
@@ -312,8 +313,10 @@ export const en: Messages = {
 			}
 		},
 		session: 'Session',
-		sessionSummary: 'Sign out on this device',
-		logout: 'Sign out'
+		sessionSummary: 'Sign out here or on other devices',
+		logout: 'Sign out',
+		logoutOthers: 'Sign out on every other device',
+		logoutOthersHint: 'This device stays signed in.'
 	},
 	nav: {
 		label: 'Main',

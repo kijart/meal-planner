@@ -60,6 +60,7 @@ export const es = {
 		settingsSaved: 'Configuración guardada',
 		settingsImported: 'Configuración importada',
 		themeSaved: 'Tema guardado',
+		loggedOutOthers: 'Sesión cerrada en los demás dispositivos',
 		cooking: (weekday: number) => `Se cocina el ${day(weekday)}`,
 		staleWeek: 'Esta semana ya no está en el planificador. Abre Semana de nuevo.',
 		mayNotKeep: (weekday: number) => `⚠ Puede no aguantar hasta el ${day(weekday)}`,
@@ -322,8 +323,10 @@ export const es = {
 			}
 		},
 		session: 'Sesión',
-		sessionSummary: 'Cerrar sesión en este dispositivo',
-		logout: 'Cerrar sesión'
+		sessionSummary: 'Cerrar sesión aquí o en los demás dispositivos',
+		logout: 'Cerrar sesión',
+		logoutOthers: 'Cerrar sesión en los demás dispositivos',
+		logoutOthersHint: 'Este dispositivo sigue dentro.'
 	},
 	nav: {
 		label: 'Principal',

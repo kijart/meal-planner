@@ -54,5 +54,6 @@ export const migrations: string[] = [
 	// Renamed internal names to English and added the Mealie map; applied, kept so positions stay put.
 	`SELECT 1;`,
 	// Set batch cooking on the config and weeks stored before cooking modes; applied, kept for positions.
-	`SELECT 1;`
+	`SELECT 1;`,
+	`CREATE TABLE secrets (name TEXT PRIMARY KEY, value BLOB NOT NULL);`
 ];

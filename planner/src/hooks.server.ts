@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { getEnv } from '#lib/server/app-env.ts';
-import { SESSION_COOKIE, sessionKey, verifySession } from '#lib/server/auth.ts';
+import { SESSION_COOKIE, verifySession } from '#lib/server/auth.ts';
 import { plannerDeps } from '#lib/server/context.ts';
+import { currentSessionKey } from '#lib/server/session.ts';
 import { getConfig } from '#lib/server/db/config-repo.ts';
 import { parseTheme, THEME_COOKIE, themeAttribute } from '#lib/ui/theme.ts';
 
@@ -14,7 +15,7 @@ const auth: Handle = ({ event, resolve }) => {
 	if (
 		!password ||
 		PUBLIC_PATHS.has(path) ||
-		verifySession(sessionKey(password), event.cookies.get(SESSION_COOKIE), Date.now())
+		verifySession(currentSessionKey(password), event.cookies.get(SESSION_COOKIE), Date.now())
 	) {
 		return resolve(event);
 	}

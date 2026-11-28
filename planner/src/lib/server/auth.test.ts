@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
 	createLoginLimiter,
 	passwordMatches,
+	REMEMBER_MS,
+	resignedCookie,
 	safeNext,
+	SESSION_MS,
 	sessionKey,
 	signSession,
 	verifySession
 } from './auth';
 import { baseCookieOptions } from './cookies';
 
-const key = sessionKey('correct horse');
+const SECRET = Buffer.alloc(32, 1);
+const key = sessionKey(SECRET, 'correct horse');
 const NOW = 1_800_000_000_000;
 
 describe('session tokens', () => {
@@ -30,7 +34,27 @@ describe('session tokens', () => {
 	});
 
 	it('rejects a token signed with another password', () => {
-		expect(verifySession(key, signSession(sessionKey('other'), NOW + 1000), NOW)).toBe(false);
+		expect(verifySession(key, signSession(sessionKey(SECRET, 'other'), NOW + 1000), NOW)).toBe(
+			false
+		);
+	});
+
+	it('rejects a token signed with another secret', () => {
+		const other = sessionKey(Buffer.alloc(32, 2), 'correct horse');
+		expect(verifySession(key, signSession(other, NOW + 1000), NOW)).toBe(false);
+	});
+
+	it('re-signs a token with a new key, keeping its expiry', () => {
+		const next = sessionKey(Buffer.alloc(32, 2), 'correct horse');
+		const remembered = resignedCookie(signSession(key, NOW + REMEMBER_MS), key, next, NOW);
+		expect(remembered).toEqual({
+			value: signSession(next, NOW + REMEMBER_MS),
+			maxAge: REMEMBER_MS / 1000
+		});
+		const browserSession = resignedCookie(signSession(key, NOW + SESSION_MS), key, next, NOW);
+		expect(browserSession).toEqual({ value: signSession(next, NOW + SESSION_MS) });
+		expect(resignedCookie('1.x', key, next, NOW)).toBeNull();
+		expect(resignedCookie(undefined, key, next, NOW)).toBeNull();
 	});
 
 	it('rejects missing and malformed tokens', () => {

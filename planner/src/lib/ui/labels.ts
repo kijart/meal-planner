@@ -49,6 +49,7 @@ function createLabels(language: Language) {
 			saved?: unknown;
 			action?: unknown;
 			themeSaved?: unknown;
+			loggedOutOthers?: unknown;
 			cleared?: ClearTarget[];
 		};
 		if (f.confirmed) return l.weekConfirmed;
@@ -56,6 +57,7 @@ function createLabels(language: Language) {
 		if (f.noAlternative) return l.noAlternative;
 		if (f.saved) return f.action === 'import' ? l.settingsImported : l.settingsSaved;
 		if (f.themeSaved) return l.themeSaved;
+		if (f.loggedOutOthers) return l.loggedOutOthers;
 		if (f.cleared) return clearedText(f.cleared);
 		return '';
 	};

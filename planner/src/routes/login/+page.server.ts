@@ -7,11 +7,11 @@ import {
 	safeNext,
 	SESSION_COOKIE,
 	SESSION_MS,
-	sessionKey,
 	signSession,
 	verifySession
 } from '#lib/server/auth.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
+import { currentSessionKey } from '#lib/server/session.ts';
 import { householdLabels } from '#lib/server/i18n.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -20,7 +20,10 @@ const limiter = createLoginLimiter();
 export const load: PageServerLoad = ({ url, cookies }) => {
 	const password = getEnv().PLANNER_PASSWORD;
 	const next = safeNext(url.searchParams.get('next'));
-	if (!password || verifySession(sessionKey(password), cookies.get(SESSION_COOKIE), Date.now())) {
+	if (
+		!password ||
+		verifySession(currentSessionKey(password), cookies.get(SESSION_COOKIE), Date.now())
+	) {
 		redirect(303, next);
 	}
 	return { next };
@@ -47,7 +50,7 @@ export const actions: Actions = {
 		const remember = data.get('remember') === 'on';
 		cookies.set(
 			SESSION_COOKIE,
-			signSession(sessionKey(password), now + (remember ? REMEMBER_MS : SESSION_MS)),
+			signSession(currentSessionKey(password), now + (remember ? REMEMBER_MS : SESSION_MS)),
 			{ ...baseCookieOptions(url), ...(remember ? { maxAge: REMEMBER_MS / 1000 } : {}) }
 		);
 		redirect(303, next);

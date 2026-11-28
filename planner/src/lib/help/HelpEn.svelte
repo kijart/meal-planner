@@ -87,7 +87,8 @@
 		</li>
 		<li>
 			<strong>Session:</strong> if the planner has a password, ‘Remember me on this device’ keeps you
-			signed in for a few months; ‘Sign out’ is in the last section.
+			signed in for a few months. The last section has ‘Sign out’ and ‘Sign out on every other device’,
+			useful if a phone is lost.
 		</li>
 	</ul>
 </details>

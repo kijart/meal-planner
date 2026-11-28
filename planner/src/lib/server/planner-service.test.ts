@@ -8,6 +8,7 @@ import { defaultConfig } from '../core/types';
 import type { HouseholdConfig } from '../core/types';
 import { addFreezerItem, listFreezer } from './db/freezer-repo';
 import { getWeek, markConfirmed, recentRecipeIds, saveDraft } from './db/weeks-repo';
+import { sessionSecret } from './db/secrets-repo';
 import { MealieError, type MealieClient, type PlanEntryInput } from './mealie/client';
 import {
 	confirmWeek,
@@ -1397,6 +1398,13 @@ describe('clearData', () => {
 		expect(getWeek(db, WEEK)).not.toBeNull();
 		expect(freezerSnapshot(db)).toEqual(before);
 		expect(frozenId).toBeGreaterThan(0);
+	});
+
+	it('clearing everything keeps the session secret', async () => {
+		const { db, client } = await confirmed();
+		const secret = sessionSecret(db);
+		await clearData({ db, client, today: TODAY }, ['weeks', 'freezer', 'config']);
+		expect(sessionSecret(db).equals(secret)).toBe(true);
 	});
 
 	it('clearing the freezer keeps weeks working', async () => {

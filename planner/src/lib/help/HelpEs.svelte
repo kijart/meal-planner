@@ -87,7 +87,8 @@
 		</li>
 		<li>
 			<strong>Sesión:</strong> si el planner tiene contraseña, «Recordarme en este dispositivo» mantiene
-			la sesión abierta unos meses; «Cerrar sesión» está en la última sección.
+			la sesión abierta unos meses. En la última sección están «Cerrar sesión» y «Cerrar sesión en los
+			demás dispositivos», útil si se pierde un móvil.
 		</li>
 	</ul>
 </details>

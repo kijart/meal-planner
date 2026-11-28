@@ -175,7 +175,8 @@ Set `PLANNER_PASSWORD` in `.env` and restart the planner (`docker compose up -d 
 
 - Every page asks for the password first. "Remember me on this device" keeps the device signed in for 180 days. Without it, the session ends when the browser closes (12 hours at most).
 - "Sign out" is at the end of **Settings**.
-- Changing the password signs every device out.
+- **Sign out on every other device**, next to it, signs out every device but the current one, for example after losing a phone. Changing the password signs every device out.
+- Sessions are signed with a random secret kept in the planner's database, so a copied session cookie cannot be used to guess the password.
 - After 5 wrong attempts from the same address, logging in is blocked for 10 minutes.
 - `/health` stays public for the container health check and returns no data.
 

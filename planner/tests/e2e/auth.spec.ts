@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SPANISH, storeConfig } from './config-db';
 
 const PASSWORD = 'test-password';
@@ -14,6 +14,9 @@ async function logIn(page: Page, password = PASSWORD) {
 	await passwordField(page).fill(password);
 	await page.getByRole('button', { name: 'Entrar' }).click();
 }
+
+const openSession = (page: Page) =>
+	page.locator('summary', { hasText: 'Cerrar sesión aquí o en los demás dispositivos' }).click();
 
 const sessionCookie = async (page: Page) =>
 	(await page.context().cookies()).find((c) => c.name === 'planner_session');
@@ -58,8 +61,8 @@ test('logging out from Ajustes asks for the password again', async ({ page }) =>
 	await page.goto('/settings');
 	await logIn(page);
 	await expect(page).toHaveURL(/\/settings$/);
-	await page.locator('summary', { hasText: 'Cerrar sesión en este dispositivo' }).click();
-	await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+	await openSession(page);
+	await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
 	await expect(page).toHaveURL(/\/login/);
 	await page.goto('/week');
 	await expect(page).toHaveURL(/\/login\?next=/);
@@ -125,6 +128,65 @@ test.describe('without JavaScript', () => {
 		await logIn(page);
 		await expect(page).toHaveURL(/\/freezer$/);
 	});
+});
+
+async function signOutOthers(javaScriptEnabled: boolean, browser: Browser) {
+	const here = await browser.newContext({ javaScriptEnabled });
+	const other = await browser.newContext();
+	try {
+		const page = await here.newPage();
+		await page.goto('/settings');
+		await logIn(page);
+		await expect(page).toHaveURL(/\/settings$/);
+		const before = await sessionCookie(page);
+		const otherPage = await other.newPage();
+		await otherPage.goto('/week');
+		await logIn(otherPage);
+		await expect(otherPage).toHaveURL(/\/week$/);
+
+		await openSession(page);
+		await expect(
+			page.getByRole('button', { name: 'Cerrar sesión en los demás dispositivos' })
+		).toHaveAccessibleDescription('Este dispositivo sigue dentro.');
+		await page.getByRole('button', { name: 'Cerrar sesión en los demás dispositivos' }).click();
+		await expect(page.getByRole('status')).toHaveText('Sesión cerrada en los demás dispositivos');
+		await expect(page.locator('[data-toast]')).toContainText(
+			'Sesión cerrada en los demás dispositivos'
+		);
+		await expect(page).toHaveURL(/\/settings/);
+		const after = await sessionCookie(page);
+		expect(after?.value).not.toBe(before?.value);
+		expect(Math.abs(after!.expires - before!.expires)).toBeLessThan(5);
+
+		await page.goto('/week');
+		await expect(page).toHaveURL(/\/week$/);
+		await otherPage.goto('/week');
+		await expect(otherPage).toHaveURL(/\/login\?next=/);
+	} finally {
+		await here.close();
+		await other.close();
+	}
+}
+
+test('signing out on every other device keeps this one signed in', async ({ browser }) => {
+	await signOutOthers(true, browser);
+});
+
+test('signing out on every other device works without JavaScript', async ({ browser }) => {
+	await signOutOthers(false, browser);
+});
+
+test('the Session section is accessible', async ({ page }) => {
+	await page.goto('/settings');
+	await logIn(page);
+	await openSession(page);
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		const results = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(results.violations).toEqual([]);
+	}
 });
 
 // Last: it blocks this client address on the test server for ten minutes.

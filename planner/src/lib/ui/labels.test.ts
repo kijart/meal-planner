@@ -126,6 +126,9 @@ describe('formStatusText', () => {
 		expect(formStatusText({ saved: true, action: 'import' })).toBe('Configuración importada');
 		expect(formStatusText({ themeSaved: true })).toBe('Tema guardado');
 		expect(formStatusText({ generated: true })).toBe('Semana generada');
+		expect(formStatusText({ loggedOutOthers: true })).toBe(
+			'Sesión cerrada en los demás dispositivos'
+		);
 	});
 
 	it('is empty for errors and missing results', () => {
@@ -261,6 +264,7 @@ describe('labels in English', () => {
 		expect(en.weekHeading('2026-11-29')).toBe('Week of 29 November – 5 December');
 		expect(en.portionsText(1.5)).toBe('1.5 portions');
 		expect(en.portionsText(1)).toBe('1 portion');
+		expect(en.formStatusText({ loggedOutOthers: true })).toBe('Signed out on every other device');
 		expect(en.unmetMessage({ tag: 'fish', missing: 1 })).toBe(
 			'1 recipe short of fish: add more recipes in Mealie or check Recipes in Settings'
 		);

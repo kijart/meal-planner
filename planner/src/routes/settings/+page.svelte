@@ -246,6 +246,11 @@
 				done({ ...opts, update: () => opts.update({ invalidateAll: false, reset: false }) }))
 		);
 	};
+	// Unsaved household changes must survive signing other devices out.
+	const keepFields: SubmitFunction =
+		() =>
+		({ update }) =>
+			update({ invalidateAll: false });
 	function applyTheme() {
 		const root = document.documentElement;
 		if (theme === 'system') delete root.dataset.theme;
@@ -941,6 +946,12 @@
 			<form method="POST" action="/login?/logout">
 				<button type="submit">{t.m.settings.logout}</button>
 			</form>
+			<form method="POST" action="?/logoutOthers" use:enhance={keepFields} class="logout-others">
+				<button type="submit" aria-describedby="logout-others-hint"
+					>{t.m.settings.logoutOthers}</button
+				>
+				<p class="hint" id="logout-others-hint">{t.m.settings.logoutOthersHint}</p>
+			</form>
 		</SettingsSection>
 	{/if}
 </section>
@@ -1016,6 +1027,9 @@
 	}
 	.done {
 		font-weight: 600;
+	}
+	.logout-others {
+		margin-top: var(--space);
 	}
 	.hint {
 		margin: 0 0 0.5rem;

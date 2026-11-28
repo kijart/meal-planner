@@ -14,6 +14,7 @@ import {
 	recentRecipeIds,
 	saveDraft
 } from './weeks-repo';
+import { rotateSessionSecret, sessionSecret } from './secrets-repo';
 import { addFreezerItem, listFreezer, removeFreezerItem, updatePortions } from './freezer-repo';
 
 const recipeSlot = (day: 0 | 1 | 2, recipeId: string): PlannedSlot => ({
@@ -58,6 +59,23 @@ describe('openDb', () => {
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
+	});
+});
+
+describe('session secret', () => {
+	it('is created once, 32 random bytes', () => {
+		const db = openDb(':memory:');
+		const secret = sessionSecret(db);
+		expect(secret).toHaveLength(32);
+		expect(sessionSecret(db).equals(secret)).toBe(true);
+	});
+
+	it('is replaced by a rotation', () => {
+		const db = openDb(':memory:');
+		const before = sessionSecret(db);
+		const after = rotateSessionSecret(db);
+		expect(after.equals(before)).toBe(false);
+		expect(sessionSecret(db).equals(after)).toBe(true);
 	});
 });
 

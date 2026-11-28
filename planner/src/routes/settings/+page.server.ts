@@ -1,5 +1,5 @@
-import { fail } from '@sveltejs/kit';
-import { plannerDeps } from '#lib/server/context.ts';
+import { fail, redirect } from '@sveltejs/kit';
+import { getDb, plannerDeps } from '#lib/server/context.ts';
 import {
 	CLEAR_TARGETS,
 	clearData,
@@ -23,6 +23,9 @@ import { householdLabels } from '#lib/server/i18n.ts';
 import { getEnv } from '#lib/server/app-env.ts';
 import { getConfig } from '#lib/server/db/config-repo.ts';
 import { baseCookieOptions } from '#lib/server/cookies.ts';
+import { resignedCookie, SESSION_COOKIE, sessionKey } from '#lib/server/auth.ts';
+import { rotateSessionSecret } from '#lib/server/db/secrets-repo.ts';
+import { currentSessionKey } from '#lib/server/session.ts';
 import { parseTheme, THEME_COOKIE, THEMES } from '#lib/ui/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -196,6 +199,21 @@ export const actions: Actions = {
 			throw e;
 		}
 		return { action: 'clear' as const, cleared: targets };
+	},
+	logoutOthers: ({ cookies, url }) => {
+		const password = getEnv().PLANNER_PASSWORD;
+		if (!password) redirect(303, '/settings');
+		const oldKey = currentSessionKey(password);
+		const newKey = sessionKey(rotateSessionSecret(getDb()), password);
+		const cookie = resignedCookie(cookies.get(SESSION_COOKIE), oldKey, newKey, Date.now());
+		if (cookie) {
+			const { value, maxAge } = cookie;
+			cookies.set(SESSION_COOKIE, value, {
+				...baseCookieOptions(url),
+				...(maxAge ? { maxAge } : {})
+			});
+		}
+		return { action: 'logoutOthers' as const, loggedOutOthers: true as const };
 	},
 	theme: async ({ request, cookies, url }) => {
 		const value = String((await request.formData()).get('theme') ?? '');
