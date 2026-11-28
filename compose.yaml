@@ -29,6 +29,7 @@ services:
   planner:
     build: .
     restart: unless-stopped
+    user: '${PUID:-1000}:${PGID:-1000}'
     depends_on:
       mealie:
         condition: service_healthy
@@ -46,6 +47,23 @@ services:
       ORIGIN: ${PLANNER_PUBLIC_URL:-http://localhost:${PLANNER_PORT:-3000}}
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=16m
+    pids_limit: 100
     security_opt:
       - 'no-new-privileges:true'
+    cap_drop:
+      - ALL
+    # Podman builds OCI images by default, which drop the Dockerfile HEALTHCHECK. No spaces in the
+    # snippet: podman re-splits exec-form healthcheck arguments.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          '/nodejs/bin/node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

@@ -130,6 +130,7 @@ It then opens full screen from its own icon, without the browser bar. On Android
    ```sh
    cp .env.example .env
    chmod 600 .env
+   mkdir -p data/planner
    ```
 
    `.env` holds the Mealie token and the planner password, so only its owner should be able to read it.
@@ -158,16 +159,19 @@ The planner must know the exact address it is opened at, or form submissions are
 
 All settings go in `.env` at the repository root (git-ignored):
 
-| Variable             | Purpose                                                                                                                        | In `.env.example`       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `MEALIE_TOKEN`       | Mealie API token (required). Never commit it.                                                                                  | `change-me`             |
-| `MEALIE_PUBLIC_URL`  | Address of Mealie as opened in a browser, used for links to recipes.                                                           | `http://localhost:9925` |
-| `MEALIE_URL`         | Address of Mealie for commands run on the host (`npm run dev`, recipe export). The container always uses `http://mealie:9000`. | `http://localhost:9925` |
-| `PLANNER_PUBLIC_URL` | Address the planner is opened at (see above).                                                                                  | `http://localhost:3000` |
-| `PLANNER_PASSWORD`   | Shared password for the planner. Empty means no password.                                                                      | (empty)                 |
-| `MEALIE_PORT`        | Host port for Mealie.                                                                                                          | `9925`                  |
-| `PLANNER_PORT`       | Host port for the planner.                                                                                                     | `3000`                  |
-| `TZ`                 | Time zone, which decides what "today" and "this week" are.                                                                     | `Europe/Madrid`         |
+| Variable             | Purpose                                                                                                                                                         | In `.env.example`       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `MEALIE_TOKEN`       | Mealie API token (required). Never commit it.                                                                                                                   | `change-me`             |
+| `MEALIE_PUBLIC_URL`  | Address of Mealie as opened in a browser, used for links to recipes.                                                                                            | `http://localhost:9925` |
+| `MEALIE_URL`         | Address of Mealie for commands run on the host (`npm run dev`, recipe export). The container always uses `http://mealie:9000`.                                  | `http://localhost:9925` |
+| `PLANNER_PUBLIC_URL` | Address the planner is opened at (see above).                                                                                                                   | `http://localhost:3000` |
+| `PLANNER_PASSWORD`   | Shared password for the planner. Empty means no password.                                                                                                       | (empty)                 |
+| `MEALIE_PORT`        | Host port for Mealie.                                                                                                                                           | `9925`                  |
+| `PLANNER_PORT`       | Host port for the planner.                                                                                                                                      | `3000`                  |
+| `TZ`                 | Time zone, which decides what "today" and "this week" are.                                                                                                      | `Europe/Madrid`         |
+| `PUID`, `PGID`       | User and group the planner runs as. On Linux, set them to the output of `id -u` and `id -g` so the files in `data/planner/` belong to the user running Compose. | `1000`                  |
+
+On Linux, `data/planner/` must exist before the first start (step 1 creates it) and belong to the user set in `PUID` and `PGID`; otherwise Docker creates it as root and the planner cannot write to it. With rootless Podman, the container's users are shifted, so add a `compose.override.yaml` with `services: { planner: { userns_mode: keep-id } }` to map `PUID` to the host user. Using a named volume instead of `./data/planner` needs `PUID=65532` and `PGID=65532`, the owner of `/data` in the image.
 
 ### Password
 
