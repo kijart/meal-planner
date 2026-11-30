@@ -19,6 +19,14 @@ export default defineConfig({
 	test: {
 		environment: 'node',
 		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
-		passWithNoTests: true
+		passWithNoTests: true,
+		// Screens and routes are covered by the e2e tests.
+		coverage: {
+			provider: 'v8',
+			include: ['src/lib/**/*.ts', 'scripts/**/*.ts'],
+			exclude: ['**/*.test.ts', '**/*.fixtures.ts', 'scripts/mock-mealie.ts', 'src/lib/index.ts'],
+			reporter: ['text-summary', 'html'],
+			thresholds: { statements: 84, branches: 87, functions: 74, lines: 84 }
+		}
 	}
 });

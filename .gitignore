@@ -3,6 +3,7 @@ node_modules/
 /.svelte-kit/
 test-results/
 playwright-report/
+coverage/
 vite.config.ts.timestamp-*
 
 # Local data and secrets
