@@ -76,3 +76,7 @@ Coverage counts the logic in `src/lib` and `scripts`; screens and routes are cov
 
 - One branch per change.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), on one line: `feat(settings): …`, `fix(week): …`, `docs: …`.
+
+## Releases and dependencies
+
+- Every push to `master` that changes the image publishes it as `latest`; every version tag publishes `x.y.z`, `x.y` and `x`. The image is built for amd64 and arm64, smoke-tested, scanned with Trivy (a fixed critical or high vulnerability stops the publish) and pushed to ghcr.io and Docker Hub with an SBOM and provenance. Docker Hub needs the repository variable `DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN`.

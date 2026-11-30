@@ -153,9 +153,20 @@ It then opens full screen from its own icon, without the browser bar. On Android
 
 6. Open <http://localhost:3000>, go to **Settings** and describe the household. **Help** explains the rest.
 
+The planner image is published for amd64 and arm64 (a Raspberry Pi 4 or 5 works) as `ghcr.io/kijart/meal-planner`. Without it, or with `--build`, Compose builds it from this folder instead.
+
 `docker compose ps` should show both services as `healthy`. **Settings → Mealie** shows whether the planner can reach Mealie.
 
 The planner must know the exact address it is opened at, or form submissions are rejected. When it is opened at anything other than `http://localhost:3000`, set `PLANNER_PUBLIC_URL` to that address. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one the phones open.
+
+### Updating
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+What changed in each version is on the [releases page](https://github.com/kijart/meal-planner/releases).
 
 ## Configuration
 
@@ -264,7 +275,7 @@ To move to another host (e.g. a home server):
 1. Run `docker compose down` on the old host.
 2. Copy the whole project folder, including `data/` and `.env`.
 3. On the new host, update `MEALIE_PUBLIC_URL` and `PLANNER_PUBLIC_URL` in `.env` to the new addresses.
-4. Run `docker compose up -d --build`.
+4. Run `docker compose up -d`.
 
 Mealie also offers Admin → Backups (`/admin/backups`) for a portable backup of its own data. The planner's settings alone can be exported and imported as JSON from **Settings**.
 
