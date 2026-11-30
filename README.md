@@ -143,8 +143,8 @@ It then opens full screen from its own icon, without the browser bar. On Android
    docker compose up -d mealie
    ```
 
-3. Open <http://localhost:9925> and log in with Mealie's default admin, `changeme@example.com` / `MyPassword`. **Change that password straight away.**
-4. Create an API token at <http://localhost:9925/user/profile/api-tokens> and set it in `.env` as `MEALIE_TOKEN`.
+3. Open <http://localhost:9000> and log in with Mealie's default admin, `changeme@example.com` / `MyPassword`. **Change that password straight away.**
+4. Create an API token at <http://localhost:9000/user/profile/api-tokens> and set it in `.env` as `MEALIE_TOKEN`.
 5. Start everything:
 
    ```sh
@@ -175,11 +175,11 @@ All settings go in `.env` at the repository root (git-ignored):
 | Variable             | Purpose                                                                                                                                                         | In `.env.example`       |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
 | `MEALIE_TOKEN`       | Mealie API token (required). Never commit it.                                                                                                                   | `change-me`             |
-| `MEALIE_PUBLIC_URL`  | Address of Mealie as opened in a browser, used for links to recipes.                                                                                            | `http://localhost:9925` |
-| `MEALIE_URL`         | Address of Mealie for commands run on the host (`npm run dev`, recipe export). The container always uses `http://mealie:9000`.                                  | `http://localhost:9925` |
+| `MEALIE_PUBLIC_URL`  | Address of Mealie as opened in a browser, used for links to recipes.                                                                                            | `http://localhost:9000` |
+| `MEALIE_URL`         | Address of Mealie for commands run on the host (`npm run dev`, recipe export). The container always uses `http://mealie:9000`.                                  | `http://localhost:9000` |
 | `PLANNER_PUBLIC_URL` | Address the planner is opened at (see above).                                                                                                                   | `http://localhost:3000` |
 | `PLANNER_PASSWORD`   | Shared password for the planner. Empty means no password.                                                                                                       | (empty)                 |
-| `MEALIE_PORT`        | Host port for Mealie.                                                                                                                                           | `9925`                  |
+| `MEALIE_PORT`        | Host port for Mealie.                                                                                                                                           | `9000`                  |
 | `PLANNER_PORT`       | Host port for the planner.                                                                                                                                      | `3000`                  |
 | `TZ`                 | Time zone, which decides what "today" and "this week" are.                                                                                                      | `Europe/Madrid`         |
 | `PUID`, `PGID`       | User and group the planner runs as. On Linux, set them to the output of `id -u` and `id -g` so the files in `data/planner/` belong to the user running Compose. | `1000`                  |

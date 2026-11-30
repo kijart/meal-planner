@@ -3,7 +3,7 @@ services:
     image: ghcr.io/mealie-recipes/mealie:v3.31.0
     restart: unless-stopped
     ports:
-      - '${MEALIE_PORT:-9925}:9000'
+      - '${MEALIE_PORT:-9000}:9000'
     volumes:
       - ./data/mealie:/app/data
     environment:
