@@ -33,10 +33,7 @@
   <a href="CONTRIBUTING.md"><strong>Contributing</strong></a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/week-dark.png">
-  <img src="docs/images/week-light.png" alt="The Week screen: seven days of lunches and dinners, each dish tagged with its protein type, and the week's plan counted against the household's quotas" width="1280">
-</picture>
+<img src="docs/images/screen-week.png" alt="The Week screen: seven days of lunches and dinners with their protein types, the quotas met and the dishes per cooking session. Light theme on the left, dark on the right" width="1280">
 
 ## Contents <!-- omit in toc -->
 
@@ -54,6 +51,7 @@
 - [Privacy](#privacy)
 - [Accessibility](#accessibility)
 - [Known limitations](#known-limitations)
+- [Screenshots](#screenshots)
 - [Project layout](#project-layout)
 - [Development](#development)
 - [Recipe tools](#recipe-tools)
@@ -298,6 +296,43 @@ The browser tests run [axe](https://github.com/dequelabs/axe-core) on every scre
 - **A fixed set of concepts:** one main-dish category, six protein types and two requirements. Only main dishes are planned (no breakfasts, starters or desserts).
 - **English and Spanish only.** [Adding a language](docs/adding-a-language.md) lists the steps.
 - **No offline mode:** the phone needs to reach the home server. To use it away from home, put it behind HTTPS, through a reverse proxy or a VPN.
+
+## Screenshots
+
+<details>
+<summary>Show the screenshots</summary>
+
+Each screenshot is split diagonally: light theme on the left, dark on the right. The household below cooks in batches, which adds **Sessions** and **Freezer**.
+
+### Week
+
+The week generated from the household's quotas, with each dish ready to swap or pin, the plan counted against the quotas and the dishes cooked in each session. **Confirm week** writes it to Mealie. The screenshot is the one at the top of this README.
+
+### Sessions
+
+What to cook in each session, with portions for the family, the days each dish is eaten, what to freeze, notes for the baby and an ingredient checklist.
+
+<img src="docs/images/screen-sessions.png" alt="The Sessions screen: the dishes for Sunday's session with portions, days, freeze labels and a baby note, next to the ingredient checklist" width="1280">
+
+### Freezer
+
+What is frozen, how many portions are left, when it expires and which week has reserved it.
+
+<img src="docs/images/screen-freezer.png" alt="The Freezer screen: frozen dishes with their portions, freezing and expiry dates, and the meals that have reserved them" width="1280">
+
+### Settings
+
+The family, the weekly plan and quotas, cooking days, variety, recipe requirements and the Mealie tags, each in its own section.
+
+<img src="docs/images/screen-settings.png" alt="The Settings screen: language and the collapsed sections Family, Weekly plan, Cooking days, Variety, Recipes and Mealie tags" width="1280">
+
+### Help
+
+An in-app guide to the weekly routine.
+
+<img src="docs/images/screen-help.png" alt="The Help screen: the guide's sections, from getting around to the freezer" width="1280">
+
+</details>
 
 ## Project layout
 
