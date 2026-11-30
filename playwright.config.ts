@@ -20,6 +20,9 @@ process.env.PLANNER_E2E_AUTH_DATA_DIR ??= dataDir('planner-e2e-auth-');
 export default defineConfig({
 	testDir: 'tests/e2e',
 	workers: 1,
+	forbidOnly: !!process.env.CI,
+	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+	use: { trace: 'retain-on-failure' },
 	projects: [
 		{
 			name: 'chromium',

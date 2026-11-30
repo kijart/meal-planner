@@ -22,6 +22,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/kijart/meal-planner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kijart/meal-planner/actions/workflows/ci.yml/badge.svg"></a>
+</p>
+
+<p align="center">
   <a href="#getting-started"><strong>Getting started</strong></a>
   &nbsp;·&nbsp;
   <a href="#recipe-conventions-in-mealie"><strong>Recipes in Mealie</strong></a>
