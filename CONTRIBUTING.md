@@ -80,3 +80,4 @@ Coverage counts the logic in `src/lib` and `scripts`; screens and routes are cov
 ## Releases and dependencies
 
 - Every push to `master` that changes the image publishes it as `latest`; every version tag publishes `x.y.z`, `x.y` and `x`. The image is built for amd64 and arm64, smoke-tested, scanned with Trivy (a fixed critical or high vulnerability stops the publish) and pushed to ghcr.io and Docker Hub with an SBOM and provenance. Docker Hub needs the repository variable `DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN`.
+- Dependabot opens weekly pull requests for the npm packages (minor and patch grouped; majors one by one), the GitHub Actions, the Dockerfile images and Mealie in `compose.yaml`. A Mealie update needs testing against the planner before merging.
