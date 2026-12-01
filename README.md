@@ -22,7 +22,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kijart/meal-planner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kijart/meal-planner/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/kijart/meal-planner/releases"><img alt="Latest version" src="https://img.shields.io/github/v/tag/kijart/meal-planner?sort=semver&label=version"></a>
+  <a href="https://github.com/kijart/meal-planner/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/kijart/meal-planner/ci.yml?branch=master&label=CI"></a>
+  <a href="https://github.com/kijart/meal-planner/blob/master/.github/dependabot.yml"><img alt="Dependabot enabled" src="https://img.shields.io/badge/Dependabot-enabled-025e8c?logo=dependabot"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/kijart/meal-planner/pkgs/container/meal-planner"><img alt="ghcr.io/kijart/meal-planner" src="https://img.shields.io/badge/ghcr.io-kijart%2Fmeal--planner-blue?logo=github"></a>
+  <a href="https://hub.docker.com/r/kijart/meal-planner"><img alt="Docker Hub kijart/meal-planner" src="https://img.shields.io/docker/v/kijart/meal-planner?sort=semver&label=Docker%20Hub&logo=docker&logoColor=white"></a>
+  <img alt="Image size" src="https://img.shields.io/docker/image-size/kijart/meal-planner?sort=semver&label=image">
+  <img alt="Platforms: amd64, arm64" src="https://img.shields.io/badge/platforms-amd64%20%7C%20arm64-lightgrey">
 </p>
 
 <p align="center">
@@ -153,7 +162,7 @@ It then opens full screen from its own icon, without the browser bar. On Android
 
 6. Open <http://localhost:3000>, go to **Settings** and describe the household. **Help** explains the rest.
 
-The planner image is published for amd64 and arm64 (a Raspberry Pi 4 or 5 works) as `ghcr.io/kijart/meal-planner`. Without it, or with `--build`, Compose builds it from this folder instead.
+The planner image is published for amd64 and arm64 (a Raspberry Pi 4 or 5 works) as `ghcr.io/kijart/meal-planner` and, with the same tags, as `kijart/meal-planner` on Docker Hub. Without it, or with `--build`, Compose builds it from this folder instead.
 
 `docker compose ps` should show both services as `healthy`. **Settings → Mealie** shows whether the planner can reach Mealie.
 
@@ -167,6 +176,8 @@ docker compose up -d
 ```
 
 What changed in each version is on the [releases page](https://github.com/kijart/meal-planner/releases).
+
+`compose.yaml` uses `latest`, built from every change on `master`. To update only with released versions, set `image:` to the major version (`ghcr.io/kijart/meal-planner:1`), which skips breaking changes, or to an exact one (`:1.0.0`).
 
 ## Configuration
 
