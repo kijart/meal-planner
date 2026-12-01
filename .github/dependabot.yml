@@ -11,11 +11,14 @@ updates:
       prefix: ci
       include: scope
 
-  # Base and runtime images in the Dockerfile.
+  # Base and runtime images in the Dockerfile. Node majors move by hand, from one LTS to the next.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
       include: scope
@@ -34,6 +37,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Matches the Node LTS in the Dockerfile.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       production:
         dependency-type: production
