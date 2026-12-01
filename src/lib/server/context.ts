@@ -14,6 +14,11 @@ export function getDb(): DatabaseSync {
 	return db;
 }
 
+export function closeDb(): void {
+	db?.close();
+	db = undefined;
+}
+
 export function getMealie(): MealieClient {
 	const env = getEnv();
 	mealie ??= createMealieClient({
