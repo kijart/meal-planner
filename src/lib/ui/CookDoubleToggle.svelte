@@ -17,13 +17,13 @@
 
 <form method="POST" {action} use:enhance={pending.submit}>
 	<input type="hidden" name="recipeId" value={recipeId} />
-	<button role="switch" aria-checked={doubled} disabled={pending.active}
-		><span class="track" aria-hidden="true"></span><BusyLabel
+	<button role="switch" aria-checked={doubled} disabled={pending.active}>
+		<span class="track" aria-hidden="true"></span><BusyLabel
 			busy={pending.active}
 			idle={t.m.common.cookDouble}
 			working={t.m.common.saving}
-		/><span class="visually-hidden">: {recipeName}</span></button
-	>
+		/><span class="visually-hidden">: {recipeName}</span>
+	</button>
 </form>
 
 <style>

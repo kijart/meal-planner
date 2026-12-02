@@ -114,13 +114,9 @@
 			/>
 			{#if addErrors.frozenOn}<p class="error" id="frozen-on-error">{addErrors.frozenOn}</p>{/if}
 		</div>
-		<button type="submit" class="primary" disabled={adding.active}
-			><BusyLabel
-				busy={adding.active}
-				idle={t.m.freezer.add}
-				working={t.m.freezer.adding}
-			/></button
-		>
+		<button type="submit" class="primary" disabled={adding.active}>
+			<BusyLabel busy={adding.active} idle={t.m.freezer.add} working={t.m.freezer.adding} />
+		</button>
 	</form>
 </details>
 

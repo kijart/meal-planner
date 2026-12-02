@@ -48,8 +48,9 @@ export default defineConfig({
 		},
 		{
 			// Same build as above with a password set: wait for the first server so it is not rebuilt.
+			// --bypass-lock: Vite refuses a second preview of the same project otherwise.
 			command:
-				'node -e "const go=()=>fetch(\'http://localhost:4173/health\').then(r=>r.ok||Promise.reject()).catch(()=>new Promise(r=>setTimeout(r,500)).then(go));go()" && npx vite preview --port 4174 --strictPort',
+				'node -e "const go=()=>fetch(\'http://localhost:4173/health\').then(r=>r.ok||Promise.reject()).catch(()=>new Promise(r=>setTimeout(r,500)).then(go));go()" && npx vite preview --port 4174 --strictPort --bypass-lock',
 			port: 4174,
 			timeout: 300_000,
 			env: {

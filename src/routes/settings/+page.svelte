@@ -417,9 +417,9 @@
 					<fieldset class="member">
 						<legend class="visually-hidden">{t.m.settings.person(i + 1)}</legend>
 						<div class="member-row">
-							<label class="visually-hidden" for="member-{m.key}-name"
-								>{t.m.settings.personName(i + 1)}</label
-							>
+							<label class="visually-hidden" for="member-{m.key}-name">
+								{t.m.settings.personName(i + 1)}
+							</label>
 							<input
 								id="member-{m.key}-name"
 								name="members.{i}.name"
@@ -430,9 +430,9 @@
 								aria-invalid={invalid(`members.${i}.name`)}
 								aria-describedby={describedBy(`members.${i}.name`)}
 							/>
-							<label class="visually-hidden" for="member-{m.key}-factor"
-								>{t.m.settings.personPortion(i + 1)}</label
-							>
+							<label class="visually-hidden" for="member-{m.key}-factor">
+								{t.m.settings.personPortion(i + 1)}
+							</label>
 							<input
 								id="member-{m.key}-factor"
 								class="factor"
@@ -452,8 +452,9 @@
 								disabled={members.length === 1}
 								onclick={() => removeMember(m.key)}
 								aria-label={t.m.settings.removePerson(m.name || t.m.settings.thePerson(i + 1))}
-								>✕</button
 							>
+								✕
+							</button>
 						</div>
 						{#if errors[`members.${i}.name`]}
 							<p class="error" id={errId(`members.${i}.name`)}>{errors[`members.${i}.name`]}</p>
@@ -463,9 +464,9 @@
 						{/if}
 					</fieldset>
 				{/each}
-				<button type="button" class="add" bind:this={addButton} onclick={addMember}
-					><span aria-hidden="true">＋ </span>{t.m.settings.addPerson}</button
-				>
+				<button type="button" class="add" bind:this={addButton} onclick={addMember}>
+					<span aria-hidden="true">＋ </span>{t.m.settings.addPerson}
+				</button>
 				<p class="total" id="members-total">
 					{t.m.settings.total}: {t.l.portionsText(memberTotal)}
 				</p>
@@ -495,8 +496,10 @@
 									<button
 										type="button"
 										aria-label={t.m.settings.removeQuota(t.l.tags[tag])}
-										onclick={() => stepQuota(tag, -1)}>−</button
+										onclick={() => stepQuota(tag, -1)}
 									>
+										−
+									</button>
 								{/if}
 								<input
 									id={idOf(`quota.${tag}`)}
@@ -514,8 +517,10 @@
 									<button
 										type="button"
 										aria-label={t.m.settings.addQuota(t.l.tags[tag])}
-										onclick={() => stepQuota(tag, 1)}>＋</button
+										onclick={() => stepQuota(tag, 1)}
 									>
+										＋
+									</button>
 								{/if}
 							</div>
 							{#if errors[`quota.${tag}`]}
@@ -538,9 +543,9 @@
 							<tr>
 								<td></td>
 								{#each weekColumns as day (day)}
-									<th scope="col"
-										><abbr title={t.l.dayName(day)}>{t.m.settings.dayLetters[day]}</abbr></th
-									>
+									<th scope="col">
+										<abbr title={t.l.dayName(day)}>{t.m.settings.dayLetters[day]}</abbr>
+									</th>
 								{/each}
 							</tr>
 						</thead>
@@ -609,9 +614,9 @@
 					{/if}
 				</div>
 				<div class="field">
-					<label for="mainSessionDay"
-						>{daily ? t.m.settings.weekStart : t.m.settings.mainSession}</label
-					>
+					<label for="mainSessionDay">
+						{daily ? t.m.settings.weekStart : t.m.settings.mainSession}
+					</label>
 					{#if !daily}
 						<p class="hint" id="mainSessionDay-hint">{t.m.settings.mainSessionHint}</p>
 					{/if}
@@ -796,13 +801,9 @@
 			</fieldset>
 		</SettingsSection>
 
-		<button type="submit" class="primary save" disabled={saving.active}
-			><BusyLabel
-				busy={saving.active}
-				idle={t.m.settings.save}
-				working={t.m.common.saving}
-			/></button
-		>
+		<button type="submit" class="primary save" disabled={saving.active}>
+			<BusyLabel busy={saving.active} idle={t.m.settings.save} working={t.m.common.saving} />
+		</button>
 	</form>
 </section>
 
@@ -843,13 +844,13 @@
 				<label for="import-file">{t.m.settings.importFile}</label>
 				<input id="import-file" name="file" type="file" accept="application/json,.json" />
 			</div>
-			<button type="submit" disabled={importing.active}
-				><BusyLabel
+			<button type="submit" disabled={importing.active}>
+				<BusyLabel
 					busy={importing.active}
 					idle={t.m.settings.importButton}
 					working={t.m.settings.importing}
-				/></button
-			>
+				/>
+			</button>
 		</form>
 	</SettingsSection>
 
@@ -864,13 +865,13 @@
 					</label>
 				{/each}
 			</fieldset>
-			<button type="submit" disabled={themeSaving.active}
-				><BusyLabel
+			<button type="submit" disabled={themeSaving.active}>
+				<BusyLabel
 					busy={themeSaving.active}
 					idle={t.m.settings.saveTheme}
 					working={t.m.common.saving}
-				/></button
-			>
+				/>
+			</button>
 		</form>
 	</SettingsSection>
 
@@ -901,22 +902,22 @@
 				<p><strong>{t.m.settings.cannotUndo}</strong></p>
 				{#if clearTargets.includes('config')}
 					<p>
-						<a href={resolve('/settings/export')} download="config.json"
-							>{t.m.settings.exportFirst}</a
-						>
+						<a href={resolve('/settings/export')} download="config.json">
+							{t.m.settings.exportFirst}
+						</a>
 					</p>
 				{/if}
 				<form method="POST" action="?/clear" use:enhance={clearing.submit} class="actions">
 					{#each clearTargets as target (target)}
 						<input type="hidden" name="target" value={target} />
 					{/each}
-					<button type="submit" class="danger" disabled={clearing.active}
-						><BusyLabel
+					<button type="submit" class="danger" disabled={clearing.active}>
+						<BusyLabel
 							busy={clearing.active}
 							idle={t.m.settings.clearYes}
 							working={t.m.settings.clearing}
-						/></button
-					>
+						/>
+					</button>
 					<a href="{resolve('/settings')}#clear-data" onclick={cancelClear}>{t.m.common.cancel}</a>
 				</form>
 			</div>
@@ -950,9 +951,9 @@
 				<button type="submit">{t.m.settings.logout}</button>
 			</form>
 			<form method="POST" action="?/logoutOthers" use:enhance={signOutSubmit} class="logout-others">
-				<button type="submit" aria-describedby="logout-others-hint" disabled={signingOut.active}
-					>{t.m.settings.logoutOthers}</button
-				>
+				<button type="submit" aria-describedby="logout-others-hint" disabled={signingOut.active}>
+					{t.m.settings.logoutOthers}
+				</button>
 				<p class="hint" id="logout-others-hint">{t.m.settings.logoutOthersHint}</p>
 			</form>
 		</SettingsSection>

@@ -179,9 +179,9 @@
 {/if}
 {#if data.plan}
 	<p class="pill-row">
-		<span class="pill" class:draft={!data.confirmed} class:ok={data.confirmed}
-			>{data.confirmed ? t.m.week.confirmed : t.m.week.draft}</span
-		>
+		<span class="pill" class:draft={!data.confirmed} class:ok={data.confirmed}>
+			{data.confirmed ? t.m.week.confirmed : t.m.week.draft}
+		</span>
 	</p>
 {/if}
 
@@ -306,12 +306,13 @@
 								href="{data.recipeBaseUrl}{encodeURIComponent(issue.slug)}"
 								target="_blank"
 								rel="noopener noreferrer"
-								>{t.m.week.open}<span class="visually-hidden"> {issue.name}</span>
+							>
+								{t.m.week.open}<span class="visually-hidden"> {issue.name}</span>
 								{t.m.week.inMealie}
 								<Icon name="external" size={16} /><span class="visually-hidden">
-									{t.m.common.newTab}</span
-								></a
-							>
+									{t.m.common.newTab}
+								</span>
+							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/if}
 					</div>

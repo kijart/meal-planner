@@ -93,9 +93,10 @@
 					{:else}
 						<Icon name="pin" size={20} />
 					{/if}
-					<span class="visually-hidden"
-						>{planned.pinned ? t.m.slot.pinned : t.m.slot.pin} {where}</span
-					>
+					<span class="visually-hidden">
+						{planned.pinned ? t.m.slot.pinned : t.m.slot.pin}
+						{where}
+					</span>
 				</button>
 			</form>
 		</div>

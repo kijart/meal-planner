@@ -91,14 +91,12 @@
 
 				<fieldset class="tabs">
 					<legend class="visually-hidden">{t.m.sessions.show}</legend>
-					<label
-						><input type="radio" name="view-{key}" value="cook" checked />{t.m.sessions
-							.whatToCook}</label
-					>
-					<label
-						><input type="radio" name="view-{key}" value="ingredients" />{t.m.sessions
-							.ingredients}</label
-					>
+					<label>
+						<input type="radio" name="view-{key}" value="cook" checked />{t.m.sessions.whatToCook}
+					</label>
+					<label>
+						<input type="radio" name="view-{key}" value="ingredients" />{t.m.sessions.ingredients}
+					</label>
 				</fieldset>
 			</div>
 

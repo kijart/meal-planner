@@ -91,8 +91,10 @@
 					type="submit"
 					class="step"
 					aria-disabled={stepping.active}
-					aria-label={t.m.freezer.removePortion(item.recipeName)}>−</button
+					aria-label={t.m.freezer.removePortion(item.recipeName)}
 				>
+					−
+				</button>
 			</form>
 			<form
 				method="POST"
@@ -115,11 +117,11 @@
 					onchange={() => portionsForm?.requestSubmit()}
 				/>
 				{#if !scripted}
-					<button type="submit"
-						>{t.m.common.save}<span class="visually-hidden">
-							{t.m.freezer.savePortionsOf(item.recipeName)}</span
-						></button
-					>
+					<button type="submit">
+						{t.m.common.save}<span class="visually-hidden">
+							{t.m.freezer.savePortionsOf(item.recipeName)}
+						</span>
+					</button>
 				{/if}
 			</form>
 			<form method="POST" action="?/step" use:enhance={stepSubmit}>
@@ -129,8 +131,10 @@
 					type="submit"
 					class="step"
 					aria-disabled={stepping.active}
-					aria-label={t.m.freezer.addPortion(item.recipeName)}>＋</button
+					aria-label={t.m.freezer.addPortion(item.recipeName)}
 				>
+					＋
+				</button>
 			</form>
 		</div>
 	</div>
@@ -154,23 +158,23 @@
 		{#if confirming}
 			<form method="POST" action="?/remove" use:enhance={removing.submit} class="inline">
 				<input type="hidden" name="id" value={item.id} />
-				<button type="submit" class="danger" disabled={removing.active} bind:this={confirmButton}
-					><BusyLabel
+				<button type="submit" class="danger" disabled={removing.active} bind:this={confirmButton}>
+					<BusyLabel
 						busy={removing.active}
 						idle={t.m.common.confirm}
 						working={t.m.freezer.removing}
-					/><span class="visually-hidden"> {t.m.freezer.removeWhat(item.recipeName)}</span></button
-				>
-				<button type="button" disabled={removing.active} onclick={cancel}
-					>{t.m.common.cancel}<span class="visually-hidden">
-						{t.m.freezer.removeWhat(item.recipeName)}</span
-					></button
-				>
+					/><span class="visually-hidden"> {t.m.freezer.removeWhat(item.recipeName)}</span>
+				</button>
+				<button type="button" disabled={removing.active} onclick={cancel}>
+					{t.m.common.cancel}<span class="visually-hidden">
+						{t.m.freezer.removeWhat(item.recipeName)}
+					</span>
+				</button>
 			</form>
 		{:else}
-			<button type="button" class="link" onclick={ask} bind:this={removeButton}
-				>{t.m.freezer.remove}<span class="visually-hidden"> {item.recipeName}</span></button
-			>
+			<button type="button" class="link" onclick={ask} bind:this={removeButton}>
+				{t.m.freezer.remove}<span class="visually-hidden"> {item.recipeName}</span>
+			</button>
 		{/if}
 	</div>
 </li>

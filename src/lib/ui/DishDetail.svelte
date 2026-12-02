@@ -129,8 +129,8 @@
 						<Icon name="pin" size={20} />
 					{/if}
 					{planned.pinned ? t.m.slot.pinned : t.m.slot.pin}<span class="visually-hidden">
-						{where}</span
-					>
+						{where}
+					</span>
 				</button>
 			</form>
 		</div>

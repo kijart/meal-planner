@@ -65,13 +65,9 @@
 			<input type="checkbox" name="remember" checked />
 			{t.m.login.remember}
 		</label>
-		<button type="submit" class="primary" disabled={entering.active}
-			><BusyLabel
-				busy={entering.active}
-				idle={t.m.login.submit}
-				working={t.m.login.entering}
-			/></button
-		>
+		<button type="submit" class="primary" disabled={entering.active}>
+			<BusyLabel busy={entering.active} idle={t.m.login.submit} working={t.m.login.entering} />
+		</button>
 	</form>
 </section>
 
