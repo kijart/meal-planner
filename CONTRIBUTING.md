@@ -39,10 +39,12 @@ Every change passes all four, and so does CI on every push and pull request:
 
 ```sh
 npm run check      # types (svelte-check)
-npm run lint       # Prettier and ESLint; npm run format fixes formatting
+npm run lint       # Prettier, ESLint and DCLint; npm run format fixes formatting
 npm run coverage   # unit tests (Vitest) with coverage thresholds; npm test runs them without
 npm run test:e2e   # browser tests (Playwright)
 ```
+
+DCLint checks `compose.yaml`, including the order of the keys in each service; `npx dclint compose.yaml --fix` sorts them (run `npm run format` after it). `.dclintrc` turns off `no-unbound-port-interfaces`, which does not read the `BIND_ADDRESS` variable.
 
 The e2e tests build the app and run it against the mock Mealie, each on a fresh temporary database. Nothing touches a real Mealie or the development database.
 
