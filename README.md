@@ -14,7 +14,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Mealie v3.31" src="https://img.shields.io/badge/Mealie-v3.31-blue">
+  <img alt="Mealie v3.32" src="https://img.shields.io/badge/Mealie-v3.32-blue">
   <img alt="Node 24+" src="https://img.shields.io/badge/Node-24%2B-brightgreen">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-orange">
   <img alt="SvelteKit 3" src="https://img.shields.io/badge/SvelteKit-3-orange">
@@ -260,7 +260,7 @@ Cooking day to day, the same recipe works without any extra.
 
 **When something is missing,** Week says "N recipes cannot be used" (in Spanish «N recetas no se pueden usar») with a list of what each one lacks (servings, protein type, and for batch cooking the days in the fridge or whether it freezes) and a link to fix it in Mealie. A recipe outside the main-dish category, or without a requirement the household ticks, is simply not planned and not listed. A concept with no Mealie tag at all shows its own warning, pointing to **Settings → Mealie tags**.
 
-`toddler_notes` is shown only while "Suitable for babies" is ticked. Recipes marked as favourites in Mealie by anyone in the household are picked more often. Mealie has no API for a household's favourites, so the planner asks for the recipes matching the query filter `favoritedBy.householdId`, which relies on Mealie internals; it is tested with Mealie v3.31. If a newer Mealie rejects that filter, the planner keeps planning without preferring favourites and **Week** says so.
+`toddler_notes` is shown only while "Suitable for babies" is ticked. Recipes marked as favourites in Mealie by anyone in the household are picked more often. Mealie has no API for a household's favourites, so the planner asks for the recipes matching the query filter `favoritedBy.householdId`, which relies on Mealie internals; it is tested with Mealie v3.32. If a newer Mealie rejects that filter, the planner keeps planning without preferring favourites and **Week** says so.
 
 Week lists the main dishes that miss one of these values, with a link to fix each one in Mealie. Ingredients parsed in Mealie (quantity, unit, food) give better ingredient lists and shopping lists. Foods and units show their plural name from Mealie (plural name in the food or unit settings) when more than one is needed, e.g. «2 cebollas», «10 lonchas de jamón serrano». After a container or bunch unit (bandeja, paquete, puñado, taza… or punnet, packet, handful, cup…) the food is named in plural when it has one: «1 bandeja de champiñones». Spoon units (cucharada, cucharadita, pizca, tablespoon, teaspoon, pinch) are rounded to quarters. A food or unit without a plural name stays singular. The words around the quantity («de», «al gusto» / “to taste”) and the decimal separator follow the app language.
 
@@ -313,7 +313,7 @@ The browser tests run [axe](https://github.com/dequelabs/axe-core) on every scre
 ## Known limitations
 
 - **One household per installation**, with one optional shared password and no user accounts.
-- **Mealie is required.** The planner is tested with Mealie v3.31. Favourites rely on a Mealie query filter that is not part of its public API (see [What a recipe needs](#what-a-recipe-needs)).
+- **Mealie is required.** The planner is tested with Mealie v3.32. Favourites rely on a Mealie query filter that is not part of its public API (see [What a recipe needs](#what-a-recipe-needs)).
 - **The planner owns the week.** Confirming a week again replaces the meal-plan entries and shopping lists it created in Mealie, so edits made to them in Mealie are lost.
 - **A fixed set of concepts:** one main-dish category, six protein types and two requirements. Only main dishes are planned (no breakfasts, starters or desserts).
 - **English and Spanish only.** [Adding a language](docs/adding-a-language.md) lists the steps.
