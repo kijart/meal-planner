@@ -11,7 +11,8 @@ updates:
       prefix: ci
       include: scope
 
-  # Base and runtime images in the Dockerfile. Node majors move by hand, from one LTS to the next.
+  # Base and runtime images in the Dockerfile, in one pull request so both keep the same Node.
+  # Node majors move by hand, from one LTS to the next.
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -19,6 +20,9 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ['version-update:semver-major']
+    groups:
+      node-images:
+        patterns: ['*']
     commit-message:
       prefix: build
       include: scope
