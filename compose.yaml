@@ -1,3 +1,5 @@
+name: meal-planner
+
 services:
   mealie:
     image: ghcr.io/mealie-recipes/mealie:v3.32.0
@@ -30,10 +32,10 @@ services:
     image: ghcr.io/kijart/meal-planner:latest
     build: .
     restart: unless-stopped
-    user: '${PUID:-1000}:${PGID:-1000}'
     depends_on:
       mealie:
         condition: service_healthy
+    user: '${PUID:-1000}:${PGID:-1000}'
     ports:
       - '${PLANNER_PORT:-3000}:3000'
     volumes:
