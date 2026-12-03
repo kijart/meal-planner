@@ -27,6 +27,32 @@
 </details>
 
 <details class="card">
+	<summary><Icon name="phone" size={20} /> En el móvil</summary>
+	<p>
+		El planificador se puede instalar en la pantalla de inicio y abrir a pantalla completa desde su
+		propio icono, como una aplicación. Se abre en el navegador y:
+	</p>
+	<ul>
+		<li>
+			<strong>iPhone y iPad (Safari):</strong> Compartir →
+			<strong>Añadir a pantalla de inicio</strong>.
+		</li>
+		<li>
+			<strong>Android (Chrome):</strong> menú ⋮ → <strong>Instalar aplicación</strong> (o
+			<strong>Añadir a pantalla de inicio</strong>).
+		</li>
+		<li>
+			<strong>Android (Firefox):</strong> menú ⋮ → <strong>Instalar</strong> (o
+			<strong>Añadir a pantalla de inicio</strong>).
+		</li>
+	</ul>
+	<p>
+		En Android solo se instala como aplicación con HTTPS; con HTTP normal añade un acceso directo
+		que se abre en una pestaña del navegador.
+	</p>
+</details>
+
+<details class="card">
 	<summary><Icon name="settings" size={20} /> Al principio: Ajustes</summary>
 	<p>
 		Cada sección de <a href={resolve('/settings')}>Ajustes</a> muestra un resumen; tócala para

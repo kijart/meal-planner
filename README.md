@@ -121,7 +121,7 @@ To install it on the home screen, open the planner in the browser and:
 - **Android (Chrome):** menu ⋮ → **Install app** (or **Add to home screen**).
 - **Android (Firefox):** menu ⋮ → **Install** (or **Add to Home screen**).
 
-It then opens full screen from its own icon, without the browser bar. On Android it only installs as an app over HTTPS (or at `localhost`); over plain HTTP on the home network the browser adds a shortcut that opens in a tab.
+It then opens full screen from its own icon, without the browser bar. On Android it only installs as an app over HTTPS (or at `localhost`); over plain HTTP on the home network the browser adds a shortcut that opens in a tab. **Help** in the planner shows the same steps.
 
 ## How it works with Mealie
 

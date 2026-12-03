@@ -26,9 +26,9 @@ for (const { path, link } of pages) {
 test('help sections open and use the tab icons', async ({ page }) => {
 	await page.goto('/help', { waitUntil: 'networkidle' });
 	const sections = page.locator('details.card');
-	await expect(sections).toHaveCount(6);
+	await expect(sections).toHaveCount(7);
 	await expect(page.locator('details.card[open]')).toHaveCount(0);
-	await expect(sections.locator('summary svg')).toHaveCount(6);
+	await expect(sections.locator('summary svg')).toHaveCount(7);
 	// Same open/closed arrow as the sections in Ajustes, instead of the browser's triangle.
 	const arrow = await sections
 		.first()
@@ -128,6 +128,7 @@ test('help page explains the weekly flow and links to each page', async ({ page 
 		await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 	}
 	await expect(main).toContainText('Días de cocina');
+	await expect(main).toContainText('Añadir a pantalla de inicio');
 	await expect(main).not.toContainText('Debe sumar 9');
 });
 

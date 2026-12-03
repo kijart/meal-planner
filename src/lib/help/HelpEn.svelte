@@ -26,6 +26,29 @@
 </details>
 
 <details class="card">
+	<summary><Icon name="phone" size={20} /> On the phone</summary>
+	<p>
+		The planner can be installed on the home screen and then opens full screen from its own icon,
+		like an app. Open it in the browser and:
+	</p>
+	<ul>
+		<li><strong>iPhone and iPad (Safari):</strong> Share → <strong>Add to Home Screen</strong>.</li>
+		<li>
+			<strong>Android (Chrome):</strong> menu ⋮ → <strong>Install app</strong> (or
+			<strong>Add to home screen</strong>).
+		</li>
+		<li>
+			<strong>Android (Firefox):</strong> menu ⋮ → <strong>Install</strong> (or
+			<strong>Add to Home screen</strong>).
+		</li>
+	</ul>
+	<p>
+		On Android it only installs as an app over HTTPS; over plain HTTP it adds a shortcut that opens
+		in a browser tab.
+	</p>
+</details>
+
+<details class="card">
 	<summary><Icon name="settings" size={20} /> First things first: Settings</summary>
 	<p>
 		Each section of <a href={resolve('/settings')}>Settings</a> shows a summary; tap it to open it.
