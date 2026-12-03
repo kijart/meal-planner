@@ -3,9 +3,6 @@ name: meal-planner
 services:
   mealie:
     image: ghcr.io/mealie-recipes/mealie:v3.32.0
-    restart: unless-stopped
-    ports:
-      - '${MEALIE_PORT:-9000}:9000'
     volumes:
       - ./data/mealie:/app/data
     environment:
@@ -14,6 +11,9 @@ services:
       TZ: ${TZ:-Europe/Madrid}
       DEFAULT_GROUP: home
       DEFAULT_HOUSEHOLD: family
+    ports:
+      - '${MEALIE_PORT:-9000}:9000'
+    restart: unless-stopped
     healthcheck:
       # No spaces inside the Python snippet: podman re-splits exec-form healthcheck arguments.
       test:
@@ -31,13 +31,9 @@ services:
   planner:
     image: ghcr.io/kijart/meal-planner:latest
     build: .
-    restart: unless-stopped
     depends_on:
       mealie:
         condition: service_healthy
-    user: '${PUID:-1000}:${PGID:-1000}'
-    ports:
-      - '${PLANNER_PORT:-3000}:3000'
     volumes:
       - ./data/planner:/data
     environment:
@@ -48,14 +44,9 @@ services:
       PLANNER_PASSWORD: ${PLANNER_PASSWORD:-}
       # adapter-node assumes https unless told otherwise; form actions need the real origin (CSRF check).
       ORIGIN: ${PLANNER_PUBLIC_URL:-http://localhost:${PLANNER_PORT:-3000}}
-    read_only: true
-    tmpfs:
-      - /tmp:size=16m
-    pids_limit: 100
-    security_opt:
-      - 'no-new-privileges:true'
-    cap_drop:
-      - ALL
+    ports:
+      - '${PLANNER_PORT:-3000}:3000'
+    restart: unless-stopped
     # Podman builds OCI images by default, which drop the Dockerfile HEALTHCHECK. No spaces in the
     # snippet: podman re-splits exec-form healthcheck arguments.
     healthcheck:
@@ -70,3 +61,12 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+    user: '${PUID:-1000}:${PGID:-1000}'
+    cap_drop:
+      - ALL
+    pids_limit: 100
+    read_only: true
+    security_opt:
+      - 'no-new-privileges:true'
+    tmpfs:
+      - /tmp:size=16m
