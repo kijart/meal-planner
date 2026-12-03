@@ -12,7 +12,7 @@ services:
       DEFAULT_GROUP: home
       DEFAULT_HOUSEHOLD: family
     ports:
-      - '${MEALIE_PORT:-9000}:9000'
+      - '${BIND_ADDRESS:-0.0.0.0}:${MEALIE_PORT:-9000}:9000'
     restart: unless-stopped
     healthcheck:
       # No spaces inside the Python snippet: podman re-splits exec-form healthcheck arguments.
@@ -29,7 +29,8 @@ services:
       start_period: 90s
 
   planner:
-    image: ghcr.io/kijart/meal-planner:latest
+    # To run the published image instead of building it, uncomment this line and remove build.
+    # image: ghcr.io/kijart/meal-planner:latest
     build: .
     depends_on:
       mealie:
@@ -45,7 +46,7 @@ services:
       # adapter-node assumes https unless told otherwise; form actions need the real origin (CSRF check).
       ORIGIN: ${PLANNER_PUBLIC_URL:-http://localhost:${PLANNER_PORT:-3000}}
     ports:
-      - '${PLANNER_PORT:-3000}:3000'
+      - '${BIND_ADDRESS:-0.0.0.0}:${PLANNER_PORT:-3000}:3000'
     restart: unless-stopped
     # Podman builds OCI images by default, which drop the Dockerfile HEALTHCHECK. No spaces in the
     # snippet: podman re-splits exec-form healthcheck arguments.

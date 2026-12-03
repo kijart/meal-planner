@@ -162,13 +162,22 @@ It then opens full screen from its own icon, without the browser bar. On Android
 
 6. Open <http://localhost:3000>, go to **Settings** and describe the household. **Help** explains the rest.
 
-The planner image is published for amd64 and arm64 (a Raspberry Pi 4 or 5 works) as `ghcr.io/kijart/meal-planner` and, with the same tags, as `kijart/meal-planner` on Docker Hub. Without it, or with `--build`, Compose builds it from this folder instead.
+Compose builds the planner image from this folder. It is also published for amd64 and arm64 (a Raspberry Pi 4 or 5 works) as `ghcr.io/kijart/meal-planner` and, with the same tags, as `kijart/meal-planner` on Docker Hub. To run it instead of building, uncomment the `image:` line of the planner in `compose.yaml` and remove `build:`.
 
 `docker compose ps` should show both services as `healthy`. **Settings → Mealie** shows whether the planner can reach Mealie.
 
 The planner must know the exact address it is opened at, or form submissions are rejected. When it is opened at anything other than `http://localhost:3000`, set `PLANNER_PUBLIC_URL` to that address. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one the phones open.
 
 ### Updating
+
+Building from this folder:
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+With the published image:
 
 ```sh
 docker compose pull
@@ -177,7 +186,7 @@ docker compose up -d
 
 What changed in each version is on the [releases page](https://github.com/kijart/meal-planner/releases).
 
-`compose.yaml` uses `latest`, built from every change on `master`. To update only with released versions, set `image:` to the major version (`ghcr.io/kijart/meal-planner:1`), which skips breaking changes, or to an exact one (`:1.0.0`).
+The `latest` tag follows every change on `master`, released or not. To update only with releases, use the major version (`ghcr.io/kijart/meal-planner:1`), which skips breaking changes, or an exact one (`:1.0.0`) to update by hand.
 
 ## Configuration
 
@@ -192,6 +201,7 @@ All settings go in `.env` at the repository root (git-ignored):
 | `PLANNER_PASSWORD`   | Shared password for the planner. Empty means no password.                                                                                                       | (empty)                 |
 | `MEALIE_PORT`        | Host port for Mealie.                                                                                                                                           | `9000`                  |
 | `PLANNER_PORT`       | Host port for the planner.                                                                                                                                      | `3000`                  |
+| `BIND_ADDRESS`       | Host address both ports listen on. `0.0.0.0` opens them to the home network; `127.0.0.1` keeps them local, for a reverse proxy on the same host.                | `0.0.0.0`               |
 | `TZ`                 | Time zone, which decides what "today" and "this week" are.                                                                                                      | `Europe/Madrid`         |
 | `PUID`, `PGID`       | User and group the planner runs as. On Linux, set them to the output of `id -u` and `id -g` so the files in `data/planner/` belong to the user running Compose. | `1000`                  |
 
