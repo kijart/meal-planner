@@ -4,7 +4,7 @@
  * Run with `npm run screenshots`; it builds the app first.
  */
 import { spawn, execSync, type ChildProcess } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
@@ -133,9 +133,10 @@ async function encode(
 	const urls = await page.evaluate(
 		async ({ light, dark, width, height, accent }) => {
 			const load = (b64: string) =>
-				new Promise<HTMLImageElement>((resolve) => {
+				new Promise<HTMLImageElement>((resolve, reject) => {
 					const img = new Image();
 					img.onload = () => resolve(img);
+					img.onerror = () => reject(new Error('A capture could not be decoded'));
 					img.src = `data:image/png;base64,${b64}`;
 				});
 			const canvas = document.createElement('canvas');
@@ -252,6 +253,7 @@ async function shoot(browser: Browser, lang: Language): Promise<void> {
 	} finally {
 		stop(app);
 		stop(mock);
+		rmSync(dir, { recursive: true, force: true });
 	}
 }
 

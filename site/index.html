@@ -12,8 +12,7 @@
 		<link rel="alternate" hreflang="en" href="https://kijart.github.io/meal-planner/" />
 		<link rel="alternate" hreflang="es" href="https://kijart.github.io/meal-planner/es/" />
 		<link rel="alternate" hreflang="x-default" href="https://kijart.github.io/meal-planner/" />
-		<meta name="theme-color" content="#dff3e6" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#1d3a2a" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#dff3e6" />
 		<link rel="icon" href="logo.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 		<meta property="og:type" content="website" />
@@ -36,8 +35,10 @@
 		<meta name="twitter:card" content="summary_large_image" />
 		<script>
 			try {
-				if (localStorage.getItem('theme') === 'dark')
+				if (localStorage.getItem('theme') === 'dark') {
 					document.documentElement.dataset.theme = 'dark';
+					document.querySelector('meta[name="theme-color"]').content = '#1d3a2a';
+				}
 			} catch {
 				// Storage blocked: stay light.
 			}

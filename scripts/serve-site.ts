@@ -1,6 +1,6 @@
 /** Serves _site/ for a local look at the landing page and for its tests. */
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const ROOT = '_site';
@@ -17,14 +17,32 @@ const TYPES: Record<string, string> = {
 };
 
 createServer(async (req, res) => {
-	const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://site').pathname));
+	let path: string;
+	try {
+		path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://site').pathname));
+	} catch {
+		res.writeHead(400).end();
+		return;
+	}
 	const file = join(ROOT, path.endsWith('/') ? `${path}index.html` : path);
+	// As GitHub Pages does: a folder without its trailing slash redirects to it.
+	if (
+		!path.endsWith('/') &&
+		(await stat(file).then(
+			(s) => s.isDirectory(),
+			() => false
+		))
+	) {
+		res.writeHead(301, { location: `${path}/` }).end();
+		return;
+	}
 	try {
 		const body = await readFile(file);
 		res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
 		res.end(body);
 	} catch {
+		const notFound = await readFile(join(ROOT, '404.html')).catch(() => 'Not found');
 		res.writeHead(404, { 'content-type': TYPES['.html'] });
-		res.end(await readFile(join(ROOT, '404.html')));
+		res.end(notFound);
 	}
 }).listen(PORT, () => console.log(`Landing page on http://localhost:${PORT}/`));

@@ -469,6 +469,27 @@ dialog img {
 	border-radius: 0.6rem;
 }
 
+/* On phones the screenshot shows near full size and scrolls, or it would barely enlarge. */
+@media (max-width: 47.99rem) {
+	dialog {
+		max-width: 100vw;
+		max-height: 100vh;
+		overflow: auto;
+	}
+
+	dialog form {
+		position: sticky;
+		top: 0;
+		left: 0;
+	}
+
+	dialog img {
+		width: min(80rem, 250vw);
+		max-width: none;
+		max-height: none;
+	}
+}
+
 dialog .close {
 	display: block;
 	margin: 0 0 0.5rem auto;
