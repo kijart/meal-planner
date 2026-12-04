@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Meal Planner para Mealie: el menú semanal de la familia en un clic</title>
+		<meta
+			name="description"
+			content="Complemento gratuito y autoalojado para Mealie que planifica el menú semanal de la familia en un clic: comidas y cenas equilibradas, sesiones de batch cooking, el congelador y la lista de la compra."
+		/>
+		<link rel="canonical" href="https://kijart.github.io/meal-planner/es/" />
+		<link rel="alternate" hreflang="en" href="https://kijart.github.io/meal-planner/" />
+		<link rel="alternate" hreflang="es" href="https://kijart.github.io/meal-planner/es/" />
+		<link rel="alternate" hreflang="x-default" href="https://kijart.github.io/meal-planner/" />
+		<meta name="theme-color" content="#dff3e6" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#1d3a2a" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" href="../logo.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Meal Planner" />
+		<meta property="og:title" content="Meal Planner: menos tiempo pensando qué comer" />
+		<meta
+			property="og:description"
+			content="El menú semanal de la familia en un clic, para familias que guardan sus recetas en Mealie."
+		/>
+		<meta property="og:url" content="https://kijart.github.io/meal-planner/es/" />
+		<meta property="og:image" content="https://kijart.github.io/meal-planner/images/es/og.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="Meal Planner: menos tiempo pensando qué comer, junto a la pantalla Semana en un móvil"
+		/>
+		<meta property="og:locale" content="es_ES" />
+		<meta property="og:locale:alternate" content="en_GB" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<script>
+			try {
+				if (localStorage.getItem('theme') === 'dark')
+					document.documentElement.dataset.theme = 'dark';
+			} catch {
+				// Almacenamiento bloqueado: tema claro.
+			}
+		</script>
+		<link rel="stylesheet" href="../styles.css" />
+		<script src="../main.js" defer></script>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "SoftwareApplication",
+				"name": "Meal Planner",
+				"inLanguage": "es",
+				"description": "Complemento autoalojado para Mealie que planifica el menú semanal de la familia en un clic, con sesiones de batch cooking, el congelador y la lista de la compra.",
+				"applicationCategory": "LifestyleApplication",
+				"operatingSystem": "Docker",
+				"url": "https://kijart.github.io/meal-planner/es/",
+				"image": "https://kijart.github.io/meal-planner/images/es/og.png",
+				"license": "https://opensource.org/licenses/MIT",
+				"codeRepository": "https://github.com/kijart/meal-planner",
+				"offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+			}
+		</script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Saltar al contenido</a>
+		<header class="hero">
+			<div class="wrap">
+				<div class="topbar">
+					<span class="brand">
+						<img src="../logo.svg" alt="" width="28" height="28" />
+						Meal Planner
+					</span>
+					<nav class="lang" aria-label="Idioma" data-lang-switch>
+						<a href="../" hreflang="en" lang="en">English</a>
+						<span aria-hidden="true">·</span>
+						<a href="./" aria-current="page" hreflang="es" lang="es">Español</a>
+					</nav>
+					<button class="theme" type="button" aria-label="Tema oscuro" data-theme-toggle>
+						<svg
+							class="sun"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							aria-hidden="true"
+						>
+							<path
+								d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+							/>
+						</svg>
+						<svg
+							class="moon"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
+						</svg>
+					</button>
+				</div>
+				<div class="hero-body">
+					<div>
+						<p class="pill">Un complemento para Mealie</p>
+						<h1>Menos tiempo pensando qué comer.</h1>
+						<p class="lead">
+							El menú semanal de la familia en un clic, con las recetas que ya están en Mealie. Para
+							cocinar a diario o en batch cooking, con la lista de la compra hecha.
+						</p>
+						<div class="actions">
+							<a
+								class="button"
+								href="https://github.com/kijart/meal-planner#getting-started"
+								target="_blank"
+								rel="noopener"
+								>Empezar</a
+							>
+							<a class="link" href="#see-it">Verlo ↓</a>
+						</div>
+					</div>
+					<div class="phones">
+						<img
+							class="phone"
+							src="../images/es/week-phone-light.webp"
+							width="780"
+							height="1688"
+							fetchpriority="high"
+							alt="La pantalla Semana en un móvil, tema claro: la comida y la cena de cada día con su tipo, y abajo las pestañas Semana, Sesiones, Congelador y Ajustes"
+						/>
+						<img
+							class="phone"
+							src="../images/es/week-phone-dark.webp"
+							width="780"
+							height="1688"
+							fetchpriority="high"
+							alt="La misma pantalla Semana en tema oscuro"
+						/>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<main id="main">
+			<section aria-labelledby="why">
+				<div class="wrap">
+					<h2 id="why" class="visually-hidden">Qué hace</h2>
+					<ul class="cards">
+						<li>
+							<span class="icon"
+								><svg
+									width="22"
+									height="22"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path
+										d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v3M16 3v3"
+									/></svg
+							></span>
+							<h3>Semanas equilibradas</h3>
+							<p class="muted">
+								Legumbres, pescado, huevos: el reparto de la familia cada semana, sin repetir plato.
+							</p>
+						</li>
+						<li>
+							<span class="icon"
+								><svg
+									width="22"
+									height="22"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path
+										d="M5 9h14v2a7 7 0 0 1-7 7 7 7 0 0 1-7-7zM8 5v2M12 4v3M16 5v2M9 21h6"
+									/></svg
+							></span>
+							<h3>Batch cooking</h3>
+							<p class="muted">
+								Una o dos sesiones de cocina a la semana, y hasta cuándo aguanta cada plato en la
+								nevera.
+							</p>
+						</li>
+						<li>
+							<span class="icon"
+								><svg
+									width="22"
+									height="22"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path
+										d="M12 3v18M5 7.5l14 9M5 16.5l14-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"
+									/></svg
+							></span>
+							<h3>Congelador</h3>
+							<p class="muted">
+								Qué hay en el congelador y qué comer antes, ya incluido en las próximas semanas.
+							</p>
+						</li>
+						<li>
+							<span class="icon"
+								><svg
+									width="22"
+									height="22"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path
+										d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"
+									/></svg
+							></span>
+							<h3>Directo a Mealie</h3>
+							<p class="muted">
+								El calendario de comidas y la lista de la compra, rellenos para la semana.
+							</p>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section aria-labelledby="highlights">
+				<div class="wrap">
+					<h2 id="highlights" class="visually-hidden">Destacado</h2>
+					<div class="rows">
+						<div class="row">
+							<img
+								class="shot"
+								src="../images/es/screen-sessions.webp"
+								width="1280"
+								height="940"
+								loading="lazy"
+								decoding="async"
+								alt="La pantalla Sesiones: los platos que cocinar el domingo con sus raciones y días, junto a la lista de ingredientes"
+							/>
+							<div>
+								<p class="label">Sesiones</p>
+								<h3>Saber qué cocinar el domingo</h3>
+								<p class="muted">
+									Cada plato con sus raciones, los días en que se come y lo que va al congelador.
+									Los ingredientes, listos para marcar.
+								</p>
+							</div>
+						</div>
+						<div class="row reverse">
+							<img
+								class="shot"
+								src="../images/es/screen-freezer.webp"
+								width="1280"
+								height="940"
+								loading="lazy"
+								decoding="async"
+								alt="La pantalla Congelador: los platos congelados con sus raciones y hasta cuándo aguantan"
+							/>
+							<div>
+								<p class="label">Congelador</p>
+								<h3>Nada olvidado al fondo</h3>
+								<p class="muted">
+									Qué hay, hasta cuándo aguanta y qué comidas de la semana lo van a usar.
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section aria-labelledby="see-it">
+				<div class="wrap">
+					<h2 id="see-it">Así se ve</h2>
+					<p class="muted">Tema claro a la izquierda y oscuro a la derecha. Pulsa para ampliar.</p>
+					<ul class="gallery" data-gallery>
+						<li>
+							<button type="button">
+								<img
+									src="../images/es/screen-week.webp"
+									width="1280"
+									height="940"
+									loading="lazy"
+									decoding="async"
+									alt="La pantalla Semana: siete días de comidas y cenas, el plan frente al reparto de la familia y los platos de cada sesión"
+								/>Semana
+							</button>
+						</li>
+						<li>
+							<button type="button">
+								<img
+									src="../images/es/screen-sessions.webp"
+									width="1280"
+									height="940"
+									loading="lazy"
+									decoding="async"
+									alt="La pantalla Sesiones: qué cocinar y la lista de ingredientes"
+								/>Sesiones
+							</button>
+						</li>
+						<li>
+							<button type="button">
+								<img
+									src="../images/es/screen-freezer.webp"
+									width="1280"
+									height="940"
+									loading="lazy"
+									decoding="async"
+									alt="La pantalla Congelador: platos congelados, raciones y fechas"
+								/>Congelador
+							</button>
+						</li>
+						<li>
+							<button type="button">
+								<img
+									src="../images/es/screen-settings.webp"
+									width="1280"
+									height="940"
+									loading="lazy"
+									decoding="async"
+									alt="La pantalla Ajustes: idioma, familia, plan semanal, días de cocina y más"
+								/>Ajustes
+							</button>
+						</li>
+						<li>
+							<button type="button">
+								<img
+									src="../images/es/screen-help.webp"
+									width="1280"
+									height="940"
+									loading="lazy"
+									decoding="async"
+									alt="La pantalla Ayuda: una guía breve de cada parte del planner"
+								/>Ayuda
+							</button>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section aria-labelledby="start">
+				<div class="wrap">
+					<h2 id="start">Cómo empezar</h2>
+					<p class="muted">Funciona en casa, junto a Mealie. Sin cuentas ni rastreo.</p>
+					<ol class="steps">
+						<li>
+							<h3>Tener Mealie funcionando</h3>
+							<p class="muted">El planner lee de ahí las recetas de la familia.</p>
+						</li>
+						<li>
+							<h3>Arrancarlo con Docker</h3>
+							<p class="muted">Un comando en el mismo servidor. La guía está en GitHub.</p>
+						</li>
+						<li>
+							<h3>Añadirlo al móvil</h3>
+							<p class="muted">Se instala en la pantalla de inicio y se abre como una app.</p>
+						</li>
+					</ol>
+					<p class="cta">
+						<a
+							class="button"
+							href="https://github.com/kijart/meal-planner#getting-started"
+							target="_blank"
+							rel="noopener"
+							>Leer la guía</a
+						>
+					</p>
+				</div>
+			</section>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<span class="brand">
+					<img src="../logo.svg" alt="" width="22" height="22" loading="lazy" />
+					Meal Planner
+				</span>
+				<ul>
+					<li>
+						<a href="https://github.com/kijart/meal-planner" target="_blank" rel="noopener"
+							>GitHub</a
+						>
+					</li>
+					<li><a href="https://mealie.io" target="_blank" rel="noopener">Mealie</a></li>
+					<li>
+						<a
+							href="https://github.com/kijart/meal-planner/blob/master/LICENSE"
+							target="_blank"
+							rel="noopener"
+							>Licencia MIT</a
+						>
+					</li>
+				</ul>
+			</div>
+		</footer>
+
+		<dialog aria-label="Captura" data-lightbox>
+			<form method="dialog"><button class="close">Cerrar</button></form>
+			<img src="../images/es/screen-week.webp" width="1280" height="940" loading="lazy" alt="" />
+		</dialog>
+	</body>
+</html>
