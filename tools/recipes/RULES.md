@@ -81,9 +81,10 @@ Tag a main dish `bajo-en-sal` only if none of its ingredients is:
 Rinsed canned pulses, canned crushed tomato and a little mustard are fine. Salt must be "al gusto" or a pinch, never measured in teaspoons or tablespoons.
 
 ## Sources
-- Prefer reputable Spanish sites with complete recipes: consumer.es, directoalpaladar.com, elcorteingles.es/aptc, vitonica.com, publico.es/culturas/recetas, recetasderechupete.com, hogarmania.com.
-- Local books (batch cooking guide, Futurlife21 books, Taurus MyCook ebooks), only free or purchased official copies, read with python pypdf (`python3 -I`). Never download pirated books.
+- Only complete recipes from reputable sources, and only free or purchased official copies of books (never pirated ones). PDFs are read with python pypdf (`python3 -I`).
+- The sources used and how to read each one are kept locally in `data/SOURCES.md` (git-ignored).
 - Always record `source`: a bare URL, nothing after it, or a book reference. Remarks about the variant or the adaptation go in `sourceNote`, which the loader saves as a recipe note titled «Origen».
+- Mark a recipe adapted from its source in `sourceNote` ("adaptado: …", saying what changed).
 
 ## Image (required)
 - `image` may also be a path relative to the batch file (e.g. `img/receta.jpg`) for photos extracted from a local book; the loader uploads the file.
@@ -93,14 +94,9 @@ Rinsed canned pulses, canned crushed tomato and a little mustard are fine. Salt 
 - Check that it responds with HTTP 200 and an image content type: `curl -sI URL`.
 
 ## Appliance recipes (tags `crock-pot`, `mycook`)
-The family owns a **Crock-Pot slow cooker (4.7 L)** and a **Taurus MyCook Easy** (a food processor that cooks, similar to a Thermomix).
+For households with a slow cooker or a food processor that cooks (similar to a Thermomix).
 - An appliance recipe adds the tag `crock-pot` or `mycook`, on top of its protein tags.
 - Its steps are written for that appliance:
-  - Crock-Pot: LOW/HIGH and hours; total contents at most about 3.5 L.
-  - MyCook: temperature, time, speed, reverse (giro inverso) and the butterfly accessory (mariposa) when needed.
+  - Slow cooker: LOW/HIGH and hours; total contents within the pot's usable volume.
+  - Food processor: temperature, time, speed, reverse and the butterfly accessory when needed. Keep machine settings exactly as the source publishes them.
 - Mention the appliance in the name, e.g. "Lentejas a la Crock-Pot".
-
-## Appliance sources
-- MyCook (family model: **MyCook Easy**): https://mycook.es/ (official Taurus recipes). Pages are JavaScript-rendered: read them with `node tools/recipes/fetch-page.mjs <url> "Mycook estándar"`, which renders the page headlessly, selects the variant and prints the text and `og:image`. Use the "Mycook estándar" variant (non-connected models such as the Easy) when offered, otherwise the published one and say which in `sourceNote`. Keep machine settings exactly as published.
-- Crock-Pot: https://www.crockpot.com.es/recetas/, https://www.crockpotting.es/p/indice and https://www.directoalpaladar.com/recetario/14-recetas-crock-pot-para-comer-bien-esclavizarse-cocina. Others are fine if they are reputable.
-- Mark a recipe adapted from its source in `sourceNote` ("adaptado: …", saying what changed).

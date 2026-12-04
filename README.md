@@ -377,7 +377,7 @@ This project was developed with the help of AI coding assistants, used to genera
 
 ## Contributing
 
-Contributions are welcome, especially new languages. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks every change passes and the conventions, and [Adding a language](docs/adding-a-language.md) lists the steps for a new language.
+Contributions are welcome, especially new languages. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks every change passes and the conventions, and [Adding a language](docs/adding-a-language.md) lists the steps for a new language. Security problems are reported privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## License
 
