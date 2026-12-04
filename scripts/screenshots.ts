@@ -35,12 +35,41 @@ const HEADLINE: Record<Language, string> = {
 
 type Theme = 'light' | 'dark';
 
+const children = new Set<ChildProcess>();
+
 function start(command: string, args: string[], env: Record<string, string>): ChildProcess {
-	return spawn(command, args, { env: { ...process.env, ...env }, detached: true, stdio: 'ignore' });
+	const child = spawn(command, args, {
+		env: { ...process.env, ...env },
+		detached: true,
+		stdio: 'ignore'
+	});
+	children.add(child);
+	return child;
 }
 
 function stop(child: ChildProcess): void {
-	if (child.pid) process.kill(-child.pid, 'SIGTERM');
+	children.delete(child);
+	try {
+		if (child.pid) process.kill(-child.pid, 'SIGTERM');
+	} catch {
+		// Already gone.
+	}
+}
+
+// The servers run in their own process group, so Ctrl+C would not reach them.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+	process.on(signal, () => {
+		children.forEach(stop);
+		process.exit(130);
+	});
+}
+
+async function assertFree(port: number): Promise<void> {
+	const busy = await fetch(`http://localhost:${port}/`).then(
+		() => true,
+		() => false
+	);
+	if (busy) throw new Error(`Port ${port} is in use: stop the server left on it and run again`);
 }
 
 async function waitFor(url: string): Promise<void> {
@@ -181,6 +210,8 @@ async function generateWeek(browser: Browser, lang: Language): Promise<void> {
 async function shoot(browser: Browser, lang: Language): Promise<void> {
 	const out = lang === 'en' ? 'docs/images' : 'docs/images/es';
 	mkdirSync(out, { recursive: true });
+	await assertFree(MOCK_PORT);
+	await assertFree(APP_PORT);
 	const dir = mkdtempSync(join(tmpdir(), 'planner-shots-'));
 	seed(dir, lang);
 	const mock = start('npx', ['tsx', 'scripts/mock-mealie.ts'], {
