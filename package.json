@@ -23,7 +23,8 @@
 		"test": "vitest run",
 		"coverage": "vitest run --coverage",
 		"recipes:export": "tsx --env-file-if-exists=.env scripts/export-recipes.ts",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"screenshots": "tsx scripts/screenshots.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",

@@ -66,7 +66,8 @@
 				"unit": null,
 				"food": {
 					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
-					"name": "carrot"
+					"name": "carrot",
+					"pluralName": "carrots"
 				},
 				"note": "",
 				"display": "1 carrot",
@@ -81,7 +82,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -201,7 +202,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "clove"
+					"name": "clove",
+					"pluralName": "cloves"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -307,7 +309,8 @@
 				"unit": null,
 				"food": {
 					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
-					"name": "red pepper"
+					"name": "red pepper",
+					"pluralName": "red peppers"
 				},
 				"note": "",
 				"display": "1 red pepper",
@@ -322,7 +325,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -424,7 +427,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "tablespoon"
+					"name": "tablespoon",
+					"pluralName": "tablespoons"
 				},
 				"food": {
 					"id": "3d7caf1c-f302-47a9-accf-9cdfa84f26d5",
@@ -675,7 +679,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "2 potato",
@@ -689,7 +694,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "lemon"
+					"name": "lemon",
+					"pluralName": "lemons"
 				},
 				"note": "",
 				"display": "1 lemon",
@@ -809,7 +815,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -909,7 +915,8 @@
 				"unit": null,
 				"food": {
 					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
-					"name": "courgette"
+					"name": "courgette",
+					"pluralName": "courgettes"
 				},
 				"note": "",
 				"display": "1 courgette",
@@ -923,7 +930,8 @@
 				"unit": null,
 				"food": {
 					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
-					"name": "carrot"
+					"name": "carrot",
+					"pluralName": "carrots"
 				},
 				"note": "",
 				"display": "1 carrot",
@@ -1043,7 +1051,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -1146,7 +1154,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "2 egg",
@@ -1271,7 +1280,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "3 potato",
@@ -1285,7 +1295,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "lemon"
+					"name": "lemon",
+					"pluralName": "lemons"
 				},
 				"note": "",
 				"display": "1 lemon",
@@ -1392,7 +1403,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "clove"
+					"name": "clove",
+					"pluralName": "cloves"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -1498,7 +1510,8 @@
 				"unit": null,
 				"food": {
 					"id": "f2d9e0a2-2785-4c49-abda-1b9858a22c62",
-					"name": "mackerel"
+					"name": "mackerel",
+					"pluralName": "mackerel"
 				},
 				"note": "",
 				"display": "4 mackerel",
@@ -1530,7 +1543,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -1638,7 +1651,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "3 onion",
@@ -1651,7 +1664,8 @@
 				"quantity": 1,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "tablespoon"
+					"name": "tablespoon",
+					"pluralName": "tablespoons"
 				},
 				"food": {
 					"id": "4367f214-092e-4ae4-a209-7afae92d61e6",
@@ -1741,7 +1755,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "6 egg",
@@ -1755,7 +1770,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "4 potato",
@@ -1770,7 +1786,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -1855,7 +1871,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "6 egg",
@@ -1885,7 +1902,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "clove"
+					"name": "clove",
+					"pluralName": "cloves"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -1974,7 +1992,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "6 egg",
@@ -1988,7 +2007,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "3 potato",
@@ -2002,7 +2022,8 @@
 				"unit": null,
 				"food": {
 					"id": "50d46de9-db20-43e7-a553-8b38c8c8c7b7",
-					"name": "green pepper"
+					"name": "green pepper",
+					"pluralName": "green peppers"
 				},
 				"note": "",
 				"display": "1 green pepper",
@@ -2087,7 +2108,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "8 egg",
@@ -2101,7 +2123,8 @@
 				"unit": null,
 				"food": {
 					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
-					"name": "courgette"
+					"name": "courgette",
+					"pluralName": "courgettes"
 				},
 				"note": "",
 				"display": "1 courgette",
@@ -2115,7 +2138,8 @@
 				"unit": null,
 				"food": {
 					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
-					"name": "red pepper"
+					"name": "red pepper",
+					"pluralName": "red peppers"
 				},
 				"note": "",
 				"display": "1 red pepper",
@@ -2201,7 +2225,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "4 egg",
@@ -2215,7 +2240,8 @@
 				"unit": null,
 				"food": {
 					"id": "07ed7e11-56fa-418d-ad97-650f43d52b5d",
-					"name": "leek"
+					"name": "leek",
+					"pluralName": "leeks"
 				},
 				"note": "",
 				"display": "2 leek",
@@ -2332,7 +2358,8 @@
 				"unit": null,
 				"food": {
 					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
-					"name": "carrot"
+					"name": "carrot",
+					"pluralName": "carrots"
 				},
 				"note": "",
 				"display": "2 carrot",
@@ -2346,7 +2373,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "2 potato",
@@ -2449,7 +2477,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "1 egg",
@@ -2568,7 +2597,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "tablespoon"
+					"name": "tablespoon",
+					"pluralName": "tablespoons"
 				},
 				"food": {
 					"id": "1ec4271d-9131-4dd7-acb2-6dc0723fb05b",
@@ -2691,7 +2721,8 @@
 				"unit": null,
 				"food": {
 					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
-					"name": "red pepper"
+					"name": "red pepper",
+					"pluralName": "red peppers"
 				},
 				"note": "",
 				"display": "2 red pepper",
@@ -2706,7 +2737,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -2808,7 +2839,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "3 potato",
@@ -2933,7 +2965,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "lemon"
+					"name": "lemon",
+					"pluralName": "lemons"
 				},
 				"note": "",
 				"display": "2 lemon",
@@ -2946,7 +2979,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "clove"
+					"name": "clove",
+					"pluralName": "cloves"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -3074,7 +3108,8 @@
 				"quantity": 1,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "tablespoon"
+					"name": "tablespoon",
+					"pluralName": "tablespoons"
 				},
 				"food": {
 					"id": "ef963636-b453-4906-abd5-fdc905f40069",
@@ -3186,7 +3221,8 @@
 				"unit": null,
 				"food": {
 					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
-					"name": "courgette"
+					"name": "courgette",
+					"pluralName": "courgettes"
 				},
 				"note": "",
 				"display": "1 courgette",
@@ -3200,7 +3236,8 @@
 				"unit": null,
 				"food": {
 					"id": "f41edcc3-cda0-4c37-a000-6ea7272e2719",
-					"name": "aubergine"
+					"name": "aubergine",
+					"pluralName": "aubergines"
 				},
 				"note": "",
 				"display": "1 aubergine",
@@ -3304,7 +3341,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "4 potato",
@@ -3319,7 +3357,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -3423,7 +3461,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "potato"
+					"name": "potato",
+					"pluralName": "potatoes"
 				},
 				"note": "",
 				"display": "3 potato",
@@ -3542,7 +3581,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "lemon"
+					"name": "lemon",
+					"pluralName": "lemons"
 				},
 				"note": "",
 				"display": "1 lemon",
@@ -3679,7 +3719,7 @@
 				"food": {
 					"id": "23a4566c-cee3-4e4b-ace6-4f240a2f9bf3",
 					"name": "onion",
-					"pluralName": "cebollas"
+					"pluralName": "onions"
 				},
 				"note": "",
 				"display": "1 onion",
@@ -3870,7 +3910,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "egg"
+					"name": "egg",
+					"pluralName": "eggs"
 				},
 				"note": "",
 				"display": "4 egg",

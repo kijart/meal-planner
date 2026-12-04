@@ -66,7 +66,8 @@
 				"unit": null,
 				"food": {
 					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
-					"name": "zanahoria"
+					"name": "zanahoria",
+					"pluralName": "zanahorias"
 				},
 				"note": "",
 				"display": "1 zanahoria",
@@ -201,7 +202,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "diente"
+					"name": "diente",
+					"pluralName": "dientes"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -307,7 +309,8 @@
 				"unit": null,
 				"food": {
 					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
-					"name": "pimiento rojo"
+					"name": "pimiento rojo",
+					"pluralName": "pimientos rojos"
 				},
 				"note": "",
 				"display": "1 pimiento rojo",
@@ -424,7 +427,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "cucharada"
+					"name": "cucharada",
+					"pluralName": "cucharadas"
 				},
 				"food": {
 					"id": "3d7caf1c-f302-47a9-accf-9cdfa84f26d5",
@@ -675,7 +679,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "2 patata",
@@ -689,7 +694,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "limón"
+					"name": "limón",
+					"pluralName": "limones"
 				},
 				"note": "",
 				"display": "1 limón",
@@ -909,7 +915,8 @@
 				"unit": null,
 				"food": {
 					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
-					"name": "calabacín"
+					"name": "calabacín",
+					"pluralName": "calabacines"
 				},
 				"note": "",
 				"display": "1 calabacín",
@@ -923,7 +930,8 @@
 				"unit": null,
 				"food": {
 					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
-					"name": "zanahoria"
+					"name": "zanahoria",
+					"pluralName": "zanahorias"
 				},
 				"note": "",
 				"display": "1 zanahoria",
@@ -1146,7 +1154,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "2 huevo",
@@ -1271,7 +1280,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "3 patata",
@@ -1285,7 +1295,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "limón"
+					"name": "limón",
+					"pluralName": "limones"
 				},
 				"note": "",
 				"display": "1 limón",
@@ -1392,7 +1403,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "diente"
+					"name": "diente",
+					"pluralName": "dientes"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -1651,7 +1663,8 @@
 				"quantity": 1,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "cucharada"
+					"name": "cucharada",
+					"pluralName": "cucharadas"
 				},
 				"food": {
 					"id": "4367f214-092e-4ae4-a209-7afae92d61e6",
@@ -1741,7 +1754,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "6 huevo",
@@ -1755,7 +1769,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "4 patata",
@@ -1855,7 +1870,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "6 huevo",
@@ -1885,7 +1901,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "diente"
+					"name": "diente",
+					"pluralName": "dientes"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -1974,7 +1991,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "6 huevo",
@@ -1988,7 +2006,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "3 patata",
@@ -2002,7 +2021,8 @@
 				"unit": null,
 				"food": {
 					"id": "50d46de9-db20-43e7-a553-8b38c8c8c7b7",
-					"name": "pimiento verde"
+					"name": "pimiento verde",
+					"pluralName": "pimientos verdes"
 				},
 				"note": "",
 				"display": "1 pimiento verde",
@@ -2087,7 +2107,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "8 huevo",
@@ -2101,7 +2122,8 @@
 				"unit": null,
 				"food": {
 					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
-					"name": "calabacín"
+					"name": "calabacín",
+					"pluralName": "calabacines"
 				},
 				"note": "",
 				"display": "1 calabacín",
@@ -2115,7 +2137,8 @@
 				"unit": null,
 				"food": {
 					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
-					"name": "pimiento rojo"
+					"name": "pimiento rojo",
+					"pluralName": "pimientos rojos"
 				},
 				"note": "",
 				"display": "1 pimiento rojo",
@@ -2201,7 +2224,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "4 huevo",
@@ -2215,7 +2239,8 @@
 				"unit": null,
 				"food": {
 					"id": "07ed7e11-56fa-418d-ad97-650f43d52b5d",
-					"name": "puerro"
+					"name": "puerro",
+					"pluralName": "puerros"
 				},
 				"note": "",
 				"display": "2 puerro",
@@ -2332,7 +2357,8 @@
 				"unit": null,
 				"food": {
 					"id": "3ab84a5f-9d3e-48a6-a705-e689aeb1f9ba",
-					"name": "zanahoria"
+					"name": "zanahoria",
+					"pluralName": "zanahorias"
 				},
 				"note": "",
 				"display": "2 zanahoria",
@@ -2346,7 +2372,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "2 patata",
@@ -2449,7 +2476,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "1 huevo",
@@ -2568,7 +2596,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "cucharada"
+					"name": "cucharada",
+					"pluralName": "cucharadas"
 				},
 				"food": {
 					"id": "1ec4271d-9131-4dd7-acb2-6dc0723fb05b",
@@ -2691,7 +2720,8 @@
 				"unit": null,
 				"food": {
 					"id": "5f389267-a31e-4d93-a418-37e18eaf2535",
-					"name": "pimiento rojo"
+					"name": "pimiento rojo",
+					"pluralName": "pimientos rojos"
 				},
 				"note": "",
 				"display": "2 pimiento rojo",
@@ -2808,7 +2838,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "3 patata",
@@ -2933,7 +2964,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "limón"
+					"name": "limón",
+					"pluralName": "limones"
 				},
 				"note": "",
 				"display": "2 limón",
@@ -2946,7 +2978,8 @@
 				"quantity": 2,
 				"unit": {
 					"id": "0187c6f7-ea88-422a-af55-57d3e32af7e1",
-					"name": "diente"
+					"name": "diente",
+					"pluralName": "dientes"
 				},
 				"food": {
 					"id": "876cd9a6-240d-4ec3-acdc-775d212a6327",
@@ -3074,7 +3107,8 @@
 				"quantity": 1,
 				"unit": {
 					"id": "c056c2c1-b09d-4a35-a283-84647e8956ee",
-					"name": "cucharada"
+					"name": "cucharada",
+					"pluralName": "cucharadas"
 				},
 				"food": {
 					"id": "ef963636-b453-4906-abd5-fdc905f40069",
@@ -3186,7 +3220,8 @@
 				"unit": null,
 				"food": {
 					"id": "59463aa1-0bc7-458d-a489-486d217df40a",
-					"name": "calabacín"
+					"name": "calabacín",
+					"pluralName": "calabacines"
 				},
 				"note": "",
 				"display": "1 calabacín",
@@ -3200,7 +3235,8 @@
 				"unit": null,
 				"food": {
 					"id": "f41edcc3-cda0-4c37-a000-6ea7272e2719",
-					"name": "berenjena"
+					"name": "berenjena",
+					"pluralName": "berenjenas"
 				},
 				"note": "",
 				"display": "1 berenjena",
@@ -3304,7 +3340,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "4 patata",
@@ -3423,7 +3460,8 @@
 				"unit": null,
 				"food": {
 					"id": "ae49d6ae-1111-462c-a2a7-b419b15f0bcc",
-					"name": "patata"
+					"name": "patata",
+					"pluralName": "patatas"
 				},
 				"note": "",
 				"display": "3 patata",
@@ -3542,7 +3580,8 @@
 				"unit": null,
 				"food": {
 					"id": "83d0bd8a-7418-4612-a19f-bd9214e0c0e5",
-					"name": "limón"
+					"name": "limón",
+					"pluralName": "limones"
 				},
 				"note": "",
 				"display": "1 limón",
@@ -3870,7 +3909,8 @@
 				"unit": null,
 				"food": {
 					"id": "82e726b5-14a1-4222-ae8e-ff3e50e9f9e0",
-					"name": "huevo"
+					"name": "huevo",
+					"pluralName": "huevos"
 				},
 				"note": "",
 				"display": "4 huevo",
