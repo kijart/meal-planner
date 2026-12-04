@@ -24,7 +24,14 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			include: ['src/lib/**/*.ts', 'scripts/**/*.ts'],
-			exclude: ['**/*.test.ts', '**/*.fixtures.ts', 'scripts/mock-mealie.ts', 'src/lib/index.ts'],
+			exclude: [
+				'**/*.test.ts',
+				'**/*.fixtures.ts',
+				'scripts/mock-mealie.ts',
+				'scripts/screenshots.ts',
+				'scripts/serve-site.ts',
+				'src/lib/index.ts'
+			],
 			reporter: ['text-summary', 'html'],
 			thresholds: { statements: 84, branches: 87, functions: 74, lines: 84 }
 		}

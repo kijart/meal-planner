@@ -35,6 +35,8 @@
 </p>
 
 <p align="center">
+  <a href="https://kijart.github.io/meal-planner/"><strong>Website</strong></a>
+  &nbsp;·&nbsp;
   <a href="#getting-started"><strong>Getting started</strong></a>
   &nbsp;·&nbsp;
   <a href="#recipe-conventions-in-mealie"><strong>Recipes in Mealie</strong></a>
@@ -111,7 +113,7 @@ The planner is designed for the phone first: the navigation sits at the bottom w
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/week-phone-dark.png">
-    <img src="docs/images/week-phone-light.png" alt="The Week screen on a phone: the days stacked one under another, Confirm week fixed above the bottom navigation" width="300">
+    <img src="docs/images/week-phone-light.png" alt="The Week screen on a phone: the days stacked one under another, Confirm week fixed above the bottom bar with Week, Sessions, Freezer and Settings" width="300">
   </picture>
 </p>
 
@@ -331,40 +333,7 @@ The browser tests run [axe](https://github.com/dequelabs/axe-core) on every scre
 
 ## Screenshots
 
-<details>
-<summary>Show the screenshots</summary>
-
-Each screenshot is split diagonally: light theme on the left, dark on the right. The household below cooks in batches, which adds **Sessions** and **Freezer**.
-
-### Week
-
-The week generated from the household's quotas, with each dish ready to swap or pin, the plan counted against the quotas and the dishes cooked in each session. **Confirm week** writes it to Mealie. The screenshot is the one at the top of this README.
-
-### Sessions
-
-What to cook in each session, with portions for the family, the days each dish is eaten, what to freeze, notes for the baby and an ingredient checklist.
-
-<img src="docs/images/screen-sessions.png" alt="The Sessions screen: the dishes for Sunday's session with portions, days, freeze labels and a baby note, next to the ingredient checklist" width="1280">
-
-### Freezer
-
-What is frozen, how many portions are left, when it expires and which week has reserved it.
-
-<img src="docs/images/screen-freezer.png" alt="The Freezer screen: frozen dishes with their portions, freezing and expiry dates, and the meals that have reserved them" width="1280">
-
-### Settings
-
-The family, the weekly plan and quotas, cooking days, variety, recipe requirements and the Mealie tags, each in its own section.
-
-<img src="docs/images/screen-settings.png" alt="The Settings screen: language and the collapsed sections Family, Weekly plan, Cooking days, Variety, Recipes and Mealie tags" width="1280">
-
-### Help
-
-An in-app guide to the weekly routine.
-
-<img src="docs/images/screen-help.png" alt="The Help screen: the guide's sections, from getting around to the freezer" width="1280">
-
-</details>
+Every screen, in light and dark and in English and Spanish, is in the gallery on the [website](https://kijart.github.io/meal-planner/). `npm run screenshots` regenerates them all (see [CONTRIBUTING](CONTRIBUTING.md#screenshots-and-website)).
 
 ## Project layout
 
@@ -376,9 +345,11 @@ src/lib/ui/         shared components and label builders
 src/routes/         pages: week, sessions, freezer, settings, help, login
 static/             logo, icons and the web app manifest
 tests/e2e/          Playwright tests against a mock Mealie
-scripts/            recipe export and the mock Mealie
+tests/site/         Playwright tests for the website
+site/               the website (landing page), plain HTML and CSS
+scripts/            recipe export, the mock Mealie, screenshots and the website build
 tools/recipes/      optional loader for normalised recipe batches
-docs/               guides and screenshots
+docs/               guides and screenshots (generated)
 compose.yaml        Mealie and the planner
 Dockerfile          the planner image
 data/               runtime data (git-ignored)

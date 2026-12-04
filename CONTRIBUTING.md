@@ -35,13 +35,14 @@ The development database goes to `data/dev/planner.db` (`DATA_DIR`, git-ignored)
 
 ## Checks
 
-Every change passes all four, and so does CI on every push and pull request:
+Every change passes all five, and so does CI on every push and pull request:
 
 ```sh
 npm run check      # types (svelte-check)
 npm run lint       # Prettier, ESLint and DCLint; npm run format fixes formatting
 npm run coverage   # unit tests (Vitest) with coverage thresholds; npm test runs them without
 npm run test:e2e   # browser tests (Playwright)
+npm run test:site  # website tests (Playwright)
 ```
 
 DCLint checks `compose.yaml`, including the order of the keys in each service; `npx dclint compose.yaml --fix` sorts them (run `npm run format` after it). `.dclintrc` turns off `no-unbound-port-interfaces`, which does not read the `BIND_ADDRESS` variable.
@@ -49,6 +50,12 @@ DCLint checks `compose.yaml`, including the order of the keys in each service; `
 The e2e tests build the app and run it against the mock Mealie, each on a fresh temporary database. Nothing touches a real Mealie or the development database.
 
 Coverage counts the logic in `src/lib` and `scripts`; screens and routes are covered by the e2e tests. The report opens at `coverage/index.html`. A change that drops coverage below the thresholds in `vite.config.ts` fails the check: add the missing tests rather than lowering them.
+
+## Screenshots and website
+
+`npm run screenshots` builds the app, plans a batch-cooking week against the mock Mealie (`MOCK_LANG=en` or `es` picks the recipe fixtures) and rewrites every image in `docs/images/` (English) and `docs/images/es/` (Spanish): the desktop screens split light and dark, the phone in light and dark, and the social preview `og.png`. PNG is for the README and social previews, WebP for the website. Each run plans a new week, so the dishes change.
+
+The website is plain HTML and CSS in `site/` (English) and `site/es/` (Spanish), with no build tool. `npm run site:preview` assembles it with its images in `_site/` and serves it on <http://localhost:4180/>. The Pages workflow (`.github/workflows/pages.yml`) runs only by hand while the repository is private.
 
 ## Conventions
 
