@@ -57,6 +57,16 @@ Coverage counts the logic in `src/lib` and `scripts`; screens and routes are cov
 
 The website is plain HTML and CSS in `site/` (English) and `site/es/` (Spanish), with no build tool. `npm run site:preview` assembles it with its images in `_site/` and serves it on <http://localhost:4180/>. The Pages workflow (`.github/workflows/pages.yml`) runs only by hand while the repository is private.
 
+The Lighthouse workflow (`.github/workflows/lighthouse.yml`) runs on every change to the website's files and fails when a category (Performance, Accessibility, Best Practices, SEO) scores below 95 on either page, on mobile (`lighthouserc.json`) or desktop (`lighthouserc.desktop.json`). The reports are kept as a workflow artifact for 7 days. To run it locally, with Chrome installed:
+
+```sh
+npm run site:build
+npx @lhci/cli@0.16.1 autorun                                    # mobile
+npx @lhci/cli@0.16.1 autorun --config=lighthouserc.desktop.json # desktop
+```
+
+Reports land in `.lighthouseci/`.
+
 ## Conventions
 
 **Code**
