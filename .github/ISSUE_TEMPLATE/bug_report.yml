@@ -1,0 +1,84 @@
+name: Bug report
+description: Something shows wrongly or doesn't work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Security problems are reported privately instead: see the [security policy](https://github.com/kijart/meal-planner/security/policy).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What the planner shows or does, and what was expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Settings → Cooking days: batch cooking, sessions on Sunday and Wednesday
+        2. Week → Generate week
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: planner-version
+    attributes:
+      label: Planner version
+      description: The image tag, or the commit when built from the folder (`git rev-parse --short HEAD`).
+      placeholder: '1.1.0'
+    validations:
+      required: true
+  - type: input
+    id: mealie-version
+    attributes:
+      label: Mealie version
+      description: The Mealie image tag, or the version Mealie shows to its admin.
+      placeholder: 'v3.32.0'
+    validations:
+      required: true
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Running from
+      options:
+        - Docker Compose, built from the folder
+        - Docker Compose, published image (ghcr.io or Docker Hub)
+        - npm run dev or build (development)
+    validations:
+      required: true
+  - type: dropdown
+    id: cooking-mode
+    attributes:
+      label: Cooking days
+      options:
+        - Day to day
+        - Batch cooking
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: And whether it is installed on the home screen.
+      placeholder: 'iPhone 15, Safari, installed'
+  - type: textarea
+    id: logs
+    attributes:
+      label: Planner logs
+      description: The lines around the problem from `docker compose logs planner`. Remove anything private, such as addresses or recipe names.
+      render: text
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: A screenshot of the screen, if it helps.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I have read [CONTRIBUTING.md](https://github.com/kijart/meal-planner/blob/master/CONTRIBUTING.md), this is not a security problem, and it happens with the latest release.
+          required: true

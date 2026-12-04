@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/kijart/meal-planner/security/advisories/new
+    about: Report it privately, as described in the security policy. Not in a public issue.
+  - name: Add a language
+    url: https://github.com/kijart/meal-planner/blob/master/docs/adding-a-language.md
+    about: New languages go straight to a pull request; the guide lists the steps.
+  - name: A problem with Mealie itself
+    url: https://github.com/mealie-recipes/mealie/issues
+    about: Recipes, the meal calendar and the shopping lists live in Mealie; report its own problems there.
