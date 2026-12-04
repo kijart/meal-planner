@@ -1,5 +1,6 @@
 /**
  * Minimal Mealie API stand-in for e2e tests. Run with `tsx scripts/mock-mealie.ts`.
+ * MOCK_LANG=en serves the English recipe fixtures (Spanish by default).
  *
  * Serves the recipe fixtures and records every POST/DELETE under /api. Test control endpoints:
  * - POST /__mode {"mode":"ok"|"unauthorized"|"reject"|"no-favorites"}: in "unauthorized" every /api
@@ -10,8 +11,14 @@
  * - POST /__hide {"slugs":[...]}: tags and categories with those slugs disappear until /__reset
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import {
+	favoriteSlugs,
+	fixtureLang,
+	loadRecipes,
+	unusedTags,
+	type FixtureRecipe
+} from './fixtures/load';
 
 type Mode = 'ok' | 'unauthorized' | 'reject' | 'no-favorites';
 interface RecordedCall {
@@ -19,35 +26,16 @@ interface RecordedCall {
 	path: string;
 	body: unknown;
 }
-interface FixtureRecipe {
-	id: string;
-	slug: string;
-	name: string;
-	recipeCategory: Organizer[];
-	tags: Organizer[];
-}
-interface Organizer {
-	id: string;
-	name: string;
-	slug: string;
-}
 
 const PORT = Number(process.env.MOCK_PORT ?? 9926);
 const GROUP_SLUG = 'casa';
-// Favourites of the whole household, as Mealie's recipe filter returns them.
-const FAVORITE_SLUGS = ['lentejas-estofadas', 'pollo-al-limon'];
 const HOUSEHOLD_ID = 'household-1';
 const MODES: Mode[] = ['ok', 'unauthorized', 'reject', 'no-favorites'];
 
-const recipes = JSON.parse(
-	readFileSync(new URL('./fixtures/recipes.json', import.meta.url), 'utf8')
-) as FixtureRecipe[];
-
-// Tags no fixture recipe carries: Mealie lists them all the same.
-const UNUSED_TAGS: Organizer[] = [
-	{ id: 'c3f1a2b4-5d6e-4f70-8a91-b2c3d4e5f601', name: 'Bajo en sal', slug: 'bajo-en-sal' },
-	{ id: 'c3f1a2b4-5d6e-4f70-8a91-b2c3d4e5f602', name: 'Pescado blanco', slug: 'pescado-blanco' }
-];
+const LANG = fixtureLang(process.env.MOCK_LANG);
+const recipes = loadRecipes(LANG);
+const UNUSED_TAGS = unusedTags(LANG);
+const FAVORITE_SLUGS = favoriteSlugs(LANG);
 
 let hidden = new Set<string>();
 const initialMode = parseMode(process.env.MOCK_MODE ?? 'ok');
@@ -180,5 +168,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-	console.log(`mock-mealie listening on http://localhost:${PORT} (mode: ${mode})`);
+	console.log(`mock-mealie listening on http://localhost:${PORT} (mode: ${mode}, lang: ${LANG})`);
 });
