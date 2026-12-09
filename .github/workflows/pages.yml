@@ -1,8 +1,13 @@
 name: Pages
 
-# Manual only while the repository is private. Once it is public and Pages is enabled, add:
-# push: { branches: [master], paths: ['site/**', 'docs/images/**', 'scripts/build-site.sh'] }
 on:
+  push:
+    branches: [master]
+    paths:
+      - 'site/**'
+      - 'docs/images/**'
+      - 'scripts/build-site.sh'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:

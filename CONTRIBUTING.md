@@ -55,7 +55,7 @@ Coverage counts the logic in `src/lib` and `scripts`; screens and routes are cov
 
 `npm run screenshots` builds the app, plans a batch-cooking week against the mock Mealie (`MOCK_LANG=en` or `es` picks the recipe fixtures) and rewrites every image in `docs/images/` (English) and `docs/images/es/` (Spanish): the desktop screens split light and dark, the phone in light and dark, and the social preview `og.png`. PNG is for the README and social previews, WebP for the website. Each run plans a new week, so the dishes change.
 
-The website is plain HTML and CSS in `site/` (English) and `site/es/` (Spanish), with no build tool. `npm run site:preview` assembles it with its images in `_site/` and serves it on <http://localhost:4180/>. The Pages workflow (`.github/workflows/pages.yml`) runs only by hand while the repository is private.
+The website is plain HTML and CSS in `site/` (English) and `site/es/` (Spanish), with no build tool. `npm run site:preview` assembles it with its images in `_site/` and serves it on <http://localhost:4180/>. The Pages workflow (`.github/workflows/pages.yml`) publishes it to <https://kijart.github.io/meal-planner/> on every push to `master` that changes it, and can also be run by hand.
 
 The Lighthouse workflow (`.github/workflows/lighthouse.yml`) runs on every change to the website's files and fails when a category (Performance, Accessibility, Best Practices, SEO) scores below 95 on either page, on mobile (`lighthouserc.json`) or desktop (`lighthouserc.desktop.json`). The reports are kept as a workflow artifact for 7 days. To run it locally, with Chrome installed:
 
