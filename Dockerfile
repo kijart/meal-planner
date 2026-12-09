@@ -1,4 +1,4 @@
-FROM node:24.22-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS base
+FROM node:24.23-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS base
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 
@@ -13,7 +13,7 @@ RUN npm run build
 FROM base AS prod-deps
 RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts && mkdir /data
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:8beef58914f2d015cc01f24e8b004761363b7613163049cb7b751eb475cfe5a7
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
 ENV NODE_ENV=production DATA_DIR=/data PORT=3000 SHUTDOWN_TIMEOUT=5
 WORKDIR /app
 COPY --from=prod-deps /app/package.json ./
