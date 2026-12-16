@@ -2,7 +2,7 @@ name: meal-planner
 
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:v3.32.0
+    image: ghcr.io/mealie-recipes/mealie:v3.33.0
     volumes:
       - ./data/mealie:/app/data
     environment:
