@@ -36,7 +36,6 @@ body:
     attributes:
       label: Mealie version
       description: The Mealie image tag, or the version Mealie shows to its admin.
-      placeholder: 'v3.32.0'
     validations:
       required: true
   - type: dropdown

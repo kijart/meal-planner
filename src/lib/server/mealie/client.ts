@@ -118,7 +118,7 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 		return new Set(r.items.map((i) => i.id));
 	}
 
-	// The favourites filter uses Mealie internals (tested on v3.31): a Mealie that rejects it must
+	// The favourites filter uses Mealie internals: a Mealie that rejects it must
 	// not stop planning, so the recipes are listed without favourites.
 	async function favoritesOrNull(): Promise<Set<string> | null> {
 		try {
