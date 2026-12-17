@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { todayIn } from '../core/dates';
 import { getEnv } from './app-env';
 import { openDb } from './db/db';
+import { recipeCacheStore } from './db/recipe-cache-repo';
 import { createMealieClient, type MealieClient } from './mealie/client';
 import type { PlannerDeps } from './planner-service';
 
@@ -24,7 +25,8 @@ export function getMealie(): MealieClient {
 	mealie ??= createMealieClient({
 		baseUrl: env.MEALIE_URL,
 		token: env.MEALIE_TOKEN,
-		cacheTtlMs: env.MEALIE_CACHE_TTL_MS
+		cacheTtlMs: env.MEALIE_CACHE_TTL_MS,
+		store: recipeCacheStore(getDb())
 	});
 	return mealie;
 }

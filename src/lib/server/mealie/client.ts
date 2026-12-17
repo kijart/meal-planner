@@ -42,11 +42,24 @@ export interface MealieClient {
 	deleteShoppingList(id: string): Promise<void>;
 }
 
+export interface CachedRecipe {
+	updatedAt: string;
+	recipe: MealieRecipeOut;
+}
+
+/** Keeps full recipes between listings; Mealie's `updatedAt` tells which ones changed. */
+export interface RecipeStore {
+	load(): Map<string, CachedRecipe>;
+	/** Saves the recipes fetched again and forgets every one not in `keepIds`. */
+	update(saved: CachedRecipe[], keepIds: string[]): void;
+}
+
 export interface MealieClientOptions {
 	baseUrl: string;
 	token: string;
 	fetch?: typeof fetch;
 	cacheTtlMs?: number;
+	store?: RecipeStore;
 }
 
 const FETCH_CONCURRENCY = 5;
@@ -132,12 +145,25 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 	async function fetchRecipes(resolved: ResolvedTags): Promise<RecipeList> {
 		const list = await required<{ items: MealieRecipeSummary[] }>('GET', '/api/recipes?perPage=-1');
 		const eligible = list.items.filter((r) => isEligible(r, resolved));
-		const [favoritesFound, fulls] = await Promise.all([
+		const stored = opts.store?.load() ?? new Map<string, CachedRecipe>();
+		const version = (s: MealieRecipeSummary) => s.updatedAt ?? s.dateUpdated ?? '';
+		const fresh = (s: MealieRecipeSummary) => {
+			const hit = stored.get(s.id);
+			return hit && version(s) !== '' && hit.updatedAt === version(s) ? hit.recipe : null;
+		};
+		const missing = eligible.filter((s) => !fresh(s));
+		const [favoritesFound, fetched] = await Promise.all([
 			favoritesOrNull(),
-			mapLimit(eligible, FETCH_CONCURRENCY, (s) =>
+			mapLimit(missing, FETCH_CONCURRENCY, (s) =>
 				required<MealieRecipeOut>('GET', `/api/recipes/${encodeURIComponent(s.slug)}`)
 			)
 		]);
+		const byId = new Map(fetched.map((r, i) => [missing[i].id, r]));
+		opts.store?.update(
+			fetched.map((recipe, i) => ({ updatedAt: version(missing[i]), recipe })),
+			eligible.map((s) => s.id)
+		);
+		const fulls = eligible.map((s) => fresh(s) ?? byId.get(s.id)!);
 		const recipes: Recipe[] = [];
 		const issues: RecipeIssue[] = [];
 		for (const raw of fulls) {

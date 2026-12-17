@@ -13,6 +13,7 @@ export interface FixtureRecipe {
 	slug: string;
 	name: string;
 	recipeServings: number;
+	updatedAt?: string;
 	recipeCategory: Organizer[];
 	tags: Organizer[];
 	extras?: Record<string, string>;

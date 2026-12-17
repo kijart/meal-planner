@@ -68,7 +68,14 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 }
 
 function summary(r: FixtureRecipe) {
-	return { id: r.id, slug: r.slug, name: r.name, recipeCategory: r.recipeCategory, tags: r.tags };
+	return {
+		id: r.id,
+		slug: r.slug,
+		name: r.name,
+		recipeCategory: r.recipeCategory,
+		tags: r.tags,
+		updatedAt: r.updatedAt
+	};
 }
 
 function handleApi(

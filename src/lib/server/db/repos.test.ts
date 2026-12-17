@@ -16,6 +16,7 @@ import {
 } from './weeks-repo';
 import { rotateSessionSecret, sessionSecret } from './secrets-repo';
 import { addFreezerItem, listFreezer, removeFreezerItem, updatePortions } from './freezer-repo';
+import { recipeCacheStore } from './recipe-cache-repo';
 
 const recipeSlot = (day: 0 | 1 | 2, recipeId: string): PlannedSlot => ({
 	slot: { day, meal: 'dinner' },
@@ -56,6 +57,37 @@ describe('openDb', () => {
 			const again = openDb(path);
 			expect(getConfig(again)).toEqual(DEFAULT_CONFIG);
 			again.close();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('recipe cache', () => {
+	const recipe = (id: string, name = id) => ({ id, slug: id, name, recipeCategory: [], tags: [] });
+
+	it('keeps recipes between openings, replaces updated ones and forgets the rest', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'planner-db-'));
+		try {
+			const path = join(dir, 'planner.db');
+			let db = openDb(path);
+			recipeCacheStore(db).update(
+				[
+					{ updatedAt: 't1', recipe: recipe('a') },
+					{ updatedAt: 't1', recipe: recipe('b') }
+				],
+				['a', 'b']
+			);
+			db.close();
+
+			db = openDb(path);
+			const store = recipeCacheStore(db);
+			expect([...store.load().keys()].sort()).toEqual(['a', 'b']);
+			store.update([{ updatedAt: 't2', recipe: recipe('a', 'A again') }], ['a']);
+			const rows = store.load();
+			expect([...rows.keys()]).toEqual(['a']);
+			expect(rows.get('a')).toEqual({ updatedAt: 't2', recipe: recipe('a', 'A again') });
+			db.close();
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

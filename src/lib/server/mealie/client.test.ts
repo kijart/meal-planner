@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { emptyMealieTagMap } from '../../core/types';
 import { resolveTagMap } from '../../core/tag-map';
-import { createMealieClient, MealieError } from './client';
+import { createMealieClient, MealieError, type CachedRecipe, type RecipeStore } from './client';
 
 function json(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
@@ -14,6 +14,7 @@ const summary = (slug: string, cat = 'plato-principal', tag = 'apto-bebe') => ({
 	id: `id-${slug}`,
 	slug,
 	name: slug,
+	updatedAt: 't1',
 	recipeCategory: [{ id: cat, slug: cat }],
 	tags: [
 		{ id: tag, slug: tag },
@@ -32,6 +33,20 @@ const full = (slug: string) => ({
 	extras: { fridge_days: '3', freezable: 'true' },
 	recipeIngredient: []
 });
+
+function memoryStore(
+	initial: CachedRecipe[] = []
+): RecipeStore & { rows: Map<string, CachedRecipe> } {
+	const rows = new Map(initial.map((r) => [r.recipe.id, r]));
+	return {
+		rows,
+		load: () => new Map(rows),
+		update(saved, keepIds) {
+			for (const r of saved) rows.set(r.recipe.id, r);
+			for (const id of [...rows.keys()]) if (!keepIds.includes(id)) rows.delete(id);
+		}
+	};
+}
 
 function router(routes: Record<string, (url: URL) => Response>) {
 	return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -299,5 +314,32 @@ describe('MealieClient', () => {
 		const noMain = { ...RESOLVED, mainCategory: null };
 		expect((await client.listRecipes(noMain)).recipes).toHaveLength(0);
 		expect((await client.listRecipes(RESOLVED)).recipes).toHaveLength(2);
+	});
+
+	it('fetches only the recipes the store lacks or holds an older version of', async () => {
+		const fetch = router(listRoutes);
+		const store = memoryStore([
+			{ updatedAt: 't1', recipe: full('a') },
+			{ updatedAt: 't0', recipe: full('b') }
+		]);
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch, store });
+		const list = await client.listRecipes(RESOLVED);
+		const fetched = fetch.mock.calls.map(([u]) => new URL(String(u)).pathname);
+		expect(fetched).not.toContain('/api/recipes/a');
+		expect(fetched).toContain('/api/recipes/b');
+		expect(list.recipes.map((r) => r.slug)).toContain('a');
+		expect(store.rows.get('id-b')?.updatedAt).toBe('t1');
+	});
+
+	it('forgets stored recipes Mealie no longer lists as main dishes', async () => {
+		const store = memoryStore([{ updatedAt: 't1', recipe: full('gone') }]);
+		const client = createMealieClient({
+			baseUrl: 'http://m',
+			token: 't',
+			fetch: router(listRoutes),
+			store
+		});
+		await client.listRecipes(RESOLVED);
+		expect([...store.rows.keys()].sort()).toEqual(['id-a', 'id-b', 'id-d']);
 	});
 });

@@ -19,6 +19,8 @@ export interface MealieRecipeSummary {
 	recipeCategory: Organized[];
 	tags: Organized[];
 	image?: string | null;
+	updatedAt?: string | null;
+	dateUpdated?: string | null;
 }
 
 export interface MealieIngredient {

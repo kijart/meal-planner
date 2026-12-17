@@ -55,5 +55,6 @@ export const migrations: string[] = [
 	`SELECT 1;`,
 	// Set batch cooking on the config and weeks stored before cooking modes; applied, kept for positions.
 	`SELECT 1;`,
-	`CREATE TABLE secrets (name TEXT PRIMARY KEY, value BLOB NOT NULL);`
+	`CREATE TABLE secrets (name TEXT PRIMARY KEY, value BLOB NOT NULL);`,
+	`CREATE TABLE recipe_cache (id TEXT PRIMARY KEY, updated_at TEXT NOT NULL, json TEXT NOT NULL);`
 ];

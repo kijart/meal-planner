@@ -127,7 +127,7 @@ It then opens full screen from its own icon, without the browser bar. On Android
 ## How it works with Mealie
 
 - Recipes, images, the meal-plan calendar and the shopping lists live in Mealie.
-- The planner reads the recipes through the Mealie API (with a token) and keeps its own small database: settings, weeks and freezer.
+- The planner reads the recipes through the Mealie API (with a token) and keeps its own small database: settings, weeks, freezer and a copy of the main-dish recipes. On each visit it asks Mealie for the recipe list and fetches again only the recipes added or edited since, so opening the planner stays quick.
 - The planner owns the week. Confirming a week again replaces the meal-plan entries and shopping lists it created before, so changes made to them directly in Mealie are lost. Changes belong in the planner, followed by a new confirmation.
 
 ## Requirements
@@ -280,7 +280,7 @@ Week lists the main dishes that miss one of these values, with a link to fix eac
 All state lives in `data/` (git-ignored):
 
 - `data/mealie/`: Mealie's database, images and its own backups.
-- `data/planner/`: `planner.db` (settings, weeks, freezer).
+- `data/planner/`: `planner.db` (settings, weeks, freezer, and the recipe copy, which is rebuilt from Mealie if lost).
 
 **Always stop the stack before copying `data/`.** Both databases are SQLite, and copying them while in use can corrupt them.
 
