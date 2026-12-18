@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.1](https://github.com/kijart/meal-planner/compare/1.1.0...1.1.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **mealie:** tell a Mealie that does not respond from one that refuses the token ([84e207c](https://github.com/kijart/meal-planner/commit/84e207c7b026a59fe8eb3d27470f9f5ca933194d))
+
+
+### Performance
+
+* **mealie:** keep main-dish recipes in SQLite and fetch only new or edited ones ([422fe84](https://github.com/kijart/meal-planner/commit/422fe84f5bed7289ace8179caeb89877a7f5e676))
+
 ## [1.1.0](https://github.com/kijart/meal-planner/compare/1.0.0...1.1.0) (2026-12-09)
 
 
