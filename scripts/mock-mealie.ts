@@ -3,8 +3,8 @@
  * MOCK_LANG=en serves the English recipe fixtures (Spanish by default).
  *
  * Serves the recipe fixtures and records every POST/DELETE under /api. Test control endpoints:
- * - POST /__mode {"mode":"ok"|"unauthorized"|"reject"|"no-favorites"}: in "unauthorized" every /api
- *   call returns 401; in "reject" creating a meal plan entry returns 422 (as for a deleted recipe);
+ * - POST /__mode {"mode":"ok"|"unauthorized"|"down"|"reject"|"no-favorites"}: in "unauthorized" every
+ *   /api call returns 401; in "down" 503 (a proxy in front of a stopped Mealie); in "reject" creating a meal plan entry returns 422 (as for a deleted recipe);
  *   in "no-favorites" the favourites filter returns 400 (as a Mealie that no longer accepts it)
  * - POST /__reset: back to the initial mode, clears recorded calls and generated ids
  * - GET /__calls: the recorded calls, oldest first
@@ -20,7 +20,7 @@ import {
 	type FixtureRecipe
 } from './fixtures/load';
 
-type Mode = 'ok' | 'unauthorized' | 'reject' | 'no-favorites';
+type Mode = 'ok' | 'unauthorized' | 'down' | 'reject' | 'no-favorites';
 interface RecordedCall {
 	method: string;
 	path: string;
@@ -30,7 +30,7 @@ interface RecordedCall {
 const PORT = Number(process.env.MOCK_PORT ?? 9926);
 const GROUP_SLUG = 'casa';
 const HOUSEHOLD_ID = 'household-1';
-const MODES: Mode[] = ['ok', 'unauthorized', 'reject', 'no-favorites'];
+const MODES: Mode[] = ['ok', 'unauthorized', 'down', 'reject', 'no-favorites'];
 
 const LANG = fixtureLang(process.env.MOCK_LANG);
 const recipes = loadRecipes(LANG);
@@ -170,6 +170,7 @@ const server = createServer(async (req, res) => {
 
 	if (!path.startsWith('/api/')) return send(res, 404, { detail: 'Not found' });
 	if (mode === 'unauthorized') return send(res, 401, { detail: 'Unauthorized' });
+	if (mode === 'down') return send(res, 503, { detail: 'Service Unavailable' });
 	if (method !== 'GET') calls.push({ method, path, body });
 	handleApi(method, path, url.searchParams, res);
 });

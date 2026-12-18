@@ -58,14 +58,18 @@ describe('labels', () => {
 		);
 	});
 
-	it('blames the .env only for connection and auth failures', () => {
-		const env =
-			'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.';
+	it('tells a silent Mealie from a rejected token and a rejected operation', () => {
+		const down =
+			'Mealie no responde. Comprueba que está arrancado y que MEALIE_URL en el archivo .env es correcta.';
+		const token = 'Mealie no acepta el token. Revisa MEALIE_TOKEN en el archivo .env.';
 		const rejected =
 			'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.';
-		expect(mealieErrorText(null)).toBe(env);
-		expect(mealieErrorText(401)).toBe(env);
-		expect(mealieErrorText(403)).toBe(env);
+		expect(mealieErrorText(null)).toBe(down);
+		expect(mealieErrorText(502)).toBe(down);
+		expect(mealieErrorText(503)).toBe(down);
+		expect(mealieErrorText(504)).toBe(down);
+		expect(mealieErrorText(401)).toBe(token);
+		expect(mealieErrorText(403)).toBe(token);
 		expect(mealieErrorText(404)).toBe(rejected);
 		expect(mealieErrorText(422)).toBe(rejected);
 		expect(mealieErrorText(500)).toBe(rejected);

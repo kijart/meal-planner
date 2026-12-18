@@ -272,7 +272,7 @@ test('an unauthorized Mealie shows the banner with status 200', async ({ page, r
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
 	const res = await page.goto('/sessions');
 	expect(res?.status()).toBe(200);
-	await expect(page.getByRole('alert')).toContainText('No se puede conectar con Mealie');
+	await expect(page.getByRole('alert')).toContainText('Mealie no acepta el token');
 	await expect(page.locator('section')).toHaveCount(0);
 });
 

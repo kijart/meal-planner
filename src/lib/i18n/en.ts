@@ -45,7 +45,8 @@ export const en: Messages = {
 		unmet: (missing, tag) =>
 			`${missing} ${plural(missing, 'recipe', 'recipes')} short of ${tag.toLowerCase()}: add more recipes in Mealie or check Recipes in Settings`,
 		mealieUnreachable:
-			'Cannot connect to Mealie. Check MEALIE_URL and MEALIE_TOKEN in the .env file.',
+			'Mealie is not responding. Check that it is running and that MEALIE_URL in the .env file is correct.',
+		mealieToken: 'Mealie does not accept the token. Check MEALIE_TOKEN in the .env file.',
 		mealieRejected:
 			'Mealie rejected the operation. A recipe may have been deleted or changed in Mealie: check the week.',
 		noWeekCurrent: 'No plan for this week yet',

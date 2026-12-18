@@ -44,7 +44,8 @@ export const es = {
 		unmet: (missing: number, tag: string) =>
 			`${missing === 1 ? 'Falta 1 receta' : `Faltan ${missing} recetas`} de ${tag.toLowerCase()}: añade más recetas en Mealie o revisa Recetas en Ajustes`,
 		mealieUnreachable:
-			'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.',
+			'Mealie no responde. Comprueba que está arrancado y que MEALIE_URL en el archivo .env es correcta.',
+		mealieToken: 'Mealie no acepta el token. Revisa MEALIE_TOKEN en el archivo .env.',
 		mealieRejected:
 			'Mealie rechazó la operación. Puede que una receta se haya borrado o cambiado en Mealie: revisa la semana.',
 		noWeekCurrent: 'Aún no hay plan para esta semana',

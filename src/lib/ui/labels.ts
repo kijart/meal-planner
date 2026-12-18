@@ -72,9 +72,13 @@ function createLabels(language: Language) {
 		dayName: (weekday: Weekday) => m.days[weekday],
 		weekHeading,
 		unmetMessage: (u: UnmetQuota) => l.unmet(u.missing, m.tags[u.tag]),
-		/** Only a network or auth failure (null, 401, 403) blames the .env. */
+		/** No answer, or a proxy's 502–504 in front of a stopped Mealie, means it is down. */
 		mealieErrorText: (status: number | null) =>
-			status === null || status === 401 || status === 403 ? l.mealieUnreachable : l.mealieRejected,
+			status === null || (status >= 502 && status <= 504)
+				? l.mealieUnreachable
+				: status === 401 || status === 403
+					? l.mealieToken
+					: l.mealieRejected,
 		// A week starts on its own main session day, so its start's weekday finds the current week.
 		noWeekText: (weekStart: string, today: string) =>
 			weekStart === currentWeekStart(today, weekdayOf(weekStart))

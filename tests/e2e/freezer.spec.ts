@@ -175,7 +175,7 @@ test('works with an unauthorized Mealie using a free-text dish', async ({ page, 
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
 	const res = await page.goto('/freezer', { waitUntil: 'networkidle' });
 	expect(res?.status()).toBe(200);
-	await expect(page.getByRole('alert')).toContainText('No se puede conectar con Mealie');
+	await expect(page.getByRole('alert')).toContainText('Mealie no acepta el token');
 	await page.getByText('Añadir al congelador').click();
 	await expect(page.locator('select')).toHaveCount(0);
 	await page.getByRole('textbox', { name: 'Plato' }).fill('Boloñesa de lentejas');

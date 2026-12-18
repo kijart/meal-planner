@@ -188,12 +188,21 @@ test('an unauthorized Mealie shows the error banner, not a 500', async ({ page, 
 	const res = await page.goto('/week');
 	expect(res?.status()).toBe(200);
 	await expect(page.getByRole('alert')).toContainText(
-		'No se puede conectar con Mealie. Revisa MEALIE_URL y MEALIE_TOKEN en el archivo .env.'
+		'Mealie no acepta el token. Revisa MEALIE_TOKEN en el archivo .env.'
 	);
 	const results = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 		.analyze();
 	expect(results.violations).toEqual([]);
+});
+
+test('a stopped Mealie behind a proxy says Mealie is not responding', async ({ page, request }) => {
+	await request.post(`${MOCK}/__mode`, { data: { mode: 'down' } });
+	const res = await page.goto('/week');
+	expect(res?.status()).toBe(200);
+	await expect(page.getByRole('alert')).toContainText(
+		'Mealie no responde. Comprueba que está arrancado y que MEALIE_URL en el archivo .env es correcta.'
+	);
 });
 
 test('a Mealie 4xx on confirm shows the "rechazó" copy, not the .env one', async ({

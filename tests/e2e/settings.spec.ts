@@ -387,7 +387,7 @@ test('shows the Mealie status and never the token', async ({ page, request }) =>
 	expect(await page.content()).not.toContain('test-token');
 	await request.post(`${MOCK}/__mode`, { data: { mode: 'unauthorized' } });
 	await open(page);
-	await expect(page.getByRole('alert')).toContainText('No se puede conectar con Mealie');
+	await expect(page.getByRole('alert')).toContainText('Mealie no acepta el token');
 	expect(await page.content()).not.toContain('test-token');
 });
 
