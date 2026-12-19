@@ -165,7 +165,7 @@ It then opens full screen from its own icon, without the browser bar. On Android
 
 Compose builds the planner image from this folder. It is also published for amd64 and arm64 (a Raspberry Pi 4 or 5 works) as `ghcr.io/kijart/meal-planner` and, with the same tags, as `kijart/meal-planner` on Docker Hub. To run it instead of building, uncomment the `image:` line of the planner in `compose.yaml` and remove `build:`.
 
-`docker compose ps` should show both services as `healthy`. **Settings → Mealie** shows whether the planner can reach Mealie. When it cannot, the warning tells a Mealie that does not respond (stopped, or a wrong `MEALIE_URL`) from one that refuses the token (`MEALIE_TOKEN`).
+`docker compose ps` should show both services as `healthy`. **Settings → Mealie** shows whether the planner can reach Mealie. When it cannot, the warning tells a Mealie that does not respond (stopped, a wrong `MEALIE_URL`, or no answer within 10 seconds) from one that refuses the token (`MEALIE_TOKEN`).
 
 The planner must know the exact address it is opened at, or form submissions are rejected. When it is opened at anything other than `http://localhost:3000`, set `PLANNER_PUBLIC_URL` to that address. An IP address and a host name are different origins (`http://192.168.1.10:3000` is not `http://casa.local:3000`), so use the one the phones open.
 

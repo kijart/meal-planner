@@ -59,6 +59,8 @@ export interface MealieClientOptions {
 	token: string;
 	fetch?: typeof fetch;
 	cacheTtlMs?: number;
+	/** A Mealie that does not answer within this time counts as not responding. */
+	timeoutMs?: number;
 	store?: RecipeStore;
 }
 
@@ -85,26 +87,31 @@ export function createMealieClient(opts: MealieClientOptions): MealieClient {
 	const base = opts.baseUrl.replace(/\/+$/, '');
 	const doFetch = opts.fetch ?? fetch;
 	const ttl = opts.cacheTtlMs ?? 60000;
+	const timeoutMs = opts.timeoutMs ?? 10000;
 	let cache: { at: number; key: string; value: RecipeList } | undefined;
 	let organizersCache: { at: number; value: Organizers } | undefined;
 
 	async function request<T>(method: string, path: string, body?: unknown): Promise<T | undefined> {
 		const headers: Record<string, string> = { Authorization: `Bearer ${opts.token}` };
 		if (body !== undefined) headers['Content-Type'] = 'application/json';
+		const failed = (e: unknown) =>
+			new MealieError(`Mealie request failed: ${method} ${path}: ${String(e)}`, null);
 		let res: Response;
+		let text: string;
 		try {
 			res = await doFetch(`${base}${path}`, {
 				method,
 				headers,
-				body: body === undefined ? undefined : JSON.stringify(body)
+				body: body === undefined ? undefined : JSON.stringify(body),
+				signal: AbortSignal.timeout(timeoutMs)
 			});
+			if (!res.ok) {
+				throw new MealieError(`Mealie ${method} ${path} returned ${res.status}`, res.status);
+			}
+			text = await res.text();
 		} catch (e) {
-			throw new MealieError(`Mealie request failed: ${method} ${path}: ${String(e)}`, null);
+			throw e instanceof MealieError ? e : failed(e);
 		}
-		if (!res.ok) {
-			throw new MealieError(`Mealie ${method} ${path} returned ${res.status}`, res.status);
-		}
-		const text = await res.text();
 		if (!text) return undefined;
 		try {
 			return JSON.parse(text) as T;

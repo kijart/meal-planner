@@ -113,6 +113,30 @@ describe('MealieClient', () => {
 		await expect(client.ping()).rejects.toMatchObject({ status: null });
 	});
 
+	it('gives up on a Mealie that never answers, as a network failure', async () => {
+		const fetch = vi.fn(
+			(_url: string | URL | Request, init?: RequestInit) =>
+				new Promise<Response>((_, reject) =>
+					init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+				)
+		);
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch, timeoutMs: 20 });
+		await expect(client.ping()).rejects.toMatchObject({ name: 'MealieError', status: null });
+	});
+
+	it('gives up on a response whose body stalls, as a network failure', async () => {
+		const fetch = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+			const body = new ReadableStream({
+				start(controller) {
+					init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+				}
+			});
+			return new Response(body, { status: 200 });
+		});
+		const client = createMealieClient({ baseUrl: 'http://m', token: 't', fetch, timeoutMs: 20 });
+		await expect(client.ping()).rejects.toMatchObject({ name: 'MealieError', status: null });
+	});
+
 	it('a favourites query failing for another reason fails the listing', async () => {
 		const bad = router({
 			...listRoutes,
