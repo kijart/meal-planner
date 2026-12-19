@@ -5,6 +5,10 @@
 <h1 align="center">Meal Planner</h1>
 
 <p align="center">
+  <strong>English</strong> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
   The week's meals planned in one click, for families who keep their recipes in <a href="https://mealie.io">Mealie</a>. Cooking day to day or batch cooking.
 </p>
 

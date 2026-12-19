@@ -88,7 +88,7 @@ Reports land in `.lighthouseci/`.
 
 **Documentation**
 
-- The [README](README.md) describes every feature a household can use. Update it with the change.
+- The [README](README.md) describes every feature a household can use. Update it with the change, and its Spanish version, [README.es.md](README.es.md), with it.
 - Plain, impersonal tone: no "you" or "your".
 
 **Git**
